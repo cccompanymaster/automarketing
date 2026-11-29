@@ -132,3 +132,21 @@ describe("expected questions (Kmong themes + per product)", () => {
     expect(matchChatFaq(q).best?.id).toBe(id);
   });
 });
+
+describe("expected questions batch 2", () => {
+  it.each([
+    ["최소 충전 금액이 얼마예요", "charge-limit"],
+    ["비회원으로 주문 가능한가요", "guest-order"],
+    ["여러 상품 한번에 주문할 수 있나요", "multi-order"],
+    ["리워드 몇타 해야 돼요", "reward-qty"],
+    ["카카오맵 트렌드랭킹 보장 어떻게 돼요", "kakaomap-guarantee"],
+    ["챗gpt에 우리 가게 나오게 할 수 있어요?", "aeo"],
+    ["광고 표시 빼주실 수 있나요", "ad-label"],
+    ["무료 계산기 있나요", "free-tools"],
+    ["비밀번호 잊어버렸어요", "password-reset"],
+    ["회원 탈퇴하고 싶어요", "withdraw"],
+    ["개인정보 어떻게 관리하나요", "privacy"],
+  ])("%s → %s", (q, id) => {
+    expect(matchChatFaq(q).best?.id).toBe(id);
+  });
+});

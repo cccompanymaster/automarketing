@@ -78,13 +78,10 @@ export function SiteHeader() {
     { href: "/mypage", icon: "👤", label: "마이페이지" },
     ...(isAdmin ? [{ href: "/admin", icon: "🛠️", label: "관리자" }] : []),
   ];
-  // Members land on their own home (programs + products), so the landing's
-  // story anchors are guest-only.
-  const navItems = isAuthenticated
-    ? NAV_ITEMS.filter((it) => !["/#services", "/pricing"].includes(it.href)).map((it) =>
-        it.href === "/" ? { ...it, label: "내 홈" } : it,
-      )
-    : NAV_ITEMS;
+  // Members have no separate home: "/" sends them to 마이페이지 (관리자 → /admin),
+  // so the landing's links (홈, 전체 서비스, 상품 구경하기) are guest-only.
+  const navItems = isAuthenticated ? NAV_ITEMS.filter((it) => !["/", "/#services", "/pricing"].includes(it.href)) : NAV_ITEMS;
+  const homeHref = isAuthenticated ? (isAdmin ? "/admin" : "/mypage") : "/";
 
   return (
     <>
@@ -95,7 +92,7 @@ export function SiteHeader() {
       >
         {/* Brand */}
         <Link
-          href="/"
+          href={homeHref}
           className="flex h-14 items-center gap-3 rounded-xl px-3 font-extrabold text-slate-900 transition hover:bg-emerald-50"
         >
           <SiteLogo className="h-8 w-auto" />
@@ -193,7 +190,7 @@ export function SiteHeader() {
           />
           <div className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-white p-5 pt-[max(1.25rem,env(safe-area-inset-top))] shadow-2xl">
             <div className="flex items-center justify-between">
-              <Link href="/" className="flex items-center">
+              <Link href={homeHref} className="flex items-center">
                 <SiteLogo className="h-7 w-auto" />
               </Link>
               <button

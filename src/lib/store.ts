@@ -293,6 +293,18 @@ export const BUNDLES: BundleDef[] = [
     keywords: ["보도자료 배포", "기사 송출"],
     tags: ["언론", "보도"],
   },
+  {
+    id: "homepage",
+    group: "web",
+    title: "반응형 홈페이지 제작",
+    summary: "모바일·기본 SEO·1년 호스팅 포함, 약 7일 오픈",
+    items: ["반응형 홈페이지 제작 (퀄리티형)", "로고 제작 (심플)"],
+    lead: "반응형 홈페이지 제작 (퀄리티형)",
+    detailHref: "/store/homepage/",
+    aliases: ["홈페이지", "홈페이지 제작", "웹사이트", "사이트 제작", "반응형", "랜딩페이지", "로고"],
+    keywords: ["홈페이지 만들기", "웹사이트 제작"],
+    tags: ["홈페이지", "웹"],
+  },
 ];
 
 /**

@@ -293,6 +293,26 @@ FORMS["스토리(숏폼) 영상 제작"] = { fields: [DAANGN_PROFILE, ...DAANGN_
 for (const name of ["프로젝트 A (30일 관리)", "프로젝트 B (30일 관리)", "프로젝트 C (30일 관리)", "프로젝트 D (60일 관리)", "프로젝트 S (6개월 관리)"])
   FORMS[name] = DAANGN_PROJECT;
 
+FORMS["반응형 홈페이지 제작 (퀄리티형)"] = {
+  notices: ["주문 후 담당자가 카카오톡으로 구성·디자인 방향을 확인하고 제작을 시작해요. 약 7일 뒤 오픈돼요."],
+  fields: [
+    { key: "bizName", label: "업체(서비스)명", type: "text", required: true, placeholder: "예: 송도 ○○식당" },
+    { key: "industry", label: "업종", type: "text", required: true, placeholder: "예: 한식당, 필라테스, 인테리어" },
+    { key: "pages", label: "원하는 메뉴 구성", type: "textarea", required: true, placeholder: "예: 소개 / 메뉴 / 오시는 길 / 예약 문의" },
+    { key: "refs", label: "참고하고 싶은 사이트 (선택)", type: "textarea", placeholder: "한 줄에 하나씩 붙여 넣어 주세요" },
+    { key: "domain", label: "도메인", type: "radio", required: true, options: ["이미 있어요", "없어요 (구매 방법 안내 필요)"] },
+    { key: "logo", label: "로고", type: "radio", required: true, options: ["있어요 (주문 후 카카오톡으로 보낼게요)", "없어요"] },
+  ],
+  note: { label: "원하는 분위기·색상·꼭 넣을 내용", placeholder: "예: 밝고 따뜻한 느낌, 대표 메뉴 사진 크게" },
+};
+FORMS["로고 제작 (심플)"] = {
+  fields: [
+    { key: "bizName", label: "로고에 들어갈 이름", type: "text", required: true, placeholder: "예: 마케팅방주" },
+    { key: "industry", label: "업종", type: "text", required: true },
+    { key: "mood", label: "원하는 느낌·색상", type: "textarea", placeholder: "예: 깔끔한 초록 계열, 손글씨 느낌" },
+  ],
+};
+
 export function orderFormFor(itemName: string): OrderForm | undefined {
   if (FORMS[itemName]) return FORMS[itemName];
   // Press page: "보도자료 송출 (<카테고리>)" → that category's media list.

@@ -515,6 +515,28 @@ export const PRICING: PricingGroup[] = [
       },
     ],
   },
+  {
+    key: "web",
+    icon: "🖥️",
+    title: "홈페이지 제작",
+    description: "가게·회사 반응형 홈페이지를 제작합니다. 모바일·기본 SEO·1년 호스팅 포함.",
+    items: [
+      {
+        name: "반응형 홈페이지 제작 (퀄리티형)",
+        price: "199,000원",
+        unit: "1건",
+        amountKrw: 199_000,
+        note: "모바일 반응형·기본 SEO·1년 호스팅·1년 텍스트 수정 무제한 포함 · 약 7일 오픈 · 팝업배너·대규모 수정은 별도",
+      },
+      {
+        name: "로고 제작 (심플)",
+        price: "50,000원",
+        unit: "1건",
+        amountKrw: 50_000,
+        note: "홈페이지·간판·SNS에 쓰는 심플 로고",
+      },
+    ],
+  },
 ];
 
 // --- Per-product rows (service detail "바로 주문하기") -----------------------

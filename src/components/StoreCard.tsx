@@ -28,6 +28,7 @@ const GROUP_CHIP: Record<string, string> = {
   kakaomap: "bg-yellow-50 text-yellow-800",
   daangn: "bg-orange-50 text-orange-700",
   press: "bg-indigo-50 text-indigo-700",
+  web: "bg-teal-50 text-teal-700",
 };
 
 export function StoreCard({

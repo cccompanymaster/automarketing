@@ -134,5 +134,9 @@
 | 가게 계약 전 건축물 용도 확인 | 추정 (건축법 질문) | question | scheduled 2026-11-30 | /blog/building-use-check/ |
 | 가게 QR코드 활용 방법 | 칼럼 (오프라인 홍보 가이드) | question | scheduled 2026-11-30 | /column/qr-code-marketing/ |
 | 가게 연간 마케팅 계획 세우는 법 | 칼럼 (시즌 가이드·블로그 배포 연결) | question | scheduled 2026-11-30 | /column/annual-marketing-calendar-2027/ |
+| 기간제 근로자 2년 초과 | 추정 (기간제법 질문) | question | scheduled 2026-12-01 | /blog/fixed-term-two-years/ |
+| 직원 가불 요청 | 추정 (근로기준법 질문) | question | scheduled 2026-12-01 | /blog/wage-advance-request/ |
+| 체험단 블로그 배포 차이 | 칼럼 (상품 연결: 블로그 배포·체험단) | comparison | scheduled 2026-12-01 | /column/experience-vs-blog-deploy/ |
+| 홈페이지 제작 전 준비할 것 | 칼럼 (상품 연결: 홈페이지 제작) | question | scheduled 2026-12-01 | /column/homepage-prep-checklist/ |
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

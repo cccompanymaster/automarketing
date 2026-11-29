@@ -15,12 +15,6 @@ export interface ChatMessage {
 
 export type ChatResult = { reply: string; handoff: boolean } | { unavailable: true };
 
-export const CHAT_SUGGESTIONS = [
-  "플레이스 상위노출 비용이 얼마예요?",
-  "캐시 충전은 어떻게 하나요?",
-  "블로그 배포 상품 차이가 뭐예요?",
-  "환불 규정이 궁금해요",
-];
 
 export async function askChatbot(history: ChatMessage[]): Promise<ChatResult> {
   if (!API_URL) return { unavailable: true };

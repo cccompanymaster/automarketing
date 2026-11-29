@@ -8,6 +8,7 @@ import { PRODUCT_LIST, isPriceAmount } from "@/lib/products";
 import { PRICING, displayPrice } from "@/lib/pricing";
 import { PRODUCT_STORIES } from "@/lib/productStories";
 import { ORDER_FAQS, SITE_FAQS } from "@/lib/faq";
+import { CURATED_FAQS } from "@/lib/chatFaq";
 import { TERMS } from "@/lib/legal";
 import { BLOG_WRITE_COST } from "@/lib/blogWriter";
 
@@ -37,7 +38,7 @@ export function buildChatKnowledge(siteUrl: string): string {
     "- 충전할 때는 받을 캐시에 부가세 10%를 더해 결제합니다. 예: 100,000캐시 충전 → 110,000원 결제.",
     `- 무통장입금: ${COMPANY.bankAccount.bank} ${COMPANY.bankAccount.number} (예금주 ${COMPANY.bankAccount.holder}). 충전 신청 후 입금하면 확인 뒤 캐시가 적립됩니다(영업일 보통 1~2시간, 늦어도 다음 영업일).`,
     "- 충전 시 현금영수증(소득공제·지출증빙) 또는 세금계산서 발행을 요청할 수 있습니다.",
-    "- 캐시가 부족하면 주문 창에서 바로 충전 화면으로 넘어갑니다. 주문·진행 상황은 마이페이지와 회원 홈에서 봅니다.",
+    "- 캐시가 부족하면 주문 창에서 바로 충전 화면으로 넘어갑니다. 주문·진행 상황은 마이페이지에서 봅니다.",
     `- AI 블로그 원고 작성 도구는 1건 ${BLOG_WRITE_COST.toLocaleString("ko-KR")}캐시이며 제목·목차 생성은 무료입니다.`,
   );
 
@@ -88,6 +89,9 @@ export function buildChatKnowledge(siteUrl: string): string {
 
   h("자주 묻는 질문");
   for (const f of [...SITE_FAQS, ...ORDER_FAQS]) L.push(`- Q. ${f.q}`, `  A. ${f.a}`);
+
+  h("상담 FAQ (운영자 확인 답변)");
+  for (const f of CURATED_FAQS) L.push(`- Q. ${f.q}`, `  A. ${f.a.replace(/\n/g, " ")}`);
 
   h("환불·취소 (이용약관 요약)");
   for (const s of TERMS.sections.filter((x) => /캐시|환불|취소/.test(x.heading))) {

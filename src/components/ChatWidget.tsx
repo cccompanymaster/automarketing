@@ -1,16 +1,23 @@
 "use client";
 
-// Floating consultation chat (guests and members). The bot answers from the
-// site's knowledge base; "상담원 연결" (카카오톡 1:1) is always one tap away and
-// is offered inline whenever the bot can't help.
+// Floating consultation chat (guests and members). Typed questions are first
+// matched against the consultation FAQ (lib/chatFaq — works with no backend);
+// anything it can't answer goes to the AI (Edge Function `chatbot`) when that
+// is configured, otherwise to close questions + "상담원 연결" (카카오톡 1:1).
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { COMPANY } from "@/lib/company";
-import { askChatbot, CHAT_SUGGESTIONS, type ChatMessage } from "@/lib/chatbot";
+import { askChatbot, type ChatMessage } from "@/lib/chatbot";
+import { CHAT_FAQS, CHAT_FAQ_CATEGORIES, matchChatFaq, type ChatFaq, type ChatFaqCategory } from "@/lib/chatFaq";
+import { track } from "@/lib/analytics";
 
-const GREETING: ChatMessage = {
+type Msg = ChatMessage & { link?: ChatFaq["link"]; choices?: ChatFaq[]; categories?: boolean };
+
+const GREETING: Msg = {
   role: "assistant",
-  content: "안녕하세요, 마케팅방주 상담 챗봇이에요. 상품·가격·충전·환불 무엇이든 물어보세요. 사람이 필요하면 언제든 [상담원 연결]을 눌러 주세요.",
+  content: "안녕하세요, 마케팅방주 상담이에요. 궁금한 점을 입력하거나 아래에서 골라 주세요. 사람이 필요하면 언제든 [상담원 연결]을 눌러 주세요.",
+  categories: true,
 };
 
 function HandoffLink({ className = "" }: { className?: string }) {
@@ -26,12 +33,18 @@ function HandoffLink({ className = "" }: { className?: string }) {
   );
 }
 
+const answerOf = (f: ChatFaq, related: ChatFaq[] = []): Msg => ({
+  role: "assistant",
+  content: f.a,
+  link: f.link,
+  choices: related.length ? related : undefined,
+});
+
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
+  const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -47,20 +60,47 @@ export function ChatWidget() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const pickCategory = (cat: ChatFaqCategory) => {
+    const c = CHAT_FAQ_CATEGORIES.find((x) => x.key === cat)!;
+    track("select_item", { item_list_name: "chat_faq_category", item_id: cat });
+    setMessages((m) => [
+      ...m,
+      { role: "user", content: `${c.icon} ${c.label}` },
+      { role: "assistant", content: `${c.label} 관련해 자주 묻는 질문이에요.`, choices: CHAT_FAQS.filter((f) => f.cat === cat) },
+    ]);
+  };
+
+  const pickFaq = (f: ChatFaq) => {
+    track("select_item", { item_list_name: "chat_faq", item_id: f.id });
+    setMessages((m) => [...m, { role: "user", content: f.q }, answerOf(f)]);
+  };
+
   const send = async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
-    const next: ChatMessage[] = [...messages, { role: "user", content: q.slice(0, 1000) }];
+    const next: Msg[] = [...messages, { role: "user", content: q.slice(0, 1000) }];
     setMessages(next);
     setInput("");
+
+    const { best, related } = matchChatFaq(q);
+    if (best) {
+      track("select_item", { item_list_name: "chat_faq_typed", item_id: best.id });
+      setMessages([...next, answerOf(best, related)]);
+      return;
+    }
+
     setBusy(true);
-    const result = await askChatbot(next.filter((m) => m !== GREETING));
+    const result = await askChatbot(
+      next.filter((m) => m !== GREETING && !m.categories && !m.choices).map(({ role, content }) => ({ role, content })),
+    );
     setBusy(false);
     if ("unavailable" in result) {
-      setUnavailable(true);
+      track("select_item", { item_list_name: "chat_faq_miss", item_id: "none" });
       setMessages([
         ...next,
-        { role: "assistant", content: "지금은 자동 답변을 준비 중이에요. 상담원이 카카오톡으로 바로 답해 드릴게요.", handoff: true },
+        related.length
+          ? { role: "assistant", content: "딱 맞는 답을 찾지 못했어요. 혹시 아래 질문인가요? 아니라면 상담원이 바로 답해 드릴게요.", choices: related, handoff: true }
+          : { role: "assistant", content: "그 질문은 아직 자동으로 답하기 어려워요. 상담원이 카카오톡으로 바로 답해 드릴게요. 아래 주제에서 골라 보셔도 돼요.", handoff: true, categories: true },
       ]);
       return;
     }
@@ -90,7 +130,7 @@ export function ChatWidget() {
           <header className="flex items-center justify-between gap-3 bg-emerald-700 px-4 py-3 text-white">
             <div>
               <h2 className="text-base font-bold">마케팅방주 상담</h2>
-              <p className="text-xs text-emerald-100">AI가 먼저 답하고, 필요하면 상담원이 이어받아요</p>
+              <p className="text-xs text-emerald-100">자주 묻는 질문은 바로 답하고, 나머지는 상담원이 이어받아요</p>
             </div>
             <HandoffLink className="shrink-0 px-3 text-xs" />
           </header>
@@ -105,24 +145,47 @@ export function ChatWidget() {
                 >
                   {m.content}
                 </p>
+                {m.link && (
+                  <Link
+                    href={m.link.href}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex min-h-10 items-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    {m.link.label} →
+                  </Link>
+                )}
+                {m.choices && (
+                  <div className="flex w-full flex-col gap-1.5">
+                    {m.choices.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => pickFaq(f)}
+                        className="w-fit max-w-full rounded-xl bg-white px-3 py-2 text-left text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-50"
+                      >
+                        {f.q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {m.categories && (
+                  <div className="flex flex-wrap gap-2">
+                    {CHAT_FAQ_CATEGORIES.map((c) => (
+                      <button
+                        key={c.key}
+                        type="button"
+                        onClick={() => pickCategory(c.key)}
+                        className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-emerald-50 hover:ring-emerald-200"
+                      >
+                        <span aria-hidden="true">{c.icon}</span> {c.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {m.role === "assistant" && m.handoff && <HandoffLink />}
               </div>
             ))}
             {busy && <p className="text-sm text-slate-400">답변을 준비하고 있어요…</p>}
-            {messages.length === 1 && !unavailable && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {CHAT_SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => void send(s)}
-                    className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200 transition hover:bg-emerald-50"
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
 
           <form
@@ -160,7 +223,7 @@ export function ChatWidget() {
             </button>
           </form>
           <p className="px-3 pb-2 text-center text-[11px] text-slate-400">
-            AI 답변은 참고용이에요. 비밀번호·카드번호 같은 개인정보는 입력하지 마세요.
+            자동 답변은 사이트 안내를 바탕으로 해요. 비밀번호·카드번호 같은 개인정보는 입력하지 마세요.
           </p>
         </section>
       )}

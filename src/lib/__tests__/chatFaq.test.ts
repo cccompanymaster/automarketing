@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { CHAT_FAQS, CHAT_FAQ_CATEGORIES, matchChatFaq } from "@/lib/chatFaq";
+import { PRICING } from "@/lib/pricing";
+
+const best = (q: string) => matchChatFaq(q).best?.id ?? null;
+
+describe("chat FAQ", () => {
+  it("every entry has an answer, keys and a known category", () => {
+    const cats = new Set(CHAT_FAQ_CATEGORIES.map((c) => c.key));
+    const ids = new Set<string>();
+    for (const f of CHAT_FAQS) {
+      expect(f.a.trim().length, f.id).toBeGreaterThan(10);
+      expect(f.keys.length, f.id).toBeGreaterThan(0);
+      expect(cats.has(f.cat), f.id).toBe(true);
+      expect(ids.has(f.id), `duplicate ${f.id}`).toBe(false);
+      ids.add(f.id);
+    }
+  });
+
+  it("has a price answer for every channel, quoting the price list", () => {
+    for (const g of PRICING) {
+      const f = CHAT_FAQS.find((x) => x.id === `price-${g.key}`);
+      expect(f, g.key).toBeDefined();
+      for (const it of g.items) expect(f!.a, `${g.key}: ${it.name}`).toContain(it.name);
+    }
+  });
+
+  it.each([
+    ["플레이스 상위노출 비용이 얼마예요?", "price-place"],
+    ["블로그 배포 가격 알려주세요", "price-blog"],
+    ["당근 얼마에요", "price-daangn"],
+    ["캐시 충전은 어떻게 하나요?", "charge"],
+    ["환불 되나요?", "cash-refund"],
+    ["주문 취소하고 싶어요", "order-cancel"],
+    ["무통장 계좌번호 알려주세요", "bank"],
+    ["세금계산서 발행 가능한가요", "invoice"],
+    ["캐시 유효기간 있나요", "cash-expiry"],
+    ["비밀번호 줘야 해요?", "password"],
+    ["상담원 연결해주세요", "contact"],
+  ])("%s → %s", (q, id) => {
+    expect(best(q)).toBe(id);
+  });
+
+  it("returns no confident answer for unrelated text", () => {
+    expect(best("오늘 날씨 어때")).toBeNull();
+    expect(best("ㅎ")).toBeNull();
+  });
+});

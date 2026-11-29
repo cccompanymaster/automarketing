@@ -1,0 +1,261 @@
+// Consultation FAQ — what the 상담하기 chat answers on its own, without the AI
+// backend. Curated Q&A (grown by interviewing the owner) plus price answers
+// generated from the live price list, so prices never drift from /pricing.
+// The widget matches typed questions against these with matchChatFaq().
+
+import { COMPANY } from "@/lib/company";
+import { ORDER_FAQS, SITE_FAQS } from "@/lib/faq";
+import { PRICING, displayPrice, minOrderLabel, type PricingGroup } from "@/lib/pricing";
+
+export type ChatFaqCategory = "price" | "order" | "refund" | "progress" | "account" | "etc";
+
+export const CHAT_FAQ_CATEGORIES: { key: ChatFaqCategory; icon: string; label: string }[] = [
+  { key: "price", icon: "💰", label: "상품·가격" },
+  { key: "order", icon: "🛒", label: "주문·충전" },
+  { key: "refund", icon: "↩️", label: "취소·환불" },
+  { key: "progress", icon: "📋", label: "진행·결과물" },
+  { key: "account", icon: "👤", label: "회원·계정" },
+  { key: "etc", icon: "💬", label: "기타" },
+];
+
+export interface ChatFaq {
+  id: string;
+  cat: ChatFaqCategory;
+  q: string;
+  a: string;
+  /** Words a visitor might type for this question (matched after normalising). */
+  keys: string[];
+  link?: { href: string; label: string };
+}
+
+// Words people use for each channel — also how a price question finds its group.
+const GROUP_KEYS: Record<string, string[]> = {
+  blog: ["블로그", "체험단", "포스팅", "원고", "서로이웃", "이웃"],
+  place: ["플레이스", "네이버지도", "지도", "스마트플레이스", "리워드", "트래픽", "영수증리뷰"],
+  commerce: ["쇼핑", "스마트스토어", "쿠팡", "커머스", "가구매"],
+  cafe: ["카페", "맘카페", "커뮤니티"],
+  ai: ["ai", "챗gpt", "aeo", "인플루언서", "ai검색"],
+  sns: ["인스타", "인스타그램", "유튜브", "팔로워", "좋아요", "구독자", "조회수"],
+  kakaomap: ["카카오맵", "카카오지도", "트렌드랭킹"],
+  daangn: ["당근", "당근마켓", "비즈프로필", "동네생활"],
+  press: ["보도자료", "언론", "기사", "뉴스"],
+};
+
+const priceLine = (g: PricingGroup) =>
+  g.items
+    .map((it) => {
+      const d = displayPrice(it);
+      const price = d.kind === "order" ? `${d.main}${d.unit ? ` / ${d.unit}` : ""}${d.from ? "부터" : ""}` : d.kind === "quote" ? "견적 문의" : "준비 중";
+      const min = minOrderLabel(it);
+      return `· ${it.name}: ${price}${min ? ` (${min})` : ""}`;
+    })
+    .join("\n");
+
+/** One price answer per channel, straight from the price list. */
+export function priceFaqs(groups: PricingGroup[] = PRICING): ChatFaq[] {
+  return groups.map((g) => ({
+    id: `price-${g.key}`,
+    cat: "price",
+    q: `${g.title} 가격이 얼마예요?`,
+    a: `${g.title} 상품 단가예요 (부가세 별도).\n${priceLine(g)}\n\n옵션별 설명과 주문은 상품 페이지에서 볼 수 있어요.`,
+    keys: [...(GROUP_KEYS[g.key] ?? []), g.title, "가격", "비용", "단가", "얼마"],
+    link: { href: `/pricing/?cat=${g.key}`, label: `${g.title} 상품 보기` },
+  }));
+}
+
+const from = (items: readonly { q: string; a: string }[], q: string) => items.find((x) => x.q === q)?.a ?? "";
+
+/** Hand-written answers. Add here as the owner answers new questions. */
+export const CURATED_FAQS: ChatFaq[] = [
+  {
+    id: "what",
+    cat: "etc",
+    q: "마케팅방주는 어떤 서비스예요?",
+    a: from(SITE_FAQS, "마케팅방주는 어떤 서비스인가요?"),
+    keys: ["어떤서비스", "뭐하는", "무슨회사", "마케팅방주", "소개"],
+  },
+  {
+    id: "vs-agency",
+    cat: "etc",
+    q: "대행사와 뭐가 달라요?",
+    a: from(SITE_FAQS, "대행사와 무엇이 다른가요?"),
+    keys: ["대행사", "차이", "다른점", "약정"],
+  },
+  {
+    id: "how-order",
+    cat: "order",
+    q: "주문은 어떻게 해요?",
+    a: from(ORDER_FAQS, "주문은 어떻게 하나요?"),
+    keys: ["주문", "주문방법", "어떻게주문", "구매", "신청"],
+    link: { href: "/pricing/", label: "상품 주문하러 가기" },
+  },
+  {
+    id: "min-order",
+    cat: "order",
+    q: "최소 주문 수량이 있어요?",
+    a: from(ORDER_FAQS, "최소 주문 수량이 있나요?"),
+    keys: ["최소", "최소주문", "최소수량", "몇건부터", "소량"],
+  },
+  {
+    id: "charge",
+    cat: "order",
+    q: "캐시 충전은 어떻게 해요?",
+    a: "상품은 캐시로 주문해요. 1캐시 = 1원(부가세 별도)이고, 충전할 때 부가세 10%를 더해 결제해요(예: 100,000캐시 → 110,000원). 마이페이지나 주문창에서 [충전]을 눌러 카드 또는 무통장입금으로 충전할 수 있어요.",
+    keys: ["충전", "캐시", "결제", "포인트", "카드결제"],
+    link: { href: "/mypage/", label: "캐시 충전하러 가기" },
+  },
+  {
+    id: "bank",
+    cat: "order",
+    q: "무통장입금 계좌가 어디예요?",
+    a: `${from(ORDER_FAQS, "무통장입금으로 충전할 수 있나요?")}\n입금 계좌: ${COMPANY.bankAccount.bank} ${COMPANY.bankAccount.number} (예금주 ${COMPANY.bankAccount.holder})`,
+    keys: ["무통장", "계좌", "입금", "계좌번호", "송금", "이체"],
+  },
+  {
+    id: "vat",
+    cat: "order",
+    q: "부가세는 어떻게 계산돼요?",
+    a: from(ORDER_FAQS, "부가세는 어떻게 계산되나요?"),
+    keys: ["부가세", "vat", "세금", "부가가치세"],
+  },
+  {
+    id: "invoice",
+    cat: "order",
+    q: "세금계산서·현금영수증 발행돼요?",
+    a: "네. 캐시를 충전할 때 충전 창에서 현금영수증(소득공제·지출증빙) 또는 세금계산서를 신청할 수 있어요. 발행 전이라면 카카오톡 채널로 알려 주시면 바꿔 드려요.",
+    keys: ["세금계산서", "현금영수증", "계산서", "증빙", "영수증"],
+  },
+  {
+    id: "quote",
+    cat: "order",
+    q: "견적형(~ 표시) 상품은 어떻게 진행돼요?",
+    a: from(ORDER_FAQS, "견적형(가격 '~' 표시) 상품은 어떻게 진행되나요?"),
+    keys: ["견적", "물결", "시작가", "추가금"],
+  },
+  {
+    id: "cash-refund",
+    cat: "refund",
+    q: "충전한 캐시 환불돼요?",
+    a: from(ORDER_FAQS, "충전한 캐시를 환불받을 수 있나요?"),
+    keys: ["환불", "캐시환불", "돌려", "반환", "충전취소"],
+  },
+  {
+    id: "order-cancel",
+    cat: "refund",
+    q: "주문을 취소하면 어떻게 돼요?",
+    a: from(ORDER_FAQS, "주문을 취소하면 어떻게 되나요?"),
+    keys: ["취소", "주문취소", "캔슬", "철회"],
+  },
+  {
+    id: "cash-expiry",
+    cat: "refund",
+    q: "캐시 유효기간이 있어요?",
+    a: "유상으로 충전한 캐시는 마지막 충전일 또는 사용일로부터 5년 동안 쓸 수 있어요. 이벤트 등으로 무상 지급한 캐시는 지급할 때 안내한 기간 동안만 쓸 수 있어요.",
+    keys: ["유효기간", "소멸", "만료", "기한", "사라"],
+  },
+  {
+    id: "progress-check",
+    cat: "progress",
+    q: "주문 진행 상황은 어디서 봐요?",
+    a: "마이페이지 맨 위 '진행 중인 프로그램'과 '내 주문'에서 주문별 진행 단계를 볼 수 있어요. 결과물이 올라오면 '컨펌 요청'에서 승인하거나 수정 요청을 남길 수 있어요.",
+    keys: ["진행", "진행상황", "언제", "확인", "주문내역", "상태"],
+    link: { href: "/mypage/#orders", label: "내 주문 보기" },
+  },
+  {
+    id: "deliverable",
+    cat: "progress",
+    q: "결과물은 어떻게 받아요?",
+    a: "작업 결과(발행 링크, 세팅 전후 화면 등)는 마이페이지 '컨펌 요청'에 올라와요. 확인 후 [승인]하거나, 고칠 내용을 적어 [수정 요청]을 보내면 돼요.",
+    keys: ["결과물", "결과", "보고서", "리포트", "컨펌", "수정요청", "링크"],
+    link: { href: "/mypage/#confirm", label: "컨펌 요청 보기" },
+  },
+  {
+    id: "guarantee",
+    cat: "progress",
+    q: "순위나 효과를 보장해 주나요?",
+    a: "검색 순위와 효과는 각 플랫폼이 정하는 것이라 일반 상품은 보장하지 않아요. '보장'이 붙은 상품만 상품 상세에 적힌 조건(기간·미달 시 처리)대로 진행해요. 가짜 리뷰·가구매처럼 플랫폼 정책을 어기는 방식은 권하지 않아요.",
+    keys: ["보장", "효과", "순위", "상위노출", "성과", "1위"],
+  },
+  {
+    id: "password",
+    cat: "account",
+    q: "계정 아이디·비밀번호를 넘겨야 하나요?",
+    a: from(SITE_FAQS, "계정 아이디나 비밀번호를 넘겨야 하나요?"),
+    keys: ["비밀번호", "아이디", "계정", "로그인정보", "비번"],
+  },
+  {
+    id: "signup",
+    cat: "account",
+    q: "회원가입은 어떻게 해요?",
+    a: "카카오·네이버 간편가입이나 이메일로 가입할 수 있어요. 가입비는 없고, 가입하면 공개 단가 그대로 바로 주문할 수 있어요.",
+    keys: ["회원가입", "가입", "가입방법", "카카오로그인", "네이버로그인", "로그인"],
+    link: { href: "/start/", label: "무료 회원가입" },
+  },
+  {
+    id: "contact",
+    cat: "etc",
+    q: "상담원과 직접 이야기하고 싶어요",
+    a: `카카오톡 채널 1:1 상담이 가장 빨라요. 전화 ${COMPANY.phone}, 이메일 ${COMPANY.email}로도 문의할 수 있어요.`,
+    keys: ["상담원", "사람", "직원", "전화", "연락처", "이메일", "카톡", "카카오톡", "문의"],
+  },
+  {
+    id: "consult-free",
+    cat: "etc",
+    q: "가입 전에 상담받을 수 있어요?",
+    a: "네. 상품 구경하기 화면의 '회원가입 전 마케팅 상담하기!'에 업종과 목표를 남기면 담당자가 맞는 상품과 예산을 안내해요. 무료이고 가입하지 않아도 돼요.",
+    keys: ["무료상담", "가입전", "추천", "어떤상품", "뭐부터", "예산"],
+    link: { href: "/pricing/", label: "상담 신청하러 가기" },
+  },
+];
+
+export const CHAT_FAQS: ChatFaq[] = [...CURATED_FAQS, ...priceFaqs()];
+
+/** Lowercase, drop spaces/punctuation and common endings so "환불 되나요?" ≈ "환불". */
+export function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^0-9a-z가-힣]/g, "")
+    .replace(/(인가요|나요|예요|이에요|에요|해요|할까요|돼요|되나요|있어요|있나요|어요|요)$/u, "");
+}
+
+const bigrams = (s: string) => new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
+
+function score(faq: ChatFaq, nq: string): number {
+  let s = 0;
+  for (const k of faq.keys) {
+    const nk = normalize(k);
+    if (nk && nq.includes(nk)) s += 2 + nk.length;
+  }
+  const a = bigrams(nq);
+  const b = bigrams(normalize(faq.q));
+  let overlap = 0;
+  for (const x of a) if (b.has(x)) overlap++;
+  return s + overlap;
+}
+
+export interface ChatFaqMatch {
+  /** Confident single answer, or null. */
+  best: ChatFaq | null;
+  /** Other close questions to offer as buttons. */
+  related: ChatFaq[];
+}
+
+/** Find the FAQ a typed question means. Price questions naming a channel win over generic ones. */
+export function matchChatFaq(question: string, faqs: ChatFaq[] = CHAT_FAQS): ChatFaqMatch {
+  const nq = normalize(question);
+  if (nq.length < 2) return { best: null, related: [] };
+  const ranked = faqs
+    .map((f) => ({ f, s: score(f, nq) }))
+    .filter((x) => x.s > 0)
+    .sort((x, y) => y.s - x.s);
+  if (!ranked.length) return { best: null, related: [] };
+  const [top, second] = ranked;
+  const confident = top.s >= 5 && (!second || top.s - second.s >= 2 || top.s >= 10);
+  return {
+    best: confident ? top.f : null,
+    related: ranked
+      .slice(confident ? 1 : 0, confident ? 3 : 4)
+      .filter((x) => x.s >= 3)
+      .map((x) => x.f),
+  };
+}

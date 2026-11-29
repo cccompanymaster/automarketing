@@ -97,3 +97,38 @@ describe("owner interview answers (4)", () => {
     expect(m.best?.a).toContain("30일 안에 삭제되면 1회 재발행");
   });
 });
+
+describe("expected questions (Kmong themes + per product)", () => {
+  it("has one product answer per product with its steps", async () => {
+    const { PRODUCT_LIST } = await import("@/lib/products");
+    for (const p of PRODUCT_LIST) {
+      const f = CHAT_FAQS.find((x) => x.id === `product-${p.slug}`);
+      expect(f, p.slug).toBeDefined();
+      for (const st of p.detail.steps) expect(f!.a, p.slug).toContain(st.desc);
+    }
+  });
+
+  it("quotes real prices (no renamed rows)", () => {
+    for (const id of ["guarantee-diff", "optimal-blog", "manuscript", "regulated-blog"]) {
+      const f = CHAT_FAQS.find((x) => x.id === id)!;
+      expect(f.a, id).not.toContain("별도 문의");
+      expect(f.a, id).toMatch(/\d{1,3}(,\d{3})*원/);
+    }
+  });
+
+  it.each([
+    ["24시간 보장이랑 25일 보장 차이가 뭐예요", "guarantee-diff"],
+    ["키워드 난이도에 따라 가격 달라지나요", "keyword-difficulty"],
+    ["준최적 블로그가 뭔가요", "optimal-blog"],
+    ["원고는 제가 써서 드려야 하나요", "manuscript"],
+    ["한의원도 블로그 배포 가능한가요", "regulated-blog"],
+    ["구매확정 해야 하나요", "approve"],
+    ["기자단 모집도 해주시나요", "reporter"],
+    ["당근 광고 세팅 해주나요", "daangn-ads"],
+    ["견적은 어떻게 받나요", "quote-how"],
+    ["유튜브 채널 키우기 어떻게 진행돼요", "product-youtube"],
+    ["광고비 환급은 어떻게 진행되나요", "product-refund"],
+  ])("%s → %s", (q, id) => {
+    expect(matchChatFaq(q).best?.id).toBe(id);
+  });
+});

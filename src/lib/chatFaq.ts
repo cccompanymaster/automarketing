@@ -6,11 +6,13 @@
 import { COMPANY } from "@/lib/company";
 import { ORDER_FAQS, SITE_FAQS } from "@/lib/faq";
 import { PRICING, displayPrice, minOrderLabel, type PricingGroup } from "@/lib/pricing";
+import { PRODUCT_LIST, type Product } from "@/lib/products";
 
-export type ChatFaqCategory = "price" | "order" | "refund" | "progress" | "account" | "etc";
+export type ChatFaqCategory = "price" | "product" | "order" | "refund" | "progress" | "account" | "etc";
 
 export const CHAT_FAQ_CATEGORIES: { key: ChatFaqCategory; icon: string; label: string }[] = [
   { key: "price", icon: "💰", label: "상품·가격" },
+  { key: "product", icon: "📦", label: "상품별 진행" },
   { key: "order", icon: "🛒", label: "주문·충전" },
   { key: "refund", icon: "↩️", label: "취소·환불" },
   { key: "progress", icon: "📋", label: "진행·결과물" },
@@ -64,6 +66,12 @@ export function priceFaqs(groups: PricingGroup[] = PRICING): ChatFaq[] {
 }
 
 const from = (items: readonly { q: string; a: string }[], q: string) => items.find((x) => x.q === q)?.a ?? "";
+
+/** "19,900원" for a price-list row, straight from PRICING (throws in tests if a row is renamed). */
+function priceOf(name: string): string {
+  const it = PRICING.flatMap((g) => g.items).find((i) => i.name === name);
+  return it?.amountKrw != null ? `${it.amountKrw.toLocaleString("ko-KR")}원` : "별도 문의";
+}
 
 /** Hand-written answers. Add here as the owner answers new questions. */
 export const CURATED_FAQS: ChatFaq[] = [
@@ -279,9 +287,120 @@ export const CURATED_FAQS: ChatFaq[] = [
     keys: ["변경", "수정", "바꾸", "키워드변경", "원고수정", "주문변경", "내용변경"],
     link: { href: "/mypage/#orders", label: "내 주문 상태 보기" },
   },
+  {
+    id: "guarantee-diff",
+    cat: "price",
+    q: "블로그 24시간 보장과 25일 보장은 뭐가 달라요?",
+    a: `둘 다 통합검색 1페이지 노출을 보장하는 상품이에요. 24시간 보장(${priceOf("블로그 상위노출 24시간 보장")}부터)은 1페이지 노출을 확인하는 형태로 이벤트·오픈 소식에 맞고, 25일 보장(${priceOf("블로그 상위노출 25일 보장")}부터)은 한 달 중 25일 동안 1페이지 유지를 보장해 꾸준한 문의가 필요한 업종에 맞아요. 키워드 난이도에 따라 추가 금액이 생길 수 있고, 작업 전에 안내해요(부가세 별도).`,
+    keys: ["24시간", "25일", "보장차이", "보장상품", "1페이지보장", "상위노출보장"],
+    link: { href: "/services/blog/", label: "블로그 상품 보기" },
+  },
+  {
+    id: "keyword-difficulty",
+    cat: "price",
+    q: "키워드에 따라 가격이 달라져요?",
+    a: "일반 배포·리워드처럼 단가가 공개된 상품은 키워드와 상관없이 같은 단가예요. 상위노출 보장형과 가격 앞에 '~'가 붙은 견적형 상품은 키워드 난이도(검색량·경쟁)에 따라 추가 금액이 생길 수 있고, 작업을 시작하기 전에 먼저 안내해요.",
+    keys: ["키워드난이도", "난이도", "키워드마다", "키워드따라", "경쟁", "검색량"],
+  },
+  {
+    id: "optimal-blog",
+    cat: "price",
+    q: "최적 블로그·준최적 블로그가 뭐예요?",
+    a: `네이버 공식 등급이 아니라, 블로그의 검색 노출력을 나누는 업계 용어예요. 노출력이 높을수록 단가가 높아요. 마케팅방주 기준 블로그 실명 배포 ${priceOf("블로그 실명 배포")}, 플레이스용 준최적 ${priceOf("플레이스용 준최적 블로그 배포")}부터, 고품질 준최적 ${priceOf("고품질 준최적 블로그 배포")}, 최적 배포 ${priceOf("블로그 최적 배포")}예요(1건, 부가세 별도).`,
+    keys: ["최적", "준최적", "최적블로그", "준최적블로그", "블로그지수", "지수", "등급"],
+    link: { href: "/column/optimal-vs-semi-optimal-blog/", label: "자세히 읽기" },
+  },
+  {
+    id: "manuscript",
+    cat: "order",
+    q: "원고나 사진은 제가 준비해야 하나요?",
+    a: `주문창에서 업체명, 대표 상품·서비스, 강점처럼 글에 들어갈 가이드 항목을 받고 사진도 올릴 수 있어요. 원고를 직접 주셔도 되고, 원고가 필요하면 블로그용 원고 작성(${priceOf("블로그용 원고 작성")}/1건)이나 AI 원고 도구를 쓸 수 있어요. 사진은 직접 찍은 실제 사진이 가장 좋아요.`,
+    keys: ["원고", "사진", "이미지", "자료", "가이드", "준비해", "직접써"],
+  },
+  {
+    id: "regulated-blog",
+    cat: "price",
+    q: "병원·법률·금융 업종도 블로그 배포 되나요?",
+    a: `네. 병원·법률·금융 카테고리는 전용 상품인 블로그 최적 배포 (병원·법률·금융) ${priceOf("블로그 최적 배포 (병원·법률·금융)")}/1건(부가세 별도)으로 주문해 주세요. 의료광고처럼 심의·표현 기준이 있는 업종은 그 기준에 맞춰 문구를 다듬어 진행해요.`,
+    keys: ["병원", "법률", "금융", "의원", "한의원", "변호사", "보험", "대출"],
+  },
+  {
+    id: "approve",
+    cat: "progress",
+    q: "작업이 끝나면 꼭 승인(구매확정)해야 하나요?",
+    a: "결과물이 올라오면 마이페이지 '컨펌 요청'에서 확인해 [승인]하거나 [수정 요청]을 남겨 주세요. 원고는 승인하기 전까지 수정 요청을 할 수 있고, 승인한 뒤에는 바꿀 수 없어요.",
+    keys: ["승인", "구매확정", "확정", "검수", "컨펌해야"],
+    link: { href: "/mypage/#confirm", label: "컨펌 요청 보기" },
+  },
+  {
+    id: "reporter",
+    cat: "product",
+    q: "체험단·기자단도 모집해 주나요?",
+    a: "네. 업종·지역에 맞는 체험단·기자단을 모집해 블로그·인스타·플레이스에 실제 후기를 쌓는 상품이 있어요. 모집 채널·인원·후기 형태에 따라 건별 견적이고, 체험 상품(또는 서비스) 제공이 필요해요. 대가를 받은 후기에는 광고(협찬) 표시가 들어가요.",
+    keys: ["체험단", "기자단", "체험단모집", "리뷰어"],
+    link: { href: "/services/experience/", label: "체험단 상품 보기" },
+  },
+  {
+    id: "daangn-ads",
+    cat: "product",
+    q: "당근 광고 세팅도 해 주나요?",
+    a: "네. 당근 비즈프로필 개설·정보 세팅과 당근 광고계정 생성·연결(비즈프로필·광고계정 세팅), 전문가모드 광고 세팅을 해 드려요. 두 상품 모두 범위에 따라 별도 문의로 안내해요.",
+    keys: ["당근광고", "광고세팅", "광고계정", "전문가모드", "비즈프로필세팅"],
+    link: { href: "/pricing/?cat=daangn", label: "당근 상품 보기" },
+  },
+  {
+    id: "quote-how",
+    cat: "order",
+    q: "견적은 어떻게 받아요?",
+    a: "견적형 상품은 카카오톡 상담이나 상품 페이지의 [견적 문의]로 업종, 키워드, 원하는 기간·수량을 알려 주시면 확인 후 금액을 안내해요. 안내받은 금액은 캐시를 충전해 결제해요.",
+    keys: ["견적받", "견적은", "어떻게받", "견적문의", "결제요청", "견적서", "얼마나나와"],
+  },
 ];
 
-export const CHAT_FAQS: ChatFaq[] = [...CURATED_FAQS, ...priceFaqs()];
+/** Words people use for each product (on top of its display name). */
+const PRODUCT_KEYS: Record<string, string[]> = {
+  place: ["플레이스", "네이버지도", "리워드", "플레이스상위"],
+  shopping: ["쇼핑", "스마트스토어", "쿠팡", "커머스"],
+  blog: ["블로그배포", "블로그상위", "블로그노출"],
+  blogwrite: ["ai원고", "원고작성", "원고도구"],
+  "blog-neighbor": ["서로이웃", "이웃추가", "이웃늘리"],
+  press: ["보도자료", "언론", "기사", "뉴스"],
+  experience: ["체험단", "기자단", "후기모집"],
+  instagram: ["인스타", "인스타그램"],
+  youtube: ["유튜브"],
+  kakaomap: ["카카오맵"],
+  cafe: ["카페", "맘카페"],
+  daangn: ["당근", "비즈프로필"],
+  "ai-influencer": ["aeo", "ai검색", "ai인용", "인플루언서"],
+  refund: ["광고비환급", "환급"],
+  consulting: ["컨설팅", "막막", "전체관리"],
+};
+
+const productAnswer = (p: Product) =>
+  [
+    p.summary.join(" "),
+    "",
+    "진행 순서",
+    ...p.detail.steps.map((st) => `· ${st.title.replace(/^\d+\.\s*/, "")}: ${st.desc}`),
+    "",
+    `비용: ${p.detail.costRange}`,
+    ...(p.detail.materials?.length ? ["", "준비할 것", ...p.detail.materials.map((m) => `· ${m}`)] : []),
+    ...(p.detail.conditions.length ? ["", "확인할 점", ...p.detail.conditions.map((c) => `· ${c}`)] : []),
+  ].join("\n");
+
+/** One "how it runs" answer per product, from the same data as /services/<slug>/. */
+export function productFaqs(products: Product[] = PRODUCT_LIST): ChatFaq[] {
+  return products.map((p) => ({
+    id: `product-${p.slug}`,
+    cat: "product",
+    q: `${p.name} — 어떻게 진행돼요?`,
+    a: productAnswer(p),
+    keys: [...(PRODUCT_KEYS[p.slug] ?? []), p.name, "진행방법", "어떻게진행", "절차", "순서", "준비물", "준비할"],
+    link: { href: `/services/${p.slug}/`, label: `${p.name} 자세히 보기` },
+  }));
+}
+
+export const CHAT_FAQS: ChatFaq[] = [...CURATED_FAQS, ...priceFaqs(), ...productFaqs()];
 
 /** Lowercase, drop spaces/punctuation and common endings so "환불 되나요?" ≈ "환불". */
 export function normalize(s: string): string {

@@ -100,7 +100,7 @@ export function ChatWidget() {
         ...next,
         related.length
           ? { role: "assistant", content: "딱 맞는 답을 찾지 못했어요. 혹시 아래 질문인가요? 아니라면 상담원이 바로 답해 드릴게요.", choices: related, handoff: true }
-          : { role: "assistant", content: "그 질문은 아직 자동으로 답하기 어려워요. 상담원이 카카오톡으로 바로 답해 드릴게요. 아래 주제에서 골라 보셔도 돼요.", handoff: true, categories: true },
+          : { role: "assistant", content: "그 질문은 아직 자동으로 답하기 어려워요. 상담원이 카카오톡으로 답해 드릴게요(평일 10~18시). 아래 주제에서 골라 보셔도 돼요.", handoff: true, categories: true },
       ]);
       return;
     }

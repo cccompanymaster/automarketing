@@ -46,3 +46,14 @@ describe("chat FAQ", () => {
     expect(best("ㅎ")).toBeNull();
   });
 });
+
+describe("owner interview answers", () => {
+  it.each([
+    ["상담 몇시까지 해요?", "hours"],
+    ["주문하면 언제 시작돼요?", "start-time"],
+    ["수량이 부족하게 들어왔어요", "shortfall"],
+    ["결과물은 어디서 받아요", "deliverable"],
+  ])("%s → %s", (q, id) => {
+    expect(matchChatFaq(q).best?.id).toBe(id);
+  });
+});

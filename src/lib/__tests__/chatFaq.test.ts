@@ -89,3 +89,11 @@ describe("maskQuestion", () => {
     expect(maskQuestion("3만원 이하도 되나요")).toBe("3만원 이하도 되나요");
   });
 });
+
+describe("owner interview answers (4)", () => {
+  it("배포 글 A/S 기준", () => {
+    const m = matchChatFaq("배포한 글 삭제되면 재발행 해주나요");
+    expect(m.best?.id).toBe("post-removed");
+    expect(m.best?.a).toContain("30일 안에 삭제되면 1회 재발행");
+  });
+});

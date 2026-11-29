@@ -27,6 +27,7 @@ import {
   updateOrderStatus,
   type AdminOverview,
 } from "@/lib/admin";
+import { AdminChatMisses } from "@/components/admin/AdminChatMisses";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { toast } from "sonner";
 import {
@@ -203,6 +204,7 @@ export function AdminApp({ content }: { content: ContentSummary }) {
           {tab === "margins" && <AdminMargins />}
           {tab === "content" && <AdminContent content={content} />}
           {tab === "links" && <AdminLinks />}
+          {tab === "chat" && <AdminChatMisses />}
           {tab === "charges" && <AdminChargeRequests onChanged={() => void load()} />}
           {tab === "inquiries" && <AdminInquiries />}
           {tab === "deliverables" && <DeliverablesPanel />}

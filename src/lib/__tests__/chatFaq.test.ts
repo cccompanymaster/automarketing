@@ -69,3 +69,23 @@ describe("owner interview answers (2)", () => {
     expect(matchChatFaq(q).best?.id).toBe(id);
   });
 });
+
+describe("owner interview answers (3)", () => {
+  it.each([
+    ["입금했는데 언제 적립돼요?", "deposit-time"],
+    ["작업 기간이 며칠이에요?", "duration"],
+    ["블로그 글이 삭제됐어요", "post-removed"],
+    ["주문하면 언제 시작해요", "start-time"],
+  ])("%s → %s", (q, id) => {
+    expect(matchChatFaq(q).best?.id).toBe(id);
+  });
+});
+
+describe("maskQuestion", () => {
+  it("hides emails and long numbers", async () => {
+    const { maskQuestion } = await import("@/lib/chatMisses");
+    expect(maskQuestion("제 번호 010-1234-5678 이고 메일은 a.b@test.co.kr 예요")).toBe("제 번호 [번호] 이고 메일은 [이메일] 예요");
+    expect(maskQuestion("계좌 100-300-567838 맞나요")).toBe("계좌 [번호] 맞나요");
+    expect(maskQuestion("3만원 이하도 되나요")).toBe("3만원 이하도 되나요");
+  });
+});

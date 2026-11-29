@@ -11,6 +11,7 @@ import { COMPANY } from "@/lib/company";
 import { askChatbot, type ChatMessage } from "@/lib/chatbot";
 import { CHAT_FAQS, CHAT_FAQ_CATEGORIES, matchChatFaq, type ChatFaq, type ChatFaqCategory } from "@/lib/chatFaq";
 import { track } from "@/lib/analytics";
+import { logChatMiss } from "@/lib/chatMisses";
 
 type Msg = ChatMessage & { link?: ChatFaq["link"]; choices?: ChatFaq[]; categories?: boolean };
 
@@ -96,6 +97,7 @@ export function ChatWidget() {
     setBusy(false);
     if ("unavailable" in result) {
       track("select_item", { item_list_name: "chat_faq_miss", item_id: "none" });
+      void logChatMiss(q, window.location.pathname);
       setMessages([
         ...next,
         related.length
@@ -223,7 +225,7 @@ export function ChatWidget() {
             </button>
           </form>
           <p className="px-3 pb-2 text-center text-[11px] text-slate-400">
-            자동 답변은 사이트 안내를 바탕으로 해요. 비밀번호·카드번호 같은 개인정보는 입력하지 마세요.
+            자동 답변은 사이트 안내를 바탕으로 해요. 답하지 못한 질문은 개인정보를 가린 채 답변 개선에 쓰여요. 비밀번호·카드번호는 입력하지 마세요.
           </p>
         </section>
       )}

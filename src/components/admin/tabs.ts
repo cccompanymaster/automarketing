@@ -1,6 +1,6 @@
 // Admin screens, in menu order. The key is also the URL hash (/admin/#orders).
 
-export type AdminTab = "home" | "orders" | "charges" | "inquiries" | "members" | "deliverables" | "margins" | "content" | "links";
+export type AdminTab = "home" | "orders" | "charges" | "inquiries" | "members" | "deliverables" | "margins" | "content" | "chat" | "links";
 
 export const ADMIN_TABS: { key: AdminTab; icon: string; label: string }[] = [
   { key: "home", icon: "📊", label: "대시보드" },
@@ -11,5 +11,6 @@ export const ADMIN_TABS: { key: AdminTab; icon: string; label: string }[] = [
   { key: "deliverables", icon: "📦", label: "산출물" },
   { key: "margins", icon: "💰", label: "상품·마진" },
   { key: "content", icon: "📰", label: "콘텐츠" },
+  { key: "chat", icon: "🤖", label: "챗봇 질문" },
   { key: "links", icon: "🔗", label: "바로가기" },
 ];

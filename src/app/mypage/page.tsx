@@ -21,6 +21,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { PRODUCT_LIST } from "@/lib/products";
 import { formatCash, txnLabel, vatNotice } from "@/lib/cash";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_STYLE } from "@/lib/orders";
+import { OrderStatusSteps } from "@/components/OrderStatusSteps";
 import {
   DELIVERABLE_STATUS_LABEL,
   DELIVERABLE_STATUS_STYLE,
@@ -253,9 +254,9 @@ export default function MyPage() {
                 {orders.map((o) => (
                   <li
                     key={o.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-800">
                         {o.productName}
                         {o.qty > 1 && <span className="ml-1 text-slate-400">×{o.qty}</span>}
@@ -270,6 +271,7 @@ export default function MyPage() {
                         {" · "}
                         {formatCash(o.amountCash)}
                       </p>
+                      <OrderStatusSteps order={o} compact />
                     </div>
                     <span
                       className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${ORDER_STATUS_STYLE[o.status]}`}

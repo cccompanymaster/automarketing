@@ -237,22 +237,34 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                           {formatCash(o.amountCash)}
                         </td>
                         <td className="px-3 py-3">
-                          <select
-                            value={o.status}
-                            onChange={(e) => void changeStatus(o.id, e.target.value as OrderStatus)}
-                            disabled={o.status === "canceled"}
-                            aria-label="주문 상태 변경"
-                            className="min-h-9 rounded-lg border border-slate-200 px-2 text-xs font-semibold text-slate-700 outline-none focus:border-emerald-400 disabled:bg-slate-50 disabled:text-slate-400"
-                          >
-                            {ORDER_STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {ORDER_STATUS_LABEL[st]}
-                              </option>
-                            ))}
-                          </select>
-                          {o.status === "canceled" && (
-                            <p className="mt-1 text-[11px] text-slate-400">환불 완료</p>
-                          )}
+                          <div role="group" aria-label="주문 상태 변경" className="flex flex-wrap gap-1">
+                            {ORDER_STATUSES.map((st) => {
+                              const on = o.status === st;
+                              return (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() => void changeStatus(o.id, st)}
+                                  disabled={o.status === "canceled" || on}
+                                  aria-pressed={on}
+                                  className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition ${
+                                    on
+                                      ? st === "canceled"
+                                        ? "bg-slate-500 text-white"
+                                        : "bg-emerald-600 text-white"
+                                      : st === "canceled"
+                                        ? "text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50 disabled:opacity-40"
+                                        : "text-slate-600 ring-1 ring-slate-200 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-40"
+                                  }`}
+                                >
+                                  {ORDER_STATUS_LABEL[st]}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <p className="mt-1 text-[11px] text-slate-400">
+                            {o.status === "canceled" ? "환불 완료 · 되돌릴 수 없음" : "바꾸면 고객 마이페이지에 바로 보여요"}
+                          </p>
                         </td>
                         <td className="px-3 py-3 text-xs text-slate-400">{fmtDate(o.createdAt)}</td>
                       </tr>

@@ -8,7 +8,8 @@ import Link from "next/link";
 import { useOrders } from "@/components/OrdersProvider";
 import { useDeliverables } from "@/components/DeliverablesProvider";
 import { formatCash } from "@/lib/cash";
-import { isActiveOrder, ORDER_PROGRESS, ORDER_STATUS_LABEL, ORDER_STATUS_STYLE } from "@/lib/orders";
+import { isActiveOrder, ORDER_STATUS_LABEL, ORDER_STATUS_STYLE } from "@/lib/orders";
+import { OrderStatusSteps } from "@/components/OrderStatusSteps";
 
 const dateLabel = (iso: string) =>
   new Date(iso).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -69,15 +70,7 @@ export function ActivePrograms({ confirmHref = "/mypage#confirm" }: { confirmHre
                   {ORDER_STATUS_LABEL[o.status]}
                 </span>
               </div>
-              <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
-                role="progressbar"
-                aria-valuenow={ORDER_PROGRESS[o.status]}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${ORDER_PROGRESS[o.status]}%` }} />
-              </div>
+              <OrderStatusSteps order={o} />
               <p className="mt-2 text-sm text-slate-500">
                 {dateLabel(o.createdAt)} 주문 · {formatCash(o.amountCash)}
               </p>

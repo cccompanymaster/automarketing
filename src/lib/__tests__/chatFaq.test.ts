@@ -57,3 +57,15 @@ describe("owner interview answers", () => {
     expect(matchChatFaq(q).best?.id).toBe(id);
   });
 });
+
+describe("owner interview answers (2)", () => {
+  it.each([
+    ["어떤 상품부터 해야 할까요?", "recommend"],
+    ["병원도 진행 가능한가요", "industry"],
+    ["대량으로 주문하면 할인돼요?", "bulk"],
+    ["주문한 키워드 변경 가능해요?", "change-order"],
+    ["가입 전에 상담받을 수 있나요", "consult-free"],
+  ])("%s → %s", (q, id) => {
+    expect(matchChatFaq(q).best?.id).toBe(id);
+  });
+});

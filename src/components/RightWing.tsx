@@ -38,7 +38,7 @@ export function RightWing() {
   const count = (s: "received" | "in_progress" | "done") => orders.filter((o) => o.status === s).length;
   const stats = [
     { label: "접수", value: count("received") },
-    { label: "진행중", value: count("in_progress") },
+    { label: "제작중", value: count("in_progress") },
     { label: "컨펌 대기", value: pendingCount, alert: pendingCount > 0 },
     { label: "완료", value: count("done") },
   ];

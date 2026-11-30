@@ -523,9 +523,9 @@ export const PRICING: PricingGroup[] = [
     items: [
       {
         name: "반응형 홈페이지 제작 (퀄리티형)",
-        price: "199,000원",
+        price: "149,000원",
         unit: "1건",
-        amountKrw: 199_000,
+        amountKrw: 149_000,
         note: "모바일 반응형·기본 SEO·1년 호스팅·1년 텍스트 수정 무제한 포함 · 약 7일 오픈 · 팝업배너·대규모 수정은 별도",
       },
       {

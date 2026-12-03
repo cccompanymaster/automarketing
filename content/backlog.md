@@ -150,5 +150,9 @@
 | 단순경비율 기준경비율 차이 | 추정 (소득세법 질문) | comparison | scheduled 2026-12-04 | /blog/expense-rate-estimation/ |
 | 가게 포토존 만드는 방법 | 칼럼 (오프라인 홍보 가이드) | question | scheduled 2026-12-04 | /column/photo-zone-guide/ |
 | 손님 설문조사 하는 방법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-04 | /column/customer-feedback-survey/ |
+| 임금 소멸시효 | 추정 (근로기준법 질문) | question | scheduled 2026-12-05 | /blog/wage-claim-limitation/ |
+| 상가 원상복구 범위 | 추정 (민법·임대차 질문) | question | scheduled 2026-12-05 | /blog/lease-restoration-duty/ |
+| 인플루언서 섭외 방법 | 칼럼 (채널 운영 가이드) | question | scheduled 2026-12-05 | /column/influencer-outreach-guide/ |
+| 가게 홍보 문구 잘 쓰는 법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-05 | /column/ad-copy-writing/ |
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

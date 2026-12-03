@@ -1,6 +1,6 @@
 // Footer with links to terms / privacy. The business / legal registration
-// card (전자상거래법 제10조 표시 항목) shows on the home page only — the law
-// asks for it on the site's first screen; other pages link back to it.
+// card (전자상거래법 제10조 표시 항목) is open on the home page (the law asks for
+// it on the first screen) and folded behind "사업자 정보" on every other page.
 
 import Link from "next/link";
 import { SiteLogo } from "@/components/SiteLogo";
@@ -26,6 +26,65 @@ export function SiteFooter({
       : []),
     { label: "호스팅 서비스 제공자", value: COMPANY.hostingProvider },
   ];
+
+  const businessBlock = (id?: string) => (
+          <>
+            <dl
+              id={id}
+              className="mt-8 grid scroll-mt-20 grid-cols-1 gap-x-6 gap-y-2 text-xs text-slate-500 sm:grid-cols-2"
+            >
+              {items.map((item) => (
+                <div key={item.label} className="flex gap-2">
+                  <dt className="shrink-0 font-medium text-slate-400">
+                    {item.label}
+                  </dt>
+                  <dd>
+                    {item.label === "상담" ? (
+                      <a
+                        href={COMPANY.kakaoChatUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tap underline underline-offset-2 hover:text-slate-800"
+                      >
+                        {item.value}
+                      </a>
+                    ) : item.label === "이메일" ? (
+                      // Keep the public address readable and copyable without an edge rewrite of React's text node.
+                      <span><span>{item.value.split("@")[0]}</span><span>@</span><wbr /><span>{item.value.split("@")[1]}</span></span>
+                    ) : (
+                      item.value
+                    )}
+                    {item.label === "통신판매업 신고번호" && (
+                      <a
+                        href={`https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${COMPANY.businessRegistrationNumber.replace(/-/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tap ml-1.5 underline underline-offset-2 hover:text-slate-700"
+                      >
+                        사업자정보 확인
+                      </a>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+              <span className="font-medium text-slate-400">공식 채널</span>
+              {COMPANY.channels.map((c) => (
+                <a
+                  key={c.url}
+                  href={c.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-slate-800"
+                >
+                  {c.label}
+                </a>
+              ))}
+            </p>
+          </>
+  );
 
   return (
     <footer className="safe-bottom mt-auto border-t border-slate-100 bg-slate-50">
@@ -88,80 +147,26 @@ export function SiteFooter({
         </div>
 
         {businessInfo ? (
-          <>
-            <dl
-              id="business-info"
-              className="mt-8 grid scroll-mt-20 grid-cols-1 gap-x-6 gap-y-2 text-xs text-slate-500 sm:grid-cols-2"
-            >
-              {items.map((item) => (
-                <div key={item.label} className="flex gap-2">
-                  <dt className="shrink-0 font-medium text-slate-400">
-                    {item.label}
-                  </dt>
-                  <dd>
-                    {item.label === "상담" ? (
-                      <a
-                        href={COMPANY.kakaoChatUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tap underline underline-offset-2 hover:text-slate-800"
-                      >
-                        {item.value}
-                      </a>
-                    ) : item.label === "이메일" ? (
-                      // Keep the public address readable and copyable without an edge rewrite of React's text node.
-                      <span><span>{item.value.split("@")[0]}</span><span>@</span><wbr /><span>{item.value.split("@")[1]}</span></span>
-                    ) : (
-                      item.value
-                    )}
-                    {item.label === "통신판매업 신고번호" && (
-                      <a
-                        href={`https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${COMPANY.businessRegistrationNumber.replace(/-/g, "")}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tap ml-1.5 underline underline-offset-2 hover:text-slate-700"
-                      >
-                        사업자정보 확인
-                      </a>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
-              <span className="font-medium text-slate-400">공식 채널</span>
-              {COMPANY.channels.map((c) => (
-                <a
-                  key={c.url}
-                  href={c.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-2 hover:text-slate-800"
-                >
-                  {c.label}
-                </a>
-              ))}
-            </p>
-          </>
+          businessBlock("business-info")
         ) : (
-          <p className="mt-6 text-xs text-slate-500">
-            <Link
-              href="/#business-info"
-              className="underline underline-offset-2 hover:text-slate-800"
-            >
-              사업자 정보
-            </Link>
-            <span className="mx-2 text-slate-300">|</span>
+          <div className="mt-6 text-xs text-slate-500">
+            {/* Business details inline (no jump to "/": members are redirected away from the home page). */}
+            <details className="group">
+              <summary className="inline-flex min-h-9 cursor-pointer list-none items-center gap-1 underline underline-offset-2 hover:text-slate-800">
+                사업자 정보
+                <span aria-hidden="true" className="transition group-open:rotate-180">▾</span>
+              </summary>
+              {businessBlock()}
+            </details>
             <a
               href={COMPANY.kakaoChatUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-slate-800"
+              className="mt-1 inline-flex min-h-9 items-center underline underline-offset-2 hover:text-slate-800"
             >
               카카오톡 상담
             </a>
-          </p>
+          </div>
         )}
 
         <p className="mt-8 text-xs text-slate-400">

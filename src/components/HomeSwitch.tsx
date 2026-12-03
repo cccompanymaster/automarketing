@@ -17,7 +17,13 @@ export function HomeSwitch({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.classList.toggle("is-member", isAuthenticated);
-    if (isAuthenticated) router.replace(isAdminUser(user) ? "/admin" : "/mypage");
+    if (!isAuthenticated) return;
+    // Old links into landing sections keep working for members: "/#services"
+    // (전체 서비스) → the store, "/#faq" → the FAQ page; plain "/" → their page.
+    const hash = window.location.hash;
+    const target =
+      hash === "#services" ? "/pricing/" : hash === "#faq" ? "/faq/" : isAdminUser(user) ? "/admin" : "/mypage";
+    router.replace(target);
   }, [hydrated, isAuthenticated, user, router]);
 
   if (hydrated && isAuthenticated) return <main className="flex-1 bg-slate-50" aria-busy="true" />;

@@ -154,5 +154,9 @@
 | 상가 원상복구 범위 | 추정 (민법·임대차 질문) | question | scheduled 2026-12-05 | /blog/lease-restoration-duty/ |
 | 인플루언서 섭외 방법 | 칼럼 (채널 운영 가이드) | question | scheduled 2026-12-05 | /column/influencer-outreach-guide/ |
 | 가게 홍보 문구 잘 쓰는 법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-05 | /column/ad-copy-writing/ |
+| 일용직 3개월 이상 근무 | 추정 (소득세법 질문) | comparison | scheduled 2026-12-06 | /blog/daily-worker-three-months/ |
+| 상여금 지급 의무 | 추정 (근로기준법 질문) | question | scheduled 2026-12-06 | /blog/bonus-obligation/ |
+| 가게 시식회 원데이 클래스 여는 법 | 칼럼 (오프라인 홍보 가이드) | question | scheduled 2026-12-06 | /column/tasting-event-guide/ |
+| 네이버 플레이스 소식 쓰는 법 | 칼럼 (상품 연결: 플레이스 SEO 세팅) | question | scheduled 2026-12-06 | /column/place-news-posting/ |
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

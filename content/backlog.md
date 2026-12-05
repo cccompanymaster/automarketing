@@ -158,5 +158,9 @@
 | 상여금 지급 의무 | 추정 (근로기준법 질문) | question | scheduled 2026-12-06 | /blog/bonus-obligation/ |
 | 가게 시식회 원데이 클래스 여는 법 | 칼럼 (오프라인 홍보 가이드) | question | scheduled 2026-12-06 | /column/tasting-event-guide/ |
 | 네이버 플레이스 소식 쓰는 법 | 칼럼 (상품 연결: 플레이스 SEO 세팅) | question | scheduled 2026-12-06 | /column/place-news-posting/ |
+| 근로소득 원천징수영수증 발급 | 추정 (소득세법 질문) | question | scheduled 2026-12-07 | /blog/withholding-receipt-issuance/ |
+| 상가 월세 연체 계약 해지 | 추정 (상가건물 임대차보호법 질문) | question | scheduled 2026-12-07 | /blog/rent-arrears-termination/ |
+| 신메뉴 홍보 방법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-07 | /column/new-menu-launch/ |
+| 가격 인상 공지 방법 | 칼럼 (운영 가이드·계산기 연결) | question | scheduled 2026-12-07 | /column/price-increase-notice/ |
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

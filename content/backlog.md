@@ -162,5 +162,8 @@
 | 상가 월세 연체 계약 해지 | 추정 (상가건물 임대차보호법 질문) | question | scheduled 2026-12-07 | /blog/rent-arrears-termination/ |
 | 신메뉴 홍보 방법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-07 | /column/new-menu-launch/ |
 | 가격 인상 공지 방법 | 칼럼 (운영 가이드·계산기 연결) | question | scheduled 2026-12-07 | /column/price-increase-notice/ |
-| 카카오맵 가게 등록 | 키워드 리스트 C | question | backlog | |
+| 세금 신고 늦으면 가산세 | 추정 (국세기본법 질문) | question | scheduled 2026-12-08 | /blog/late-filing-penalty-tax/ |
+| 배우자 출산휴가 며칠 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-08 | /blog/spouse-maternity-leave/ |
+| 플레이스 대표 사진 고르는 법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-08 | /column/place-cover-photo-guide/ |
+| 카카오맵 가게 등록 | 키워드 리스트 C | question | scheduled 2026-12-08 | /column/kakaomap-store-registration/ |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

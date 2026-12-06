@@ -15,10 +15,10 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://selfmarketing.ai.k
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: `${SITE_URL}/`, priority: 1 },
+    { url: `${SITE_URL}/`, priority: 1, lastModified: ["2026-12-06", ...[BLOG, COLUMN].flatMap(c => getPublishedPosts(c).slice(0, 3).map(p => p.dateModified))].sort().pop() },
     ...GROUP_KEYS.map((key) => ({
       url: `${SITE_URL}/services/${key}/`,
-      priority: 0.85,
+      priority: 0.85, lastModified: "2026-12-06",
     })),
     ...PRODUCT_SLUGS.map((slug) => ({
       url: `${SITE_URL}/services/${slug}/`,
@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...postEntries(BLOG),
     ...postEntries(COLUMN),
     { url: `${SITE_URL}/terms/`, priority: 0.2, lastModified: TERMS.updatedAt },
-    { url: `${SITE_URL}/faq/`, priority: 0.6, lastModified: "2026-11-06" },
+    { url: `${SITE_URL}/faq/`, priority: 0.6, lastModified: "2026-12-06" },
     { url: `${SITE_URL}${NOTICE_PATH}`, priority: 0.3, lastModified: NOTICES[0]?.date },
     ...NOTICES.map((n) => ({ url: `${SITE_URL}${NOTICE_PATH}${n.slug}/`, priority: 0.3, lastModified: n.date })),
     { url: `${SITE_URL}/privacy/`, priority: 0.2, lastModified: PRIVACY.updatedAt },

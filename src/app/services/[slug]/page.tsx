@@ -101,13 +101,24 @@ export default async function ServiceDetailPage({
                     {group.summary.join(" ")}
                   </p>
                   <p className="mt-3 text-xs text-slate-500">
-                    아래 탭에서 세부 상품을 골라 확인하세요.
+                    상품별 차이를 비교하거나 탭에서 세부 내용을 확인하세요.
                   </p>
                 </div>
               </div>
             </div>
           </section>
 
+          <section className="mx-auto max-w-4xl px-5 py-8" aria-label="상품별 비교">
+            <h2 className="text-xl font-bold text-slate-900">어떤 서비스가 필요한가요?</h2>
+            <ul className="mt-4 divide-y divide-slate-200">
+              {members.map((m) => (
+                <li key={m.slug} className="py-4">
+                  <Link className="font-bold text-emerald-800 hover:underline" href={`/services/${m.slug}/`}>{m.name} 자세히 보기 →</Link>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{m.detail.subhead}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
           <GroupTabs members={members} />
         </main>
         <SiteFooter />

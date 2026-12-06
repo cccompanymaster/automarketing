@@ -11,11 +11,11 @@ import { track } from "@/lib/analytics";
 import type { Product } from "@/lib/products";
 
 export function GroupTabs({ members }: { members: Product[] }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(-1);
 
   // On mount, honor a #slug hash so deep links open the right tab.
   useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.replace("#", ""));
+    const hash = window.location.hash.slice(1);
     const i = members.findIndex((m) => m.slug === hash);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time deep-link sync
     if (i >= 0) setIndex(i);
@@ -64,7 +64,7 @@ export function GroupTabs({ members }: { members: Product[] }) {
         </div>
       </div>
 
-      <ProductDetailBody product={active} showHeadline />
+      {active && <ProductDetailBody product={active} showHeadline />}
     </>
   );
 }

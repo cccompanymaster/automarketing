@@ -6,6 +6,7 @@
 // Header/footer are provided by the page layout.
 
 import Link from "next/link";
+import { BLOG, COLUMN, getPublishedPosts } from "@/lib/blog";
 import { LANDING_CARDS } from "@/lib/products";
 import { CALCULATORS } from "@/lib/calc/registry";
 import { TrackedCta } from "@/components/TrackedCta";
@@ -55,6 +56,25 @@ export function Landing() {
 
       {/* Supported channels */}
       <Channels />
+
+      <section aria-label="최근 발행한 글" className="mx-auto grid max-w-6xl gap-8 px-5 pt-12 md:grid-cols-2">
+        {[COLUMN, BLOG].map((collection) => (
+          <div key={collection.path}>
+            <h2 className="mb-3 text-xl font-bold text-slate-900">
+              <Link href={collection.path}>{collection.name} <span aria-hidden="true">→</span></Link>
+            </h2>
+            <ul className="divide-y divide-slate-100">
+              {getPublishedPosts(collection).slice(0, 3).map((post) => (
+                <li key={post.slug}>
+                  <Link href={`${collection.path}${post.slug}/`} className="block py-3 text-sm font-medium text-slate-700 hover:text-emerald-700 hover:underline">
+                    {post.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
 
       {/* FAQ — self-contained Q&A, mirrored as FAQPage structured data so
           search snippets and answer engines can quote a single item. */}

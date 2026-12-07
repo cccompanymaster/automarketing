@@ -166,4 +166,28 @@
 | 배우자 출산휴가 며칠 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-08 | /blog/spouse-maternity-leave/ |
 | 플레이스 대표 사진 고르는 법 | 칼럼 (운영 가이드) | question | scheduled 2026-12-08 | /column/place-cover-photo-guide/ |
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | scheduled 2026-12-08 | /column/kakaomap-store-registration/ |
+| 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
+| 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
+| 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
+| 스마트플레이스 키워드 설정 방법 | 칼럼 (상품 연결: 플레이스 기본 세팅) | question | backlog | |
+| 네이버 플레이스 쿠폰 만드는 법 | 칼럼 (플레이스 운영 가이드) | question | backlog | |
+| 네이버 예약 설정하는 법 | 칼럼 (플레이스 운영 가이드) | question | backlog | |
+| 플레이스 리워드 광고 뜻 | 칼럼 (상품 연결: 플레이스 리워드 — 순위 보장 표현 금지) | glossary | backlog | |
+| 리뷰 이벤트 해도 되나요 | 칼럼 (공정위 추천·보증 심사지침 — 대가 표시) | question | backlog | |
+| 체험단 후기 수정 요청 해도 되나요 | 칼럼 (협찬 표시·후기 진정성) | question | backlog | |
+| 블로그 저품질 뜻 | 칼럼 (블로그 운영 — 공식 설명 부재 질문) | glossary | backlog | |
+| 블로그 인스타그램 어디부터 시작 | 칼럼 (채널 비교) | comparison | backlog | |
+| 인스타그램 해시태그 고르는 법 | 칼럼 (상품 연결: SNS) | question | backlog | |
+| 인스타그램 광고 처음 하는 법 | 칼럼 (메타 광고 기초) | question | backlog | |
+| 당근 광고 시작하는 법 | 칼럼 (상품 연결: 당근) | question | backlog | |
+| 가게 유튜브 채널 시작해야 하나 | 칼럼 (상품 연결: 유튜브) | question | backlog | |
+| 스마트스토어 상품명 짓는 법 | 칼럼 (상품 연결: 커머스) | question | backlog | |
+| 스마트스토어 리뷰 늘리는 법 | 칼럼 (상품 연결: 커머스 — 가구매·가짜 후기 금지) | question | backlog | |
+| 홈페이지 도메인 고르는 법 | 칼럼 (상품 연결: 홈페이지 제작) | question | backlog | |
+| 가게 로고 만들 때 준비할 것 | 칼럼 (상품 연결: 로고 제작) | question | backlog | |
+| 무료 폰트·이미지 저작권 주의 | 칼럼 (홍보물 제작 가이드) | question | backlog | |
+| 마케팅 대행 계약서 체크리스트 | 칼럼 (대행 이용 가이드) | question | backlog | |
+| 단골 손님 명단 관리하는 법 | 칼럼 (개인정보·재방문 가이드) | question | backlog | |
+| AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | backlog | |
+| 동네 가게 지역 키워드 고르는 법 | 칼럼 (플레이스·블로그 공통) | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

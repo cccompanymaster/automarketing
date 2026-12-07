@@ -8,23 +8,25 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import { isAdminUser } from "@/lib/admin";
+import { useIsAdmin } from "@/components/useIsAdmin";
 
 export function HomeSwitch({ children }: { children: ReactNode }) {
-  const { hydrated, isAuthenticated, user } = useAuth();
+  const { hydrated, isAuthenticated } = useAuth();
+  const { isAdmin, checked } = useIsAdmin();
   const router = useRouter();
 
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.classList.toggle("is-member", isAuthenticated);
     if (!isAuthenticated) return;
+    if (!checked) return; // wait for the admin check before choosing a page
     // Old links into landing sections keep working for members: "/#services"
     // (전체 서비스) → the store, "/#faq" → the FAQ page; plain "/" → their page.
     const hash = window.location.hash;
     const target =
-      hash === "#services" ? "/pricing/" : hash === "#faq" ? "/faq/" : isAdminUser(user) ? "/admin" : "/mypage";
+      hash === "#services" ? "/pricing/" : hash === "#faq" ? "/faq/" : isAdmin ? "/admin" : "/mypage";
     router.replace(target);
-  }, [hydrated, isAuthenticated, user, router]);
+  }, [hydrated, isAuthenticated, isAdmin, checked, router]);
 
   if (hydrated && isAuthenticated) return <main className="flex-1 bg-slate-50" aria-busy="true" />;
   return (

@@ -27,7 +27,7 @@ import {
   DELIVERABLE_STATUS_STYLE,
   type Deliverable,
 } from "@/lib/deliverables";
-import { isAdminUser } from "@/lib/admin";
+import { useIsAdmin } from "@/components/useIsAdmin";
 
 export default function MyPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function MyPage() {
   // Bumped when the charge modal closes so the request list reloads.
   const [chargeTick, setChargeTick] = useState(0);
   const [reviewTarget, setReviewTarget] = useState<Deliverable | null>(null);
-  const isAdmin = isAdminUser(user);
+  const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
     // Only redirect once the stored session has been restored — otherwise a

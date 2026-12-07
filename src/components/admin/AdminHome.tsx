@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAdminDashboard, monthProfit, type AdminDashboard } from "@/lib/adminDashboard";
 import type { AdminTab } from "@/components/admin/tabs";
-import { LOW_COLUMN_TOPICS, type ContentSummary } from "@/components/admin/AdminContent";
+import { kstToday, LOW_COLUMN_TOPICS, upcomingOf, useContentPosts, type ContentSummary } from "@/components/admin/AdminContent";
 import { ChartFrame, ColumnChart, DEEMPH, Legend, SegmentedBar, seriesColor } from "@/components/charts";
 
 export const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
@@ -179,18 +179,7 @@ export function AdminHome({ content, onGo }: { content: ContentSummary; onGo: (t
 
         <section aria-labelledby="content-h" className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:p-5 lg:col-span-2">
           <h2 id="content-h" className="text-sm font-extrabold text-slate-900">콘텐츠 발행</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-3 text-center">
-            {content.collections.map((c) => (
-              <div key={c.name} className="rounded-xl bg-slate-50 p-3">
-                <dt className="text-xs font-semibold text-slate-500">{c.name}</dt>
-                <dd className="num mt-1 text-lg font-extrabold text-slate-900">{c.published}편</dd>
-                <dd className="text-[11px] text-slate-400">예약 {c.scheduled}편</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-xs text-slate-500">
-            {content.nextDate ? `다음 공개: ${content.nextDate} (${content.nextCount}편)` : "예약된 글이 없어요."}
-          </p>
+          <ContentCounts content={content} />
           <p className={`mt-1 text-xs ${content.waiting.column <= LOW_COLUMN_TOPICS ? "font-semibold text-amber-700" : "text-slate-500"}`}>
             칼럼 대기 주제 {content.waiting.column}개
           </p>
@@ -272,5 +261,31 @@ export function AdminHome({ content, onGo }: { content: ContentSummary; onGo: (t
         </p>
       </section>
     </div>
+  );
+}
+
+/** Published / scheduled counts and the next publish date (scheduled ones come from the database). */
+function ContentCounts({ content }: { content: ContentSummary }) {
+  const { rows } = useContentPosts();
+  const today = kstToday();
+  const upcoming = upcomingOf(rows, today);
+  const next = upcoming[0]?.publishDate ?? null;
+  return (
+    <>
+      <dl className="mt-3 grid grid-cols-2 gap-3 text-center">
+        {content.collections.map((c) => (
+          <div key={c.name} className="rounded-xl bg-slate-50 p-3">
+            <dt className="text-xs font-semibold text-slate-500">{c.name}</dt>
+            <dd className="num mt-1 text-lg font-extrabold text-slate-900">
+              {c.published + (rows ?? []).filter((r) => r.collection === c.key && r.publishDate <= today).length}편
+            </dd>
+            <dd className="text-[11px] text-slate-400">예약 {rows === undefined ? "…" : upcoming.filter((r) => r.collection === c.key).length}편</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-xs text-slate-500">
+        {rows === undefined ? "예약 원고 확인 중…" : next ? `다음 공개: ${next} (${upcoming.filter((r) => r.publishDate === next).length}편)` : "예약된 원고가 없어요."}
+      </p>
+    </>
   );
 }

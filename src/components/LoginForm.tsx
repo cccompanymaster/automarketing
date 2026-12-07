@@ -4,6 +4,7 @@
 // Provides a switch to the signup view (same screen, no URL change).
 
 import { adminEmails } from "@/lib/admin";
+import { amIAdmin } from "@/lib/adminRoles";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -45,12 +46,16 @@ export function LoginForm({
     }
   };
 
-  const finish = () => {
+  const finish = async () => {
     track("login_success");
     toast.success("로그인되었습니다.");
-    // Admin accounts open the admin dashboard unless they were heading somewhere.
-    const isAdmin = adminEmails().includes(email.trim().toLowerCase());
-    router.push(afterHref ?? (isAdmin ? "/admin" : "/mypage"));
+    if (afterHref) {
+      router.push(afterHref);
+      return;
+    }
+    // Admin accounts (allowlist, or granted in admin → 회원) open the dashboard.
+    const isAdmin = adminEmails().includes(email.trim().toLowerCase()) || (await amIAdmin());
+    router.push(isAdmin ? "/admin" : "/mypage");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,7 +67,7 @@ export function LoginForm({
     setSubmitting(true);
     try {
       await loginWithEmail(email, password);
-      finish();
+      void finish();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "로그인에 실패했습니다.");
     } finally {

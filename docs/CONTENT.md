@@ -18,7 +18,9 @@
 
 ## 예약 발행
 
-- 글의 `datePublished`를 미래 날짜로 적으면 그날 공개돼요(KST 기준). 그 전에는 화면·사이트맵·RSS·llms.txt 어디에도 나오지 않아요.
-- 배포 워크플로가 매일 00:01 KST에 다시 빌드·배포하고, 사이트맵 lastmod가 최근 3일인 주소를 IndexNow로 알려요.
+- 저장소가 공개라서 **예약 원고는 저장소에 커밋하지 않고 데이터베이스(`public.content_posts`)에 둬요.** 공개일 전까지 관리자만 읽고 고칠 수 있어요(관리자 → 📰 콘텐츠).
+- 매일 작업 순서: `content/<blog|column>/<slug>.md`를 로컬에 쓰고 → `BUILD_DATE=<T> npx vitest run` 등 검사 통과 → `npx tsx scripts/posts-to-sql.ts <파일…>` 출력 SQL을 Supabase에 실행 → 로컬 파일 삭제 → `content/backlog.md`만 커밋.
+- 배포 워크플로가 매일 00:01 KST에 `scripts/sync-posts.ts`로 공개일이 된 글만(`public_due_posts()`) 받아 `content/`에 쓰고 검사·빌드해요. 발행 게이트에 걸리는 글은 경고만 남기고 건너뛰고, 데이터베이스에 접속하지 못하면 배포를 멈춰 어제 사이트를 유지해요.
+- 관리자 수정(`admin_update_content_post`)은 제목·질문·답변·설명·썸네일·이모지·FAQ·본문·공개일만 바꿀 수 있고, 길이·FAQ·기준일 규칙을 서버에서도 확인해요. 이미 공개된 글을 고치면 dateModified와 changelog가 자동으로 바뀌어요.
 - 예약 글은 같은 날짜까지 공개된 글로만 내부 링크를 걸 수 있어요(발행 게이트가 검사).
-- 미리 보기: `BUILD_DATE=2026-11-01 npm run build`
+- 미리 보기: `BUILD_DATE=2026-11-01 npm run build` (저장소 글 기준)

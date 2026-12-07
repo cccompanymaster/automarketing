@@ -16,7 +16,7 @@ import { useOrders } from "@/components/OrdersProvider";
 import { useDeliverables } from "@/components/DeliverablesProvider";
 import { RightWing } from "@/components/RightWing";
 import { isActiveOrder } from "@/lib/orders";
-import { isAdminUser } from "@/lib/admin";
+import { useIsAdmin } from "@/components/useIsAdmin";
 import { COMPANY } from "@/lib/company";
 
 interface NavItem {
@@ -42,7 +42,7 @@ export function SiteHeader() {
   const { isAuthenticated, user, logout } = useAuth();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const isAdmin = isAdminUser(user);
+  const { isAdmin } = useIsAdmin();
   const { balance } = useWallet();
   const { orders } = useOrders();
   const { pendingCount } = useDeliverables();

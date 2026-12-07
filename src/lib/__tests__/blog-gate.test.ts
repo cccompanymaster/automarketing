@@ -5,41 +5,18 @@
 import { describe, expect, it } from "vitest";
 import path from "node:path";
 import { BLOG_PATH, COLUMN, readAllPosts, validatePost, type Post } from "@/lib/blog";
-import { CALCULATORS, CALC_HUB_PATH } from "@/lib/calc/registry";
-import { PRODUCT_SLUGS, GROUP_KEYS } from "@/lib/products";
+import { knownPathsOn } from "@/lib/postPaths";
 
 const posts = readAllPosts(path.join(process.cwd(), "content", "blog")).filter((p) => p.status !== "draft");
 const columns = readAllPosts(COLUMN.dir).filter((p) => p.status !== "draft");
 
-const knownPaths = new Set<string>([
-  "/",
-  "/start/",
-  "/terms/",
-  "/privacy/",
-  CALC_HUB_PATH,
-  "/tools/rates/",
-  "/tools/blog-writer/",
-  BLOG_PATH,
-  ...CALCULATORS.map((c) => c.path),
-  ...PRODUCT_SLUGS.map((s) => `/services/${s}/`),
-  ...GROUP_KEYS.map((s) => `/services/${s}/`),
-  "/pricing/",
-  "/notice/",
-  COLUMN.path,
-  ...posts.map((p) => `${BLOG_PATH}${p.slug}/`),
-  ...columns.map((p) => `${COLUMN.path}${p.slug}/`),
-]);
-const allSlugs = new Set(posts.map((p) => p.slug));
-
 /** Paths live on a given date: a scheduled post may only link to posts already published by then. */
-const knownOn = (date: string) => {
-  const future = new Set(
-    [...posts.map((p) => [BLOG_PATH, p] as const), ...columns.map((p) => [COLUMN.path, p] as const)]
-      .filter(([, p]) => p.datePublished > date)
-      .map(([base, p]) => `${base}${p.slug}/`),
-  );
-  return new Set([...knownPaths].filter((k) => !future.has(k)));
-};
+const dated = [
+  ...posts.map((p) => ({ path: `${BLOG_PATH}${p.slug}/`, date: p.datePublished })),
+  ...columns.map((p) => ({ path: `${COLUMN.path}${p.slug}/`, date: p.datePublished })),
+];
+const knownOn = (date: string) => knownPathsOn(date, dated);
+const allSlugs = new Set(posts.map((p) => p.slug));
 const columnSlugs = new Set(columns.map((p) => p.slug));
 
 describe("blog publish gate", () => {
@@ -88,7 +65,7 @@ describe("validatePost catches problems", () => {
   });
   it("broken internal link and missing data date", () => {
     const bad = { ...good, body: "[허브](/blog/) [a](/tools/nope/) [b](/tools/vat/)", data_asof: "2026-01-01" };
-    const e = validatePost(bad, { knownPaths });
+    const e = validatePost(bad, { knownPaths: knownOn("9999-12-31") });
     expect(e.join()).toMatch(/끊긴 내부 링크: \/tools\/nope\//);
     expect(e.join()).toMatch(/data_asof/);
   });

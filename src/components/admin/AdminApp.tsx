@@ -15,19 +15,21 @@ import { AdminInquiries } from "@/components/AdminInquiries";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import { useIsAdmin } from "@/components/useIsAdmin";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatCash } from "@/lib/cash";
+import { adminGrantOrderBonus, adminOrderBonuses, BONUS_PRESETS, suggestedBonus, type OrderBonus } from "@/lib/orderBonus";
 import { orderFileUrl } from "@/lib/orderFiles";
 import {
   adminOrderSecret,
   getAdminOverview,
-  isAdminUser,
   isAdminBackendConfigured,
   updateOrderStatus,
   type AdminOverview,
 } from "@/lib/admin";
 import { AdminChatMisses } from "@/components/admin/AdminChatMisses";
+import { AdminRoles, grantAdmin, useAdminAccounts } from "@/components/admin/AdminRoles";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { toast } from "sonner";
 import {
@@ -50,7 +52,7 @@ function fmtDate(iso: string): string {
 export function AdminApp({ content }: { content: ContentSummary }) {
   const router = useRouter();
   const { user, isAuthenticated, hydrated } = useAuth();
-  const isAdmin = isAdminUser(user);
+  const { isAdmin, checked: adminChecked } = useIsAdmin();
   const [data, setData] = useState<AdminOverview | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
@@ -91,10 +93,10 @@ export function AdminApp({ content }: { content: ContentSummary }) {
       router.replace("/start");
       return;
     }
-    if (!isAdmin) {
+    if (adminChecked && !isAdmin) {
       router.replace("/mypage");
     }
-  }, [hydrated, isAuthenticated, isAdmin, router]);
+  }, [hydrated, isAuthenticated, isAdmin, adminChecked, router]);
 
   useEffect(() => {
     if (hydrated && isAuthenticated && isAdmin) {
@@ -102,6 +104,19 @@ export function AdminApp({ content }: { content: ContentSummary }) {
       void load();
     }
   }, [hydrated, isAuthenticated, isAdmin]);
+
+  // Bonus cash already given per order (admin → 주문).
+  const [bonuses, setBonuses] = useState<Map<string, OrderBonus> | null>(null);
+  useEffect(() => {
+    if (tab !== "orders" || !isAdmin) return;
+    let alive = true;
+    adminOrderBonuses()
+      .then((m) => alive && setBonuses(m))
+      .catch(() => alive && setBonuses(new Map()));
+    return () => {
+      alive = false;
+    };
+  }, [tab, isAdmin]);
 
   const changeStatus = async (orderId: string, status: OrderStatus) => {
     const order = data?.recentOrders.find((o) => o.id === orderId);
@@ -235,8 +250,13 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                           <OrderExtras order={o} />
                         </td>
                         <td className="px-3 py-3 text-slate-500">{o.userEmail}</td>
-                        <td className="px-3 py-3 font-semibold tabular-nums text-slate-700">
-                          {formatCash(o.amountCash)}
+                        <td className="px-3 py-3">
+                          <p className="font-semibold tabular-nums text-slate-700">{formatCash(o.amountCash)}</p>
+                          <BonusCell
+                            order={o}
+                            bonus={bonuses?.get(o.id)}
+                            onGranted={(b) => setBonuses((prev) => new Map(prev ?? []).set(b.orderId, b))}
+                          />
                         </td>
                         <td className="px-3 py-3">
                           <div role="group" aria-label="주문 상태 변경" className="flex flex-wrap gap-1">
@@ -300,11 +320,29 @@ export function AdminApp({ content }: { content: ContentSummary }) {
               )}
 
               {tab === "members" && (
+              <>
+              <MembersRoles myEmail={user?.email ?? ""}>
+                {(adminSet, grant) => (
               <Panel title={`회원 (${data.members.length})`}>
                 <Table head={["회원", "이름 · 연락처", "가입수단", "보유 캐시", "동의", "가입일"]}>
                   {data.members.map((m) => (
                     <tr key={m.id} className="border-t border-slate-50">
-                      <td className="px-3 py-3 font-medium text-slate-800">{m.email}</td>
+                      <td className="px-3 py-3 font-medium text-slate-800">
+                        {m.email}
+                        {adminSet?.has(m.email.toLowerCase()) ? (
+                          <span className="ml-1.5 rounded bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold text-white">관리자</span>
+                        ) : (
+                          adminSet && (
+                            <button
+                              type="button"
+                              onClick={() => void grant(m.email)}
+                              className="ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 ring-1 ring-slate-200 hover:bg-slate-50"
+                            >
+                              관리자로 지정
+                            </button>
+                          )
+                        )}
+                      </td>
                       <td className="px-3 py-3 text-slate-600">
                         {m.name || <span className="text-slate-300">-</span>}
                         {m.phone && <p className="text-xs tabular-nums text-slate-400">{m.phone}</p>}
@@ -331,6 +369,9 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                   ))}
                 </Table>
               </Panel>
+                )}
+              </MembersRoles>
+              </>
               )}
             </>
           ))}
@@ -505,6 +546,118 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 /** Attachments (signed links on click) and the account password, when the order has them. */
+/** Members tab: the admin-roles panel plus who is admin, for the member rows. */
+function MembersRoles({
+  myEmail,
+  children,
+}: {
+  myEmail: string;
+  children: (adminSet: Set<string> | null, grant: (email: string) => Promise<boolean>) => React.ReactNode;
+}) {
+  const { admins, error, reload } = useAdminAccounts();
+  const adminSet = admins ? new Set(admins.map((a) => a.email)) : null;
+  return (
+    <>
+      {children(adminSet, (email) => grantAdmin(email.toLowerCase(), reload))}
+      <AdminRoles myEmail={myEmail} admins={admins} error={error} reload={reload} />
+    </>
+  );
+}
+
+function BonusCell({
+  order,
+  bonus,
+  onGranted,
+}: {
+  order: AdminOverview["recentOrders"][number];
+  bonus: OrderBonus | undefined;
+  onGranted: (b: OrderBonus) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(() => String(suggestedBonus(order.amountCash)));
+  const [memo, setMemo] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  if (bonus) {
+    return (
+      <p className="mt-1 whitespace-nowrap text-xs font-semibold text-violet-700" title={bonus.memo}>
+        🎁 보너스 +{formatCash(bonus.amount)}
+      </p>
+    );
+  }
+  if (order.status === "canceled") return null;
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="mt-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-violet-700 ring-1 ring-violet-200 hover:bg-violet-50"
+      >
+        🎁 보너스 주기
+      </button>
+    );
+  }
+
+  const n = Number(amount.replace(/[^\d]/g, ""));
+  const grant = async () => {
+    if (!window.confirm(`${order.userEmail} 회원에게 보너스 ${formatCash(n)}를 지급할까요?\n주문 1건에 한 번만 줄 수 있고, 지급 후에는 되돌릴 수 없어요.`)) return;
+    setBusy(true);
+    try {
+      onGranted(await adminGrantOrderBonus(order.id, n, memo));
+      toast.success(`보너스 ${formatCash(n)}를 지급했어요.`);
+      setOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "보너스를 지급하지 못했어요.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mt-2 w-56 space-y-2 rounded-xl bg-violet-50/60 p-2.5 ring-1 ring-violet-100">
+      <label className="block text-[11px] font-semibold text-violet-900" htmlFor={`bonus-${order.id}`}>
+        보너스 캐시
+      </label>
+      <input
+        id={`bonus-${order.id}`}
+        inputMode="numeric"
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
+        className="w-full rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-sm tabular-nums"
+      />
+      <div className="flex flex-wrap gap-1">
+        {BONUS_PRESETS.map((v) => (
+          <button key={v} type="button" onClick={() => setAmount(String(v))} className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
+            {v.toLocaleString("ko-KR")}
+          </button>
+        ))}
+      </div>
+      <input
+        value={memo}
+        onChange={(e) => setMemo(e.target.value)}
+        maxLength={200}
+        placeholder={`메모 (기본: 주문 보너스: ${order.productName})`}
+        aria-label="보너스 메모 (고객 캐시 내역에 보여요)"
+        className="w-full rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs"
+      />
+      <p className="text-[10px] leading-snug text-violet-900/70">메모는 고객 캐시 내역에 보여요. 무상 캐시는 현금으로 환불되지 않아요.</p>
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          onClick={() => void grant()}
+          disabled={busy || !n}
+          className="flex-1 rounded-lg bg-violet-600 py-1.5 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50"
+        >
+          {busy ? "지급 중…" : "지급"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 bg-white">
+          닫기
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }) {
   const [secret, setSecret] = useState<string | null>(null);
   const files = order.attachments ?? [];

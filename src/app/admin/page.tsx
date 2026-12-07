@@ -5,6 +5,7 @@
 import { AdminApp } from "@/components/admin/AdminApp";
 import type { ContentSummary } from "@/components/admin/AdminContent";
 import { BLOG, COLUMN, readAllPosts, todayKst } from "@/lib/blog";
+import { waitingTopics } from "@/lib/backlog";
 
 function contentSummary(): ContentSummary {
   const today = todayKst();
@@ -16,6 +17,7 @@ function contentSummary(): ContentSummary {
   posts.sort((a, b) => b.date.localeCompare(a.date));
   const upcoming = posts.filter((p) => p.scheduled).map((p) => p.date).sort();
   const nextDate = upcoming[0] ?? null;
+  const waiting = waitingTopics();
   return {
     asOf: today,
     collections: [BLOG, COLUMN].map((c) => ({
@@ -27,6 +29,11 @@ function contentSummary(): ContentSummary {
     nextDate,
     nextCount: upcoming.filter((d) => d === nextDate).length,
     posts,
+    waiting: {
+      blog: waiting.filter((r) => r.state === "backlog" && r.collection === "블로그").length,
+      column: waiting.filter((r) => r.state === "backlog" && r.collection === "칼럼").length,
+      hold: waiting.filter((r) => r.state === "hold").length,
+    },
   };
 }
 

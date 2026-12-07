@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAdminDashboard, monthProfit, type AdminDashboard } from "@/lib/adminDashboard";
 import type { AdminTab } from "@/components/admin/tabs";
-import type { ContentSummary } from "@/components/admin/AdminContent";
+import { LOW_COLUMN_TOPICS, type ContentSummary } from "@/components/admin/AdminContent";
 import { ChartFrame, ColumnChart, DEEMPH, Legend, SegmentedBar, seriesColor } from "@/components/charts";
 
 export const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
@@ -191,8 +191,11 @@ export function AdminHome({ content, onGo }: { content: ContentSummary; onGo: (t
           <p className="mt-3 text-xs text-slate-500">
             {content.nextDate ? `다음 공개: ${content.nextDate} (${content.nextCount}편)` : "예약된 글이 없어요."}
           </p>
+          <p className={`mt-1 text-xs ${content.waiting.column <= LOW_COLUMN_TOPICS ? "font-semibold text-amber-700" : "text-slate-500"}`}>
+            칼럼 대기 주제 {content.waiting.column}개
+          </p>
           <button type="button" onClick={() => onGo("content")} className="tap mt-2 text-xs font-semibold text-emerald-700 hover:underline">
-            글 목록 보기 →
+            원고·대기 주제 보기 →
           </button>
         </section>
       </div>

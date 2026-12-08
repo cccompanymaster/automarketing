@@ -139,6 +139,8 @@ describe("expected questions batch 2", () => {
     ["비회원으로 주문 가능한가요", "guest-order"],
     ["여러 상품 한번에 주문할 수 있나요", "multi-order"],
     ["리워드 몇타 해야 돼요", "reward-qty"],
+    ["리워드 했는데 순위가 안 올라요", "reward-no-rank"],
+    ["플레이스 리워드 효과 없어요", "reward-no-rank"],
     ["카카오맵 트렌드랭킹 보장 어떻게 돼요", "kakaomap-guarantee"],
     ["챗gpt에 우리 가게 나오게 할 수 있어요?", "aeo"],
     ["광고 표시 빼주실 수 있나요", "ad-label"],

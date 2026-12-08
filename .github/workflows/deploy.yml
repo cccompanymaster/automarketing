@@ -11,8 +11,12 @@ on:
   workflow_dispatch:
   # Daily rebuild at 00:01 KST so scheduled posts (future datePublished) go
   # live on their date; the IndexNow step then pings the new URLs.
+  # GitHub can start scheduled runs hours late, so three slots after midnight
+  # KST (00:01, 00:23, 00:47); each rebuild is idempotent.
   schedule:
     - cron: "1 15 * * *"
+    - cron: "23 15 * * *"
+    - cron: "47 15 * * *"
 
 permissions:
   contents: read

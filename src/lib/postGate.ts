@@ -1,7 +1,7 @@
 // Publish gate and Markdown rendering — pure (no fs), so the admin manuscript
 // editor can run the same checks in the browser before saving.
 
-import { marked } from "marked";
+import { Marked, type Tokens } from "marked";
 
 export const BLOG_PATH = "/blog/";
 
@@ -89,9 +89,42 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  * would turn into strikethrough — escape it so it always renders literally.
  */
 export function renderMarkdown(md: string): string {
-  const html = marked.parse(md.replace(/~/g, "\\~"), { async: false }) as string;
+  const html = md_.parse(md.replace(/~/g, "\\~"), { async: false }) as string;
   return markNumberCells(html);
 }
+
+const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Links may only go to the site, http(s), mail or phone — never javascript:/data: URLs. */
+export function safeHref(href: string): string | null {
+  const h = href.trim();
+  if (h.startsWith("//")) return null; // protocol-relative: another site
+  if (/^(\/|#|\.{1,2}\/)/.test(h)) return h;
+  if (/^(https?:|mailto:|tel:)/i.test(h)) return h;
+  return null;
+}
+
+// Posts and notices are edited in the admin screen and rendered with
+// dangerouslySetInnerHTML, so raw HTML is shown as text and unsafe link
+// schemes are dropped: a hijacked admin account can't plant a script.
+const md_ = new Marked({
+  renderer: {
+    html({ text }: Tokens.HTML | Tokens.Tag) {
+      return escapeHtml(text);
+    },
+    link({ href, title, tokens }: Tokens.Link) {
+      const text = this.parser.parseInline(tokens);
+      const safe = safeHref(href);
+      if (!safe) return text;
+      return `<a href="${escapeHtml(safe)}"${title ? ` title="${escapeHtml(title)}"` : ""}>${text}</a>`;
+    },
+    image({ href, title, text }: Tokens.Image) {
+      const safe = safeHref(href);
+      if (!safe || /^(mailto|tel):/i.test(safe)) return escapeHtml(text);
+      return `<img src="${escapeHtml(safe)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ""}>`;
+    },
+  },
+});
 
 /** A table cell that is just an amount, rate or count ("19,900원", "50%", "5건", "1~6위"). */
 const NUMERIC_CELL = /^[\s+\-−~약]*[\d][\d,.]*(?:\s*[~\-–]\s*[\d,.]+)?\s*(?:원|%|캐시|건|명|개|장|회|일|시간|분|위|년|개월|만 원|원부터|원 ~|배)?(?:\s*\(.*\))?\s*$/;

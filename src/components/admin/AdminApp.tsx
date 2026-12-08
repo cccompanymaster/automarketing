@@ -19,7 +19,7 @@ import { useIsAdmin } from "@/components/useIsAdmin";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatCash } from "@/lib/cash";
-import { adminGrantOrderBonus, adminOrderBonuses, BONUS_PRESETS, suggestedBonus, type OrderBonus } from "@/lib/orderBonus";
+import { adminChargeBonuses, adminGrantChargeBonus, BONUS_RATES, bonusFor, type ChargeBonus } from "@/lib/chargeBonus";
 import { orderFileUrl } from "@/lib/orderFiles";
 import {
   adminOrderSecret,
@@ -105,12 +105,12 @@ export function AdminApp({ content }: { content: ContentSummary }) {
     }
   }, [hydrated, isAuthenticated, isAdmin]);
 
-  // Bonus cash already given per order (admin → 주문).
-  const [bonuses, setBonuses] = useState<Map<string, OrderBonus> | null>(null);
+  // Bonus cash already given per charge (admin → 충전·입금).
+  const [bonuses, setBonuses] = useState<Map<string, ChargeBonus> | null>(null);
   useEffect(() => {
-    if (tab !== "orders" || !isAdmin) return;
+    if (tab !== "charges" || !isAdmin) return;
     let alive = true;
-    adminOrderBonuses()
+    adminChargeBonuses()
       .then((m) => alive && setBonuses(m))
       .catch(() => alive && setBonuses(new Map()));
     return () => {
@@ -250,13 +250,8 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                           <OrderExtras order={o} />
                         </td>
                         <td className="px-3 py-3 text-slate-500">{o.userEmail}</td>
-                        <td className="px-3 py-3">
-                          <p className="font-semibold tabular-nums text-slate-700">{formatCash(o.amountCash)}</p>
-                          <BonusCell
-                            order={o}
-                            bonus={bonuses?.get(o.id)}
-                            onGranted={(b) => setBonuses((prev) => new Map(prev ?? []).set(b.orderId, b))}
-                          />
+                        <td className="px-3 py-3 font-semibold tabular-nums text-slate-700">
+                          {formatCash(o.amountCash)}
                         </td>
                         <td className="px-3 py-3">
                           <div role="group" aria-label="주문 상태 변경" className="flex flex-wrap gap-1">
@@ -302,12 +297,17 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                 {data.recentCharges.length === 0 ? (
                   <Empty>아직 충전 내역이 없어요.</Empty>
                 ) : (
-                <Table head={["회원", "금액", "수단", "시각"]}>
+                <Table head={["회원", "금액 · 보너스", "수단", "시각"]}>
                   {data.recentCharges.map((c) => (
-                    <tr key={c.id} className="border-t border-slate-50">
+                    <tr key={c.id} className="border-t border-slate-50 align-top">
                       <td className="px-3 py-3 text-slate-500">{c.userEmail}</td>
-                      <td className="px-3 py-3 font-semibold tabular-nums text-emerald-600">
-                        +{formatCash(c.amountCash)}
+                      <td className="px-3 py-3">
+                        <p className="font-semibold tabular-nums text-emerald-600">+{formatCash(c.amountCash)}</p>
+                        <BonusCell
+                          charge={c}
+                          bonus={bonuses?.get(c.id)}
+                          onGranted={(b) => setBonuses((prev) => new Map(prev ?? []).set(b.chargeId, b))}
+                        />
                       </td>
                       <td className="px-3 py-3 text-slate-600">{c.method}</td>
                       <td className="px-3 py-3 text-xs text-slate-400">{fmtDate(c.createdAt)}</td>
@@ -565,16 +565,16 @@ function MembersRoles({
 }
 
 function BonusCell({
-  order,
+  charge,
   bonus,
   onGranted,
 }: {
-  order: AdminOverview["recentOrders"][number];
-  bonus: OrderBonus | undefined;
-  onGranted: (b: OrderBonus) => void;
+  charge: AdminOverview["recentCharges"][number];
+  bonus: ChargeBonus | undefined;
+  onGranted: (b: ChargeBonus) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [amount, setAmount] = useState(() => String(suggestedBonus(order.amountCash)));
+  const [amount, setAmount] = useState(() => String(bonusFor(charge.amountCash, 0.05)));
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -585,7 +585,6 @@ function BonusCell({
       </p>
     );
   }
-  if (order.status === "canceled") return null;
   if (!open) {
     return (
       <button
@@ -600,10 +599,10 @@ function BonusCell({
 
   const n = Number(amount.replace(/[^\d]/g, ""));
   const grant = async () => {
-    if (!window.confirm(`${order.userEmail} 회원에게 보너스 ${formatCash(n)}를 지급할까요?\n주문 1건에 한 번만 줄 수 있고, 지급 후에는 되돌릴 수 없어요.`)) return;
+    if (!window.confirm(`${charge.userEmail} 회원에게 충전 보너스 ${formatCash(n)}를 지급할까요?\n충전 1건에 한 번만 줄 수 있고, 지급 후에는 되돌릴 수 없어요.`)) return;
     setBusy(true);
     try {
-      onGranted(await adminGrantOrderBonus(order.id, n, memo));
+      onGranted(await adminGrantChargeBonus(charge.id, n, memo));
       toast.success(`보너스 ${formatCash(n)}를 지급했어요.`);
       setOpen(false);
     } catch (e) {
@@ -615,20 +614,25 @@ function BonusCell({
 
   return (
     <div className="mt-2 w-56 space-y-2 rounded-xl bg-violet-50/60 p-2.5 ring-1 ring-violet-100">
-      <label className="block text-[11px] font-semibold text-violet-900" htmlFor={`bonus-${order.id}`}>
-        보너스 캐시
+      <label className="block text-[11px] font-semibold text-violet-900" htmlFor={`bonus-${charge.id}`}>
+        충전 보너스 캐시
       </label>
       <input
-        id={`bonus-${order.id}`}
+        id={`bonus-${charge.id}`}
         inputMode="numeric"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         className="w-full rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-sm tabular-nums"
       />
       <div className="flex flex-wrap gap-1">
-        {BONUS_PRESETS.map((v) => (
-          <button key={v} type="button" onClick={() => setAmount(String(v))} className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200">
-            {v.toLocaleString("ko-KR")}
+        {BONUS_RATES.map((r) => (
+          <button
+            key={r}
+            type="button"
+            onClick={() => setAmount(String(bonusFor(charge.amountCash, r)))}
+            className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-200"
+          >
+            {Math.round(r * 100)}% · {bonusFor(charge.amountCash, r).toLocaleString("ko-KR")}
           </button>
         ))}
       </div>
@@ -636,7 +640,7 @@ function BonusCell({
         value={memo}
         onChange={(e) => setMemo(e.target.value)}
         maxLength={200}
-        placeholder={`메모 (기본: 주문 보너스: ${order.productName})`}
+        placeholder="메모 (기본: 충전 보너스)"
         aria-label="보너스 메모 (고객 캐시 내역에 보여요)"
         className="w-full rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs"
       />
@@ -650,7 +654,7 @@ function BonusCell({
         >
           {busy ? "지급 중…" : "지급"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200 bg-white">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">
           닫기
         </button>
       </div>

@@ -3,6 +3,8 @@
 // (BlogPosting + FAQPage + BreadcrumbList) comes from the same frontmatter.
 
 import Link from "next/link";
+import Image from "next/image";
+import { columnPhoto } from "@/lib/columnPhoto";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,6 +14,7 @@ import { blogPostingLd, breadcrumbLd, faqLd } from "@/lib/seo";
 const fmt = (d: string) => d.replace(/-/g, ".");
 
 export function PostArticle({ post, collection: c }: { post: Post; collection: Collection }) {
+  const photo = c.path === "/column/" ? columnPhoto(post.slug) : null;
   const related = post.related.map((s) => getPost(s, c)).filter((p): p is NonNullable<typeof p> => !!p);
 
   return (
@@ -62,6 +65,16 @@ export function PostArticle({ post, collection: c }: { post: Post; collection: C
           <p className="mt-6 rounded-2xl bg-emerald-50 px-5 py-4 text-lg font-bold leading-relaxed text-emerald-950 ring-1 ring-emerald-100">
             {post.answer}
           </p>
+
+          {photo && (
+            <figure className="my-6">
+              <picture>
+                <source media="(max-width: 520px)" srcSet={photo.thumbnail} />
+                <Image src={photo.image} alt={photo.alt} width={1200} height={675} loading="eager" className="h-auto w-full rounded-xl" />
+              </picture>
+              <figcaption className="mt-2 text-xs text-slate-500">AI로 제작한 설명용 이미지</figcaption>
+            </figure>
+          )}
 
           <div className="post-body mt-2" dangerouslySetInnerHTML={{ __html: post.html }} />
 

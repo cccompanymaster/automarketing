@@ -327,6 +327,7 @@ export const STORE_IMAGES: Record<string, string> = Object.fromEntries(
     "daangn-project",
     "daangn-reaction",
     "daangn-review",
+    "homepage",
     "instagram",
     "kakaomap-review",
     "kakaomap-trend",

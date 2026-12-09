@@ -39,10 +39,8 @@ describe("store thumbnails", () => {
     for (const [id, src] of Object.entries(STORE_IMAGES)) {
       expect(existsSync(join(process.cwd(), "public", src)), `${id}: ${src}`).toBe(true);
     }
-    // Products whose artwork is still being made (remove from here once the image is in).
-    const PENDING_THUMBNAILS = ["homepage"];
     for (const p of storeProducts(PRICING)) {
-      if (!PENDING_THUMBNAILS.includes(p.id)) expect(p.image, `${p.id} has no thumbnail`).toBeTruthy();
+      expect(p.image, `${p.id} has no thumbnail`).toBeTruthy();
     }
   });
 });

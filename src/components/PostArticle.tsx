@@ -76,7 +76,7 @@ export function PostArticle({ post, collection: c }: { post: Post; collection: C
             </figure>
           )}
 
-          <div className="post-body mt-2" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <div className={photo ? "post-body mt-2 [&_pre]:whitespace-pre-wrap [&_pre]:break-words" : "post-body mt-2"} dangerouslySetInnerHTML={{ __html: post.html }} />
 
           <section aria-labelledby="post-faq" className="mt-10">
             <h2 id="post-faq" className="text-xl font-extrabold text-slate-900">

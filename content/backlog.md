@@ -168,6 +168,8 @@
 | 카카오맵 가게 등록 | 키워드 리스트 C | question | scheduled 2026-12-08 | /column/kakaomap-store-registration/ |
 | 출산전후휴가 며칠 | 추정 (근로기준법 질문) | question | scheduled 2026-12-09 | /blog/maternity-leave-90-days/ |
 | 초단시간 근로자 기준 | 추정 (근로기준법·퇴직급여법 질문) | question | scheduled 2026-12-09 | /blog/short-hours-worker-15h/ |
+| 육아휴직 기간 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-10 | /blog/parental-leave-employer/ |
+| 해고 서면통지 방법 | 추정 (근로기준법 질문) | question | scheduled 2026-12-10 | /blog/dismissal-written-notice/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -176,8 +178,8 @@
 | 네이버 예약 설정하는 법 | 칼럼 (플레이스 운영 가이드) | question | backlog | |
 | 플레이스 리워드 광고 뜻 | 칼럼 (상품 연결: 플레이스 리워드 — 순위 보장 표현 금지) | glossary | backlog | |
 | 리뷰 이벤트 해도 되나요 | 칼럼 (공정위 추천·보증 심사지침 — 대가 표시) | question | scheduled 2026-12-09 | /column/review-event-rules/ |
-| 체험단 후기 수정 요청 해도 되나요 | 칼럼 (협찬 표시·후기 진정성) | question | backlog | |
-| 블로그 저품질 뜻 | 칼럼 (블로그 운영 — 공식 설명 부재 질문) | glossary | backlog | |
+| 체험단 후기 수정 요청 해도 되나요 | 칼럼 (협찬 표시·후기 진정성) | question | scheduled 2026-12-10 | /column/review-edit-request/ |
+| 블로그 저품질 뜻 | 칼럼 (블로그 운영 — 공식 설명 부재 질문) | glossary | scheduled 2026-12-10 | /column/blog-low-quality-meaning/ |
 | 블로그 인스타그램 어디부터 시작 | 칼럼 (채널 비교) | comparison | backlog | |
 | 인스타그램 해시태그 고르는 법 | 칼럼 (상품 연결: SNS) | question | backlog | |
 | 인스타그램 광고 처음 하는 법 | 칼럼 (메타 광고 기초) | question | backlog | |

@@ -194,6 +194,11 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                     <span className="text-[28px] font-extrabold leading-none text-slate-900">{fromPrice.kind === "quote" ? "견적 문의" : "준비 중"}</span>
                   )}
                 </p>
+                {p.id === "homepage" && (
+                  <Link href="/column/homepage-prep-checklist/" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">
+                    주문 전 준비할 메뉴·사진·도메인 확인하기
+                  </Link>
+                )}
                 <dl className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-sm">
                   <div className="flex gap-3">
                     <dt className="w-16 shrink-0 font-semibold text-slate-500">최소 주문</dt>

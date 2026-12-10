@@ -212,7 +212,7 @@ export const TERMS_PREVIOUS: LegalDocument = {
 export const PRIVACY: LegalDocument = {
   key: "privacy",
   title: "개인정보처리방침",
-  updatedAt: "2026-11-15",
+  updatedAt: "2026-12-10",
   sections: [
     {
       heading: "1. 수집하는 개인정보 항목",

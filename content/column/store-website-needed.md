@@ -9,7 +9,7 @@ emoji: "🌐"
 theme: sky
 type: comparison
 datePublished: 2026-11-19
-dateModified: 2026-11-19
+dateModified: 2026-12-10
 data_asof: 2026-11-17
 author: "마케팅방주 편집팀"
 reviewedBy: "마케팅방주 편집팀 (마케팅방주 AI 인용 상품 안내·공개 단가표 대조)"
@@ -25,6 +25,7 @@ related: [ai-search-citation, owner-interview-content, store-opening-marketing-c
 status: published
 changelog:
   - "2026-11-19 발행"
+  - "2026-12-10 홈페이지 제작 상품의 가격과 준비 자료 연결"
 ---
 
 ## 우리 가게는 어느 쪽일까
@@ -61,5 +62,7 @@ changelog:
 3. 영업시간·가격이 바뀌면 같은 날 모든 채널 함께 고치기
 
 ## 맡기고 싶다면
+
+새 사이트가 필요하다면 [반응형 홈페이지 제작 상품의 가격과 포함 범위](/store/homepage/)를 확인하세요. 기본 제작비는 149,000원이며, 전액을 새로 충전하면 부가세를 포함해 163,900원을 결제해요.
 
 마케팅방주의 **AI 검색 최적화(AEO) 기본 세팅**은 1회 150,000원(부가세 별도)이에요. 프로필·FAQ·콘텐츠 구조를 정비해서 검색엔진과 AI가 가게 정보를 정확히 읽을 수 있게 돕는 상품이에요. 특정 순위나 인용을 보장하지는 않아요. 오픈 준비 중이라면 [가게 오픈 전 마케팅 준비](/column/store-opening-marketing-checklist/)도 함께 보세요. 다른 운영 가이드는 [마케팅 칼럼](/column/)에 모아 두었어요.

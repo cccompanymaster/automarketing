@@ -170,6 +170,8 @@
 | 초단시간 근로자 기준 | 추정 (근로기준법·퇴직급여법 질문) | question | scheduled 2026-12-09 | /blog/short-hours-worker-15h/ |
 | 육아휴직 기간 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-10 | /blog/parental-leave-employer/ |
 | 해고 서면통지 방법 | 추정 (근로기준법 질문) | question | scheduled 2026-12-10 | /blog/dismissal-written-notice/ |
+| 주 52시간 연장근로 한도 | 추정 (근로기준법 질문) | question | scheduled 2026-12-11 | /blog/weekly-52-hours-limit/ |
+| 기타소득 8.8% 원천징수 | 추정 (소득세법 질문) | question | scheduled 2026-12-11 | /blog/other-income-withholding-8-8/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -180,11 +182,11 @@
 | 리뷰 이벤트 해도 되나요 | 칼럼 (공정위 추천·보증 심사지침 — 대가 표시) | question | scheduled 2026-12-09 | /column/review-event-rules/ |
 | 체험단 후기 수정 요청 해도 되나요 | 칼럼 (협찬 표시·후기 진정성) | question | scheduled 2026-12-10 | /column/review-edit-request/ |
 | 블로그 저품질 뜻 | 칼럼 (블로그 운영 — 공식 설명 부재 질문) | glossary | scheduled 2026-12-10 | /column/blog-low-quality-meaning/ |
-| 블로그 인스타그램 어디부터 시작 | 칼럼 (채널 비교) | comparison | backlog | |
+| 블로그 인스타그램 어디부터 시작 | 칼럼 (채널 비교) | comparison | scheduled 2026-12-11 | /column/blog-vs-instagram-first/ |
 | 인스타그램 해시태그 고르는 법 | 칼럼 (상품 연결: SNS) | question | backlog | |
 | 인스타그램 광고 처음 하는 법 | 칼럼 (메타 광고 기초) | question | backlog | |
 | 당근 광고 시작하는 법 | 칼럼 (상품 연결: 당근) | question | backlog | |
-| 가게 유튜브 채널 시작해야 하나 | 칼럼 (상품 연결: 유튜브) | question | backlog | |
+| 가게 유튜브 채널 시작해야 하나 | 칼럼 (상품 연결: 유튜브) | question | scheduled 2026-12-11 | /column/store-youtube-channel/ |
 | 스마트스토어 상품명 짓는 법 | 칼럼 (상품 연결: 커머스) | question | backlog | |
 | 스마트스토어 리뷰 늘리는 법 | 칼럼 (상품 연결: 커머스 — 가구매·가짜 후기 금지) | question | backlog | |
 | 홈페이지 도메인 고르는 법 | 칼럼 (상품 연결: 홈페이지 제작) | question | backlog | |

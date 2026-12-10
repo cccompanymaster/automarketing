@@ -6,6 +6,7 @@
 // (see lib/admin.ts). Demo placeholders are shown only in stub mode.
 
 import { AdminChargeRequests } from "@/components/AdminChargeRequests";
+import { AdminTraffic } from "@/components/admin/AdminTraffic";
 import { AdminHome } from "@/components/admin/AdminHome";
 import { AdminMargins } from "@/components/admin/AdminMargins";
 import { AdminContent, type ContentSummary } from "@/components/admin/AdminContent";
@@ -213,6 +214,7 @@ export function AdminApp({ content }: { content: ContentSummary }) {
             </div>
           )}
 
+          {tab === "traffic" && <AdminTraffic />}
           {tab === "home" && <AdminHome content={content} onGo={setTab} />}
           {tab === "margins" && <AdminMargins />}
           {tab === "content" && <AdminContent content={content} />}

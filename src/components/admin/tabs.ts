@@ -1,9 +1,10 @@
 // Admin screens, in menu order. The key is also the URL hash (/admin/#orders).
 
-export type AdminTab = "home" | "orders" | "charges" | "inquiries" | "members" | "deliverables" | "margins" | "content" | "chat" | "links";
+export type AdminTab = "home" | "traffic" | "orders" | "charges" | "inquiries" | "members" | "deliverables" | "margins" | "content" | "chat" | "links";
 
 export const ADMIN_TABS: { key: AdminTab; icon: string; label: string }[] = [
   { key: "home", icon: "📊", label: "대시보드" },
+  { key: "traffic", icon: "📈", label: "유입·전환" },
   { key: "orders", icon: "🧾", label: "주문" },
   { key: "charges", icon: "💳", label: "충전·입금" },
   { key: "inquiries", icon: "💬", label: "문의" },

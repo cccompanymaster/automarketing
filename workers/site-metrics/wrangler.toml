@@ -1,0 +1,14 @@
+name = "ark-site-metrics"
+main = "index.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "selfmarketing.ai.kr/site-metrics/*", zone_name = "selfmarketing.ai.kr" }]
+
+[[durable_objects.bindings]]
+name = "VIEWS"
+class_name = "ViewCounts"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ViewCounts"]

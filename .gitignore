@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
+
+# Cloudflare local build and development state
+.wrangler/

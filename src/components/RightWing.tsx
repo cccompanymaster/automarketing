@@ -18,7 +18,7 @@ export function RightWing() {
   const { hydrated, isAuthenticated } = useAuth();
   const { balance, loading } = useWallet();
   const { orders } = useOrders();
-  const { pendingCount } = useDeliverables();
+  const { deliverables } = useDeliverables();
   const [chargeOpen, setChargeOpen] = useState(false);
   const pathname = usePathname();
   // The store and product pages need the width; they show cash and orders in
@@ -39,7 +39,7 @@ export function RightWing() {
   const stats = [
     { label: "접수", value: count("received") },
     { label: "제작중", value: count("in_progress") },
-    { label: "컨펌 대기", value: pendingCount, alert: pendingCount > 0 },
+    { label: "받은 산출물", value: deliverables.length },
     { label: "완료", value: count("done") },
   ];
 
@@ -72,19 +72,19 @@ export function RightWing() {
             {stats.map((s) => (
               <div
                 key={s.label}
-                className={`rounded-xl p-3 ${s.alert ? "bg-amber-100 text-amber-900" : "bg-slate-50 text-slate-900"}`}
+                className="rounded-xl bg-slate-50 p-3 text-slate-900"
               >
                 <dt className="text-xs font-semibold opacity-70">{s.label}</dt>
                 <dd className="text-2xl font-extrabold">{s.value}</dd>
               </div>
             ))}
           </dl>
-          {pendingCount > 0 && (
+          {deliverables.length > 0 && (
             <Link
               href="/mypage#confirm"
-              className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-amber-400 text-sm font-bold text-slate-900 transition hover:bg-amber-300"
+              className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-emerald-100 text-sm font-bold text-slate-900 transition hover:bg-emerald-200"
             >
-              작업물 확인하기 →
+              작업물 보기 →
             </Link>
           )}
         </section>

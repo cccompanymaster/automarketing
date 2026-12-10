@@ -45,7 +45,7 @@ export function SiteHeader() {
   const { isAdmin } = useIsAdmin();
   const { balance } = useWallet();
   const { orders } = useOrders();
-  const { pendingCount } = useDeliverables();
+  const { deliverables } = useDeliverables();
   const activeCount = orders.filter(isActiveOrder).length;
 
   // Close the drawer on route change and lock scroll while open.
@@ -217,9 +217,9 @@ export function SiteHeader() {
                   <span className="block text-[11px] font-semibold text-emerald-800">진행중</span>
                   <span className="block text-base font-extrabold text-slate-900">{activeCount}건</span>
                 </span>
-                <span className={pendingCount > 0 ? "rounded-xl bg-amber-200" : ""}>
-                  <span className="block text-[11px] font-semibold text-emerald-800">컨펌 대기</span>
-                  <span className="block text-base font-extrabold text-slate-900">{pendingCount}건</span>
+                <span className="rounded-xl">
+                  <span className="block text-[11px] font-semibold text-emerald-800">받은 산출물</span>
+                  <span className="block text-base font-extrabold text-slate-900">{deliverables.length}건</span>
                 </span>
               </Link>
             )}

@@ -35,8 +35,6 @@ import { toast } from "sonner";
 import {
   adminListDeliverables,
   adminUploadDeliverable,
-  DELIVERABLE_STATUS_LABEL,
-  DELIVERABLE_STATUS_STYLE,
   type Deliverable,
 } from "@/lib/deliverables";
 
@@ -406,7 +404,7 @@ function DeliverablesPanel() {
     setBusy(true);
     try {
       await adminUploadDeliverable({ userEmail: email, title, content });
-      toast.success("업로드 완료 — 고객에게 컨펌 요청이 전달됐어요.");
+      toast.success("고객의 마이페이지에 산출물을 게시했어요.");
       setTitle("");
       setContent("");
       await load();
@@ -420,13 +418,13 @@ function DeliverablesPanel() {
   return (
     <section className="mt-8 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
       <h2 className="border-b border-slate-100 px-5 py-4 text-base font-bold text-slate-900">
-        자료 업로드 · 고객 컨펌
+        산출물 게시
       </h2>
       <div className="grid gap-6 p-5 lg:grid-cols-2">
         {/* Upload form */}
         <div>
           <p className="text-xs text-slate-500">
-            원고 대필 등 작업 결과를 올리면 해당 고객의 마이페이지에 <b>컨펌 요청</b>으로 표시됩니다.
+            원고 대필 등 작업 결과를 올리면 해당 고객의 마이페이지의 <b>받은 산출물</b>에 표시됩니다.
           </p>
           <div className="mt-4 space-y-3">
             <div>
@@ -474,14 +472,14 @@ function DeliverablesPanel() {
               disabled={busy}
               className="w-full rounded-xl bg-slate-900 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
             >
-              {busy ? "업로드 중…" : "업로드하고 컨펌 요청 보내기"}
+              {busy ? "업로드 중…" : "산출물 게시하기"}
             </button>
           </div>
         </div>
 
-        {/* Review status list */}
+        {/* Published materials */}
         <div>
-          <p className="text-xs font-semibold text-slate-500">컨펌 현황 ({rows.length})</p>
+          <p className="text-xs font-semibold text-slate-500">게시한 산출물 ({rows.length})</p>
           {rows.length === 0 ? (
             <p className="mt-4 rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">
               아직 업로드한 자료가 없습니다.
@@ -492,20 +490,10 @@ function DeliverablesPanel() {
                 <li key={d.id} className="rounded-xl border border-slate-100 p-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="min-w-0 truncate text-sm font-semibold text-slate-800">{d.title}</p>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${DELIVERABLE_STATUS_STYLE[d.status]}`}
-                    >
-                      {DELIVERABLE_STATUS_LABEL[d.status]}
-                    </span>
                   </div>
                   <p className="mt-1 text-xs text-slate-400">
                     {d.userEmail} · {fmtDate(d.createdAt)}
                   </p>
-                  {d.status === "revision_requested" && d.feedback && (
-                    <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                      요청: {d.feedback}
-                    </p>
-                  )}
                 </li>
               ))}
             </ul>
@@ -644,7 +632,7 @@ function BonusCell({
         aria-label="보너스 메모 (고객 캐시 내역에 보여요)"
         className="w-full rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs"
       />
-      <p className="text-[10px] leading-snug text-violet-900/70">메모는 고객 캐시 내역에 보여요. 무상 캐시는 현금으로 환불되지 않아요.</p>
+      <p className="text-[10px] leading-snug text-violet-900/70">보너스는 지급일부터 6개월간 사용할 수 있어요. 만료일은 고객 캐시 내역에 표시됩니다.</p>
       <div className="flex gap-1.5">
         <button
           type="button"

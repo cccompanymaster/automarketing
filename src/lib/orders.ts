@@ -26,8 +26,8 @@ export const ORDER_STEPS: OrderStatus[] = ["received", "in_progress", "done"];
 /** What each status means for the customer (mypage, programs card). */
 export const ORDER_STATUS_HINT: Record<OrderStatus, string> = {
   received: "작업 시작 전이에요. 키워드·원고 등 주문 내용 변경을 요청할 수 있어요.",
-  in_progress: "제작이 시작됐어요. 주문 내용은 바꿀 수 없고, 원고는 컨펌 단계에서 승인하기 전까지 수정 요청할 수 있어요.",
-  done: "작업이 끝났어요. 결과물은 '컨펌 요청'에서 확인하세요.",
+  in_progress: "제작이 시작됐어요. 주문별 진행 상황은 여기에서 확인하세요.",
+  done: "작업이 끝났어요. 결과물은 '받은 산출물'에서 확인하세요.",
   canceled: "취소된 주문이에요. 사용한 캐시는 환불됐어요.",
 };
 

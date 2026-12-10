@@ -114,7 +114,7 @@ export function AdminHome({ content, onGo }: { content: ContentSummary; onGo: (t
   const profit = monthProfit(data.productsMonth);
   const uncosted = profit.revenue - profit.costedRevenue;
   const vsPrev = k.revenuePrevMonth > 0 ? Math.round(((k.revenueMonth - k.revenuePrevMonth) / k.revenuePrevMonth) * 100) : null;
-  const todoTotal = k.ordersReceived + k.depositsPending + k.receiptsToIssue + k.inquiriesNew + k.deliverablesRevision;
+  const todoTotal = k.ordersReceived + k.depositsPending + k.receiptsToIssue + k.inquiriesNew;
 
   return (
     <div className="mt-6 space-y-6">
@@ -132,8 +132,6 @@ export function AdminHome({ content, onGo }: { content: ContentSummary; onGo: (t
           <Todo icon="💬" label="답변 대기 문의" count={k.inquiriesNew} onClick={() => onGo("inquiries")} urgent />
           <Todo icon="🧮" label="증빙(영수증·계산서) 발행" count={k.receiptsToIssue} onClick={() => onGo("charges")} />
           <Todo icon="⏳" label="진행 중 주문" count={k.ordersInProgress} onClick={() => onGo("orders")} />
-          <Todo icon="✏️" label="산출물 수정 요청" count={k.deliverablesRevision} onClick={() => onGo("deliverables")} />
-          <Todo icon="📦" label="산출물 고객 컨펌 대기" count={k.deliverablesWaiting} onClick={() => onGo("deliverables")} />
           <Todo icon="🔑" label="보관 중인 계정 비밀번호" count={k.secretsHeld} onClick={() => onGo("orders")} />
         </div>
         {k.secretsHeld > 0 && (

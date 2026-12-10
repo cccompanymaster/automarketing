@@ -49,7 +49,7 @@ export function cashForPayment(krw: number, at: number = Date.now()): number {
   return vatApplies(at) ? Math.floor((krw * 10) / 11) : krw;
 }
 
-export type CashTxnType = "charge" | "use" | "refund" | "bonus";
+export type CashTxnType = "charge" | "use" | "refund" | "bonus" | "expire";
 
 export interface CashTxn {
   id: string;
@@ -83,6 +83,7 @@ const TXN_LABELS: Record<CashTxnType, string> = {
   use: "사용",
   refund: "환불",
   bonus: "보너스",
+  expire: "기한 만료",
 };
 
 export function txnLabel(type: CashTxnType): string {

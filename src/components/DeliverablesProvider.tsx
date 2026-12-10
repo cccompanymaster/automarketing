@@ -1,10 +1,5 @@
 "use client";
 
-// Member-side deliverables context: rows the admin uploaded for me, plus the
-// review action (approve / request revision). Stub mode reads localStorage by
-// my email; real mode reads the RLS-scoped `deliverables` table and reviews
-// via the owner-only `review_deliverable` RPC.
-
 import {
   createContext,
   useCallback,
@@ -18,17 +13,13 @@ import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import {
   loadStubDeliverables,
-  saveStubDeliverables,
   mapRow,
   type Deliverable,
 } from "@/lib/deliverables";
 
 interface DeliverablesContextValue {
   deliverables: Deliverable[];
-  pendingCount: number;
   loading: boolean;
-  /** Approve (approve=true) or request a revision with feedback. */
-  review: (id: string, approve: boolean, feedback?: string) => Promise<void>;
   refresh: () => Promise<void>;
 }
 
@@ -50,7 +41,8 @@ export function DeliverablesProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await supabase
           .from("deliverables")
-          .select("id,user_email,title,content,status,feedback,created_at,reviewed_at")
+          .select("id,user_email,title,content,created_at")
+          .eq("user_id", user.id)
           .order("created_at", { ascending: false });
         setDeliverables((data ?? []).map(mapRow));
       } finally {
@@ -66,44 +58,13 @@ export function DeliverablesProvider({ children }: { children: ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  const review = useCallback(
-    async (id: string, approve: boolean, feedback?: string) => {
-      if (!user?.email) throw new Error("로그인이 필요합니다.");
-      if (supabase) {
-        const { error } = await supabase.rpc("review_deliverable", {
-          p_id: id,
-          p_approve: approve,
-          p_feedback: feedback ?? null,
-        });
-        if (error) throw new Error(error.message);
-        await refresh();
-        return;
-      }
-      const rows = loadStubDeliverables(user.email).map((d) =>
-        d.id === id && d.status === "pending_review"
-          ? {
-              ...d,
-              status: approve ? ("approved" as const) : ("revision_requested" as const),
-              feedback: approve ? d.feedback : (feedback ?? d.feedback),
-              reviewedAt: new Date().toISOString(),
-            }
-          : d,
-      );
-      saveStubDeliverables(user.email, rows);
-      setDeliverables(rows);
-    },
-    [supabase, user, refresh],
-  );
-
   const value = useMemo<DeliverablesContextValue>(
     () => ({
       deliverables,
-      pendingCount: deliverables.filter((d) => d.status === "pending_review").length,
       loading,
-      review,
       refresh,
     }),
-    [deliverables, loading, review, refresh],
+    [deliverables, loading, refresh],
   );
 
   return <DeliverablesContext.Provider value={value}>{children}</DeliverablesContext.Provider>;

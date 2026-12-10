@@ -1,40 +1,12 @@
-// Deliverables (산출물 컨펌) domain — admin uploads work output (e.g. a
-// ghost-written press draft) for a member; the member reviews it on /mypage
-// and either approves it or requests a revision with feedback.
-//
-// Stub mode (no Supabase): rows are stored in localStorage keyed by the
-// member's email, so the demo works end-to-end in one browser (upload to your
-// own email → review it on your mypage).
-// Real mode: `deliverables` table + RPCs (see supabase/schema.sql) —
-//   admin_upload_deliverable(email, title, content)  [is_admin() only]
-//   review_deliverable(id, approve, feedback)        [owner only]
-
 import { getSupabase } from "@/lib/supabase";
-
-export type DeliverableStatus = "pending_review" | "approved" | "revision_requested";
 
 export interface Deliverable {
   id: string;
   userEmail: string;
   title: string;
   content: string;
-  status: DeliverableStatus;
-  feedback: string | null;
   createdAt: string; // ISO
-  reviewedAt: string | null; // ISO
 }
-
-export const DELIVERABLE_STATUS_LABEL: Record<DeliverableStatus, string> = {
-  pending_review: "컨펌 대기",
-  approved: "승인 완료",
-  revision_requested: "수정 요청",
-};
-
-export const DELIVERABLE_STATUS_STYLE: Record<DeliverableStatus, string> = {
-  pending_review: "bg-amber-50 text-amber-700",
-  approved: "bg-emerald-50 text-emerald-700",
-  revision_requested: "bg-rose-50 text-rose-700",
-};
 
 // --- Stub storage (localStorage, keyed by member email) ---------------------
 
@@ -74,7 +46,7 @@ export interface UploadDeliverableInput {
   content: string;
 }
 
-/** Admin: upload a deliverable for a member (goes to 컨펌 대기). */
+/** Admin: upload a deliverable for a member. */
 export async function adminUploadDeliverable(input: UploadDeliverableInput): Promise<void> {
   const supabase = getSupabase();
   if (supabase) {
@@ -92,10 +64,7 @@ export async function adminUploadDeliverable(input: UploadDeliverableInput): Pro
     userEmail: input.userEmail.trim().toLowerCase(),
     title: input.title,
     content: input.content,
-    status: "pending_review",
-    feedback: null,
     createdAt: new Date().toISOString(),
-    reviewedAt: null,
   };
   const rows = [row, ...loadStubDeliverables(row.userEmail)].slice(0, 100);
   saveStubDeliverables(row.userEmail, rows);
@@ -107,7 +76,7 @@ export async function adminListDeliverables(): Promise<Deliverable[]> {
   if (supabase) {
     const { data, error } = await supabase
       .from("deliverables")
-      .select("id,user_email,title,content,status,feedback,created_at,reviewed_at")
+      .select("id,user_email,title,content,created_at")
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) throw new Error(error.message);
@@ -135,9 +104,6 @@ export function mapRow(r: Record<string, any>): Deliverable {
     userEmail: (r.user_email as string) ?? "",
     title: (r.title as string) ?? "",
     content: (r.content as string) ?? "",
-    status: r.status as DeliverableStatus,
-    feedback: (r.feedback as string | null) ?? null,
     createdAt: r.created_at as string,
-    reviewedAt: (r.reviewed_at as string | null) ?? null,
   };
 }

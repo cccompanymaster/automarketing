@@ -29,6 +29,19 @@ const RECEIPT: Record<string, string> = { none: "발행 안 함", cash_receipt: 
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  // Database webhooks use the existing public entry point. The downstream member
+  // function requires a project JWT and authorizes each event using its private ticket.
+  if (new URL(req.url).pathname.endsWith("/member")) {
+    const event = await req.json().catch(() => null);
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(event?.id ?? "") || !uuid.test(event?.ticket ?? "")) return new Response(null, { status: 400 });
+    const result = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/member-notice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + Deno.env.get("SUPABASE_ANON_KEY") },
+      body: JSON.stringify({ id: event.id, ticket: event.ticket }),
+    });
+    return new Response(null, { status: result.status });
+  }
   const { id, kind } = (await req.json().catch(() => ({}))) as { id?: string; kind?: string };
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "id required" }, 400);
 

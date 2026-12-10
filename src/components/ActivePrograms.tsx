@@ -1,8 +1,7 @@
 "use client";
 
 // "진행 중인 프로그램" — the first thing a member sees (member home, /mypage).
-// Active orders with a progress bar, plus a banner for deliverables waiting
-// for the member's approval.
+// Active orders with a progress bar, and a link to delivered materials.
 
 import Link from "next/link";
 import { useOrders } from "@/components/OrdersProvider";
@@ -16,7 +15,7 @@ const dateLabel = (iso: string) =>
 
 export function ActivePrograms({ confirmHref = "/mypage#confirm" }: { confirmHref?: string }) {
   const { orders } = useOrders();
-  const { pendingCount } = useDeliverables();
+  const { deliverables } = useDeliverables();
   const active = orders.filter(isActiveOrder);
 
   return (
@@ -40,16 +39,16 @@ export function ActivePrograms({ confirmHref = "/mypage#confirm" }: { confirmHre
         </Link>
       </div>
 
-      {pendingCount > 0 && (
+      {deliverables.length > 0 && (
         <Link
           href={confirmHref}
-          className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-amber-400 px-5 py-4 text-base font-extrabold text-slate-900 shadow-md transition hover:bg-amber-300"
+          className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-emerald-100 px-5 py-4 text-base font-extrabold text-slate-900 shadow-md transition hover:bg-emerald-200"
         >
           <span>
             <span aria-hidden="true">📋 </span>
-            확인이 필요한 작업물 {pendingCount}건
+            받은 산출물 {deliverables.length}건
           </span>
-          <span aria-hidden="true">확인하기 →</span>
+          <span aria-hidden="true">보기 →</span>
         </Link>
       )}
 

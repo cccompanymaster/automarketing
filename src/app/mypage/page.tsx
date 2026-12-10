@@ -22,11 +22,7 @@ import { PRODUCT_LIST } from "@/lib/products";
 import { formatCash, txnLabel, vatNotice } from "@/lib/cash";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_STYLE } from "@/lib/orders";
 import { OrderStatusSteps } from "@/components/OrderStatusSteps";
-import {
-  DELIVERABLE_STATUS_LABEL,
-  DELIVERABLE_STATUS_STYLE,
-  type Deliverable,
-} from "@/lib/deliverables";
+import type { Deliverable } from "@/lib/deliverables";
 import { useIsAdmin } from "@/components/useIsAdmin";
 
 export default function MyPage() {
@@ -34,11 +30,11 @@ export default function MyPage() {
   const { user, isAuthenticated, hydrated } = useAuth();
   const { balance, transactions, loading: walletLoading, loadError, refresh: refreshWallet } = useWallet();
   const { orders } = useOrders();
-  const { deliverables, pendingCount } = useDeliverables();
+  const { deliverables } = useDeliverables();
   const [chargeOpen, setChargeOpen] = useState(false);
   // Bumped when the charge modal closes so the request list reloads.
   const [chargeTick, setChargeTick] = useState(0);
-  const [reviewTarget, setReviewTarget] = useState<Deliverable | null>(null);
+  const [selectedDeliverable, setSelectedDeliverable] = useState<Deliverable | null>(null);
   const { isAdmin } = useIsAdmin();
 
   useEffect(() => {
@@ -96,9 +92,9 @@ export default function MyPage() {
 
             {transactions.length > 0 && (
               <div className="mt-5 border-t border-slate-50 pt-4">
-                <h3 className="text-xs font-semibold text-slate-400">최근 내역</h3>
-                <ul className="mt-2 divide-y divide-slate-50">
-                  {transactions.slice(0, 5).map((t) => (
+                <h3 className="text-xs font-semibold text-slate-400">최근 캐시 내역</h3>
+                <ul className="mt-2 max-h-72 divide-y divide-slate-50 overflow-y-auto">
+                  {transactions.map((t) => (
                     <li key={t.id} className="flex items-center justify-between py-2.5 text-sm">
                       <div>
                         <span className="font-semibold text-slate-700">{txnLabel(t.type)}</span>
@@ -110,6 +106,7 @@ export default function MyPage() {
                             minute: "2-digit",
                           })}
                         </span>
+                        {t.memo && <p className="mt-1 text-xs text-slate-600">{t.memo}</p>}
                       </div>
                       <span
                         className={`font-bold ${t.amount >= 0 ? "text-emerald-600" : "text-slate-700"}`}
@@ -177,31 +174,23 @@ export default function MyPage() {
             </Link>
           )}
 
-          {/* Deliverables waiting for my confirmation */}
+          {/* Delivered materials */}
           {deliverables.length > 0 && (
             <section id="confirm" className="mt-10 scroll-mt-20">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900">컨펌 요청</h2>
-                {pendingCount > 0 && (
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-700">
-                    {pendingCount}건 대기
-                  </span>
-                )}
+                <h2 className="text-lg font-bold text-slate-900">받은 산출물</h2>
+                <span className="text-xs text-slate-500">{deliverables.length}건</span>
               </div>
               <p className="mt-1 text-xs text-slate-400">
-                작업한 원고·자료를 확인하고 승인하거나 수정을 요청하세요. 승인 후 진행됩니다.
+                제목을 누르면 전달된 원고와 자료를 볼 수 있어요.
               </p>
               <ul className="mt-4 space-y-2.5">
                 {deliverables.map((d) => (
                   <li key={d.id}>
                     <button
                       type="button"
-                      onClick={() => setReviewTarget(d)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:shadow-md ${
-                        d.status === "pending_review"
-                          ? "border-amber-200 ring-1 ring-amber-100"
-                          : "border-slate-100"
-                      }`}
+                      onClick={() => setSelectedDeliverable(d)}
+                      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm transition hover:shadow-md"
                     >
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-800">{d.title}</p>
@@ -216,11 +205,7 @@ export default function MyPage() {
                           {d.content.slice(0, 40)}…
                         </p>
                       </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${DELIVERABLE_STATUS_STYLE[d.status]}`}
-                      >
-                        {DELIVERABLE_STATUS_LABEL[d.status]}
-                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-emerald-700">내용 보기 →</span>
                     </button>
                   </li>
                 ))}
@@ -314,7 +299,7 @@ export default function MyPage() {
           setChargeTick((t) => t + 1);
         }}
       />
-      <DeliverableModal deliverable={reviewTarget} onClose={() => setReviewTarget(null)} />
+      <DeliverableModal deliverable={selectedDeliverable} onClose={() => setSelectedDeliverable(null)} />
     </>
   );
 }

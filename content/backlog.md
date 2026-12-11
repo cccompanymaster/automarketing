@@ -172,6 +172,8 @@
 | 해고 서면통지 방법 | 추정 (근로기준법 질문) | question | scheduled 2026-12-10 | /blog/dismissal-written-notice/ |
 | 주 52시간 연장근로 한도 | 추정 (근로기준법 질문) | question | scheduled 2026-12-11 | /blog/weekly-52-hours-limit/ |
 | 기타소득 8.8% 원천징수 | 추정 (소득세법 질문) | question | scheduled 2026-12-11 | /blog/other-income-withholding-8-8/ |
+| 이직확인서 발급 기한 | 추정 (고용보험법 질문) | question | scheduled 2026-12-12 | /blog/separation-certificate/ |
+| 권고사직 실업급여 | 추정 (고용보험법 질문) | question | scheduled 2026-12-12 | /blog/recommended-resignation-unemployment/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -184,10 +186,10 @@
 | 블로그 저품질 뜻 | 칼럼 (블로그 운영 — 공식 설명 부재 질문) | glossary | scheduled 2026-12-10 | /column/blog-low-quality-meaning/ |
 | 블로그 인스타그램 어디부터 시작 | 칼럼 (채널 비교) | comparison | scheduled 2026-12-11 | /column/blog-vs-instagram-first/ |
 | 인스타그램 해시태그 고르는 법 | 칼럼 (상품 연결: SNS) | question | backlog | |
-| 인스타그램 광고 처음 하는 법 | 칼럼 (메타 광고 기초) | question | backlog | |
+| 인스타그램 광고 처음 하는 법 | 칼럼 (메타 광고 기초) | question | scheduled 2026-12-12 | /column/instagram-ads-first-time/ |
 | 당근 광고 시작하는 법 | 칼럼 (상품 연결: 당근) | question | backlog | |
 | 가게 유튜브 채널 시작해야 하나 | 칼럼 (상품 연결: 유튜브) | question | scheduled 2026-12-11 | /column/store-youtube-channel/ |
-| 스마트스토어 상품명 짓는 법 | 칼럼 (상품 연결: 커머스) | question | backlog | |
+| 스마트스토어 상품명 짓는 법 | 칼럼 (상품 연결: 커머스) | question | scheduled 2026-12-12 | /column/smartstore-product-name/ |
 | 스마트스토어 리뷰 늘리는 법 | 칼럼 (상품 연결: 커머스 — 가구매·가짜 후기 금지) | question | backlog | |
 | 홈페이지 도메인 고르는 법 | 칼럼 (상품 연결: 홈페이지 제작) | question | backlog | |
 | 가게 로고 만들 때 준비할 것 | 칼럼 (상품 연결: 로고 제작) | question | backlog | |

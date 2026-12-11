@@ -9,8 +9,10 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { GroupTabs } from "@/components/GroupTabs";
 import { JsonLd } from "@/components/JsonLd";
 import { serviceLd, breadcrumbLd, OG_BASE } from "@/lib/seo";
+import { PRICING } from "@/lib/pricing";
+import { storeProducts } from "@/lib/store";
 import { TrackedCta } from "@/components/TrackedCta";
-import { ProductDetailBody, PRICING_ANCHOR } from "@/components/ProductDetailBody";
+import { ProductDetailBody } from "@/components/ProductDetailBody";
 import {
   getProduct,
   getGroup,
@@ -73,7 +75,7 @@ export default async function ServiceDetailPage({
               { name: "홈", path: "/" },
               { name: group.name, path: `/services/${slug}/` },
             ]),
-            ...members.map((m) => serviceLd(m, PRICING_ANCHOR[m.slug])),
+            ...members.map(serviceLd),
           ]}
         />
         <SiteHeader />
@@ -139,7 +141,7 @@ export default async function ServiceDetailPage({
               { name: "홈", path: "/" },
               { name: product.name, path: `/services/${product.slug}/` },
             ]),
-            serviceLd(product, PRICING_ANCHOR[product.slug]),
+            serviceLd(product),
           ]}
         />
         <SiteHeader />
@@ -157,7 +159,7 @@ export default async function ServiceDetailPage({
               { name: "홈", path: "/" },
               { name: product.name, path: `/services/${product.slug}/` },
             ]),
-            serviceLd(product, PRICING_ANCHOR[product.slug]),
+            serviceLd(product),
           ]}
         />
         <SiteHeader />
@@ -168,6 +170,7 @@ export default async function ServiceDetailPage({
   }
 
   const { detail, accent } = product;
+  const storeEntries = storeProducts(PRICING).filter((entry) => entry.detailHref === `/services/${product.slug}/`);
 
   return (
     <>
@@ -177,7 +180,7 @@ export default async function ServiceDetailPage({
             { name: "홈", path: "/" },
             { name: product.name, path: `/services/${product.slug}/` },
           ]),
-          serviceLd(product, PRICING_ANCHOR[product.slug]),
+          serviceLd(product),
         ]}
       />
       <SiteHeader />
@@ -229,6 +232,15 @@ export default async function ServiceDetailPage({
                     바로 주문하기 <span aria-hidden="true">↓</span>
                   </TrackedCta>
                 </div>
+                {storeEntries.length > 0 && (
+                  <nav aria-label="상품별 단가와 옵션" className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+                    {storeEntries.map((entry) => (
+                      <Link key={entry.id} href={`/store/${entry.id}/`} className="tap text-sm font-semibold text-emerald-800 underline underline-offset-4">
+                        {entry.title} 단가·옵션
+                      </Link>
+                    ))}
+                  </nav>
+                )}
               </div>
             </div>
           </div>

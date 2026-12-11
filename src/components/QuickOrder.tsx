@@ -33,22 +33,14 @@ const BADGE_STYLE: Record<string, string> = {
   신규: "bg-sky-500 text-white",
 };
 
-export function QuickOrder({
-  product,
-  rowNames,
-  label,
-  fromLabel,
-  tone = "light",
-}: {
-  product: Product;
-  /** Store product pages: order exactly these price rows (live prices kept). */
-  rowNames?: string[];
-  /** Name / start price for the sticky bar when it isn't the service's own. */
-  label?: string;
-  fromLabel?: string;
-  /** dark: store product pages, sitting on the page's navy order band. */
-  tone?: "light" | "dark";
-}) {
+type QuickOrderProps =
+  | { product: Product; store?: never }
+  | {
+      product?: never;
+      store: { id: string; title: string; rowNames: string[]; fromLabel?: string; service?: Product };
+    };
+
+export function QuickOrder({ product, store }: QuickOrderProps) {
   const router = useRouter();
   const { isAuthenticated, hydrated } = useAuth();
   const authed = hydrated && isAuthenticated;
@@ -63,9 +55,12 @@ export function QuickOrder({
     return () => document.body.classList.remove("has-order-bar");
   }, [barVisible]);
 
-  const isBlogWrite = product.slug === "blogwrite";
-  const items = rowNames
-    ? sortedItems({ key: "store", icon: "", title: "", description: "", items: groups.flatMap((g) => g.items).filter((i) => rowNames.includes(i.name)) })
+  const service = store ? store.service : product;
+  const slug = store ? (service?.slug ?? store.id) : product.slug;
+  const name = store ? store.title : product.name;
+  const isBlogWrite = service?.slug === "blogwrite";
+  const items = store
+    ? sortedItems({ key: "store", icon: "", title: "", description: "", items: groups.flatMap((g) => g.items).filter((i) => store.rowNames.includes(i.name)) })
     : productPricingItems(product.slug, groups);
 
   // Orders must use the live (sheet) price when one is configured.
@@ -112,9 +107,15 @@ export function QuickOrder({
   }, []);
 
   const order = (item: PricingItem) => {
-    track("cta_click", { product_slug: product.slug });
+    track("cta_click", { product_slug: slug });
     if (!authed) {
-      router.push(`/start?service=${product.slug}&${BUY_PARAM}=${encodeURIComponent(item.name)}`);
+      const buy = `${BUY_PARAM}=${encodeURIComponent(item.name)}`;
+      if (store && !service) {
+        const next = `/store/${store.id}/?${buy}`;
+        router.push(`/start?signup=1&next=${encodeURIComponent(next)}`);
+      } else {
+        router.push(`/start?service=${slug}&${buy}`);
+      }
       return;
     }
     setOrderItem(item);
@@ -122,7 +123,7 @@ export function QuickOrder({
 
   const scrollToOrder = () => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const from = fromLabel ?? product.detail.fromPrice;
+  const from = store?.fromLabel ?? service?.detail.fromPrice;
   const orderable = items.some((it) => it.amountKrw != null && !it.inquiry);
   const intro = isBlogWrite
     ? "주제만 입력하면 바로 원고가 나와요. 1건 500캐시."
@@ -154,7 +155,7 @@ export function QuickOrder({
       {isBlogWrite ? (
         <Link
           href="/tools/blog-writer"
-          onClick={() => track("cta_click", { product_slug: product.slug })}
+          onClick={() => track("cta_click", { product_slug: slug })}
           className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-10 text-base font-bold text-white transition hover:bg-emerald-500 sm:w-auto"
         >
           AI 원고 바로 쓰기 →
@@ -216,14 +217,14 @@ export function QuickOrder({
       ) : (
         <button
           type="button"
-          onClick={() => setInquiryTopic(product.name)}
+          onClick={() => setInquiryTopic(service?.name ?? name)}
           className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-10 text-base font-bold text-white transition hover:bg-emerald-500 sm:w-auto"
         >
           견적·상담 신청하기
         </button>
       )}
 
-      {(orderable || isBlogWrite) && (
+      {service && (orderable || isBlogWrite) && (
         <p className="mt-6 text-[13px] leading-relaxed text-slate-400">
           노출·순위 같은 성과는 검색·플랫폼 환경에 따라 달라질 수 있어요(보장 조건이 적힌 상품 제외).
         </p>
@@ -236,7 +237,7 @@ export function QuickOrder({
 
   return (
     <>
-      {tone === "dark" ? darkSection : (
+      {store ? darkSection : (
       <section
         id="order"
         ref={sectionRef}
@@ -251,7 +252,7 @@ export function QuickOrder({
           <div className="p-6 text-center sm:p-8">
             <Link
               href="/tools/blog-writer"
-              onClick={() => track("cta_click", { product_slug: product.slug })}
+              onClick={() => track("cta_click", { product_slug: slug })}
               className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-10 text-base font-bold text-white transition hover:bg-emerald-700 sm:w-auto"
             >
               AI 원고 바로 쓰기 →
@@ -302,7 +303,7 @@ export function QuickOrder({
           <div className="p-6 text-center sm:p-8">
             <button
               type="button"
-              onClick={() => setInquiryTopic(product.name)}
+              onClick={() => setInquiryTopic(service?.name ?? name)}
               className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-10 text-base font-bold text-white transition hover:bg-emerald-700 sm:w-auto"
             >
               견적·상담 신청하기
@@ -333,7 +334,7 @@ export function QuickOrder({
       >
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-5 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-slate-500">{label ?? product.name}</p>
+            <p className="truncate text-xs text-slate-500">{name}</p>
             {from && (
               <p className="text-sm text-slate-600">
                 {isPriceAmount(from) && "최소 "}

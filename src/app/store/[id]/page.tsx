@@ -347,35 +347,39 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                 </div>
               </div>
             </Band>
-
-            <div className={NAVY}>
-              <div className="mx-auto max-w-5xl px-5 py-14 sm:py-20">
-                <QuickOrder
-                  product={service}
-                  rowNames={p.options.map((o) => o.name)}
-                  label={p.title}
-                  fromLabel={Number.isFinite(minFrom) ? won(minFrom) : undefined}
-                  tone="dark"
-                />
-              </div>
-            </div>
-
-            <Band className="bg-slate-50" labelledBy="faq-title">
-              <div className="text-center">
-                <SectionTitle id="faq-title" eyebrow="자주 묻는 질문" lines={["궁금한 점,", "미리 답해 드려요"]} />
-              </div>
-              <div className="mt-8">
-                <FaqAccordion items={faq} />
-              </div>
-              <p className="mt-6 text-center text-sm text-slate-500">
-                채널 전체 안내는{" "}
-                <Link href={p.detailHref!} className="font-semibold text-emerald-700 underline underline-offset-2">
-                  {service.name}
-                </Link>
-                에서 볼 수 있어요.
-              </p>
-            </Band>
           </>
+        )}
+
+        <div className={NAVY}>
+          <div className="mx-auto max-w-5xl px-5 py-14 sm:py-20">
+            <QuickOrder
+              store={{
+                id: p.id,
+                title: p.title,
+                rowNames: p.options.map((option) => option.name),
+                fromLabel: Number.isFinite(minFrom) ? won(minFrom) : undefined,
+                service,
+              }}
+            />
+          </div>
+        </div>
+
+        {service && (
+          <Band className="bg-slate-50" labelledBy="faq-title">
+            <div className="text-center">
+              <SectionTitle id="faq-title" eyebrow="자주 묻는 질문" lines={["궁금한 점,", "미리 답해 드려요"]} />
+            </div>
+            <div className="mt-8">
+              <FaqAccordion items={faq} />
+            </div>
+            <p className="mt-6 text-center text-sm text-slate-500">
+              채널 전체 안내는{" "}
+              <Link href={p.detailHref!} className="font-semibold text-emerald-700 underline underline-offset-2">
+                {service.name}
+              </Link>
+              에서 볼 수 있어요.
+            </p>
+          </Band>
         )}
 
         {related.length > 0 && (

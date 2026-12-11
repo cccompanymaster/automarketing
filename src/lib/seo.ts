@@ -10,7 +10,8 @@
 
 import { columnPhoto } from "./columnPhoto";
 import { COMPANY } from "@/lib/company";
-import { PRICING, priceSortValue } from "@/lib/pricing";
+import { displayPrice, productPricingItems } from "@/lib/pricing";
+import { PRESS_CATEGORIES } from "@/lib/press";
 import type { Product } from "@/lib/products";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://selfmarketing.ai.kr").replace(
@@ -153,16 +154,44 @@ export function breadcrumbLd(trail: { name: string; path: string }[]): Json {
   };
 }
 
-/**
- * A product page as a Service with a concrete price — the detail that makes a
- * result quotable ("최소 30원부터") instead of a generic listing.
- */
-export function serviceLd(product: Product, pricingKey?: string): Json {
+/** Publish the rate table shown on the service page, including units and minimum quantities. */
+function serviceOffers(product: Product): Json[] {
+  if (product.slug === "press") {
+    return PRESS_CATEGORIES.map((category) => ({
+      "@type": "Offer",
+      name: `${category.name} 보도자료 송출`,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        priceCurrency: "KRW",
+        unitText: "1건",
+        minPrice: category.priceMin,
+        maxPrice: category.priceMax,
+        valueAddedTaxIncluded: false,
+      },
+    }));
+  }
+
+  return productPricingItems(product.slug).flatMap((row) => {
+    const price = displayPrice(row);
+    if (price.kind !== "order" || row.amountKrw == null) return [];
+    return [{
+      "@type": "Offer",
+      name: row.name,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        priceCurrency: "KRW",
+        ...(price.from ? { minPrice: row.amountKrw } : { price: row.amountKrw }),
+        ...(price.unit ? { unitText: price.unit } : {}),
+        ...(row.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: row.minQty, unitText: price.unit } } : {}),
+        valueAddedTaxIncluded: false,
+      },
+    }];
+  });
+}
+
+export function serviceLd(product: Product): Json {
+  const offers = serviceOffers(product);
   const from = parseKrw(product.detail.fromPrice);
-  const group = pricingKey ? PRICING.find((g) => g.key === pricingKey) : undefined;
-  const orderable = (group?.items ?? [])
-    .filter((i) => i.amountKrw != null && !i.inquiry)
-    .sort((a, b) => priceSortValue(a) - priceSortValue(b));
 
   return {
     "@context": "https://schema.org",
@@ -174,17 +203,8 @@ export function serviceLd(product: Product, pricingKey?: string): Json {
     url: absoluteUrl(`/services/${product.slug}/`),
     provider: { "@id": `${SITE_URL}/#organization` },
     areaServed: { "@type": "Country", name: "대한민국" },
-    ...(orderable.length > 0
-      ? {
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "KRW",
-            lowPrice: orderable[0].amountKrw,
-            highPrice: orderable[orderable.length - 1].amountKrw,
-            offerCount: orderable.length,
-            availability: "https://schema.org/InStock",
-          },
-        }
+    ...(offers.length > 0
+      ? { offers }
       : from != null
         ? {
             offers: {

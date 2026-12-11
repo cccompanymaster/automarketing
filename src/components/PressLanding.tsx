@@ -73,7 +73,12 @@ export function PressLanding() {
         {/* Options */}
         <section className="py-12">
           <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">추가 옵션</h2>
-          <p className="mt-2 text-sm text-slate-600">원고나 이미지가 없어도 신청할 수 있습니다.</p>
+          <p className="mt-2 text-sm text-slate-600">
+            원고나 이미지가 없어도 신청할 수 있습니다.{" "}
+            <Link href="/store/press/" className="tap font-semibold text-indigo-700 underline underline-offset-4">
+              보도자료 송출·원고 대필 옵션 비교
+            </Link>
+          </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {PRESS_OPTIONS.map((o) => (
               <div key={o.name} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">

@@ -13,16 +13,33 @@ export const dynamic = "force-static";
 // TODO(backend): set NEXT_PUBLIC_SITE_URL to the production domain.
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://selfmarketing.ai.kr";
 
+// Only these service and group pages changed their catalog links or offer data.
+const SERVICE_LASTMOD: Record<string, string | undefined> = {
+  place: "2026-12-11",
+  shopping: "2026-12-11",
+  blog: "2026-12-11",
+  "blog-neighbor": "2026-12-11",
+  press: "2026-12-11",
+  instagram: "2026-12-11",
+  youtube: "2026-12-11",
+  kakaomap: "2026-12-11",
+  cafe: "2026-12-11",
+  daangn: "2026-12-11",
+  "ai-influencer": "2026-12-11",
+  "place-map": "2026-12-11",
+  "blog-pack": "2026-12-11",
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE_URL}/`, priority: 1, lastModified: ["2026-12-06", ...[BLOG, COLUMN].flatMap(c => getPublishedPosts(c).slice(0, 3).map(p => p.dateModified))].sort().pop() },
     ...GROUP_KEYS.map((key) => ({
       url: `${SITE_URL}/services/${key}/`,
-      priority: 0.85, lastModified: "2026-12-06",
+      priority: 0.85, lastModified: SERVICE_LASTMOD[key],
     })),
     ...PRODUCT_SLUGS.map((slug) => ({
       url: `${SITE_URL}/services/${slug}/`,
-      priority: 0.8,
+      priority: 0.8, lastModified: SERVICE_LASTMOD[slug],
     })),
     // Store opened to guests / FAQ page added on these dates (real changes, not freshness bait).
     { url: `${SITE_URL}/pricing/`, priority: 0.9, lastModified: "2026-12-10" },
@@ -30,7 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...storeProducts(PRICING).map((p) => ({
       url: `${SITE_URL}/store/${p.id}/`,
       priority: 0.7,
-      ...(p.id === "homepage" ? { lastModified: "2026-12-10" } : {}),
+      ...(p.id === "homepage" ? { lastModified: "2026-12-11" } : {}),
     })),
     // lastmod only where we know the real change date (no fake freshness).
     { url: `${SITE_URL}${CALC_HUB_PATH}`, priority: 0.8, lastModified: CALC_REVIEWED_AT },

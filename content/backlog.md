@@ -176,6 +176,8 @@
 | 권고사직 실업급여 | 추정 (고용보험법 질문) | question | scheduled 2026-12-12 | /blog/recommended-resignation-unemployment/ |
 | 부가세 매입세액 불공제 항목 | 추정 (부가가치세법 질문) | question | scheduled 2026-12-13 | /blog/vat-input-tax-exclusions/ |
 | 임금체불 진정 대응 | 추정 (근로기준법 질문) | question | scheduled 2026-12-13 | /blog/wage-arrears-complaint/ |
+| 경력증명서 발급 의무 | 추정 (근로기준법 질문) | question | scheduled 2026-12-14 | /blog/employment-certificate/ |
+| 4대보험 보수총액 신고 | 추정 (4대보험 질문) | question | scheduled 2026-12-14 | /blog/four-insurance-wage-report/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -194,8 +196,8 @@
 | 스마트스토어 상품명 짓는 법 | 칼럼 (상품 연결: 커머스) | question | scheduled 2026-12-12 | /column/smartstore-product-name/ |
 | 스마트스토어 리뷰 늘리는 법 | 칼럼 (상품 연결: 커머스 — 가구매·가짜 후기 금지) | question | scheduled 2026-12-13 | /column/smartstore-review-growth/ |
 | 홈페이지 도메인 고르는 법 | 칼럼 (상품 연결: 홈페이지 제작) | question | scheduled 2026-12-13 | /column/homepage-domain-guide/ |
-| 가게 로고 만들 때 준비할 것 | 칼럼 (상품 연결: 로고 제작) | question | backlog | |
-| 무료 폰트·이미지 저작권 주의 | 칼럼 (홍보물 제작 가이드) | question | backlog | |
+| 가게 로고 만들 때 준비할 것 | 칼럼 (상품 연결: 로고 제작) | question | scheduled 2026-12-14 | /column/logo-prep-checklist/ |
+| 무료 폰트·이미지 저작권 주의 | 칼럼 (홍보물 제작 가이드) | question | scheduled 2026-12-14 | /column/free-font-image-copyright/ |
 | 마케팅 대행 계약서 체크리스트 | 칼럼 (대행 이용 가이드) | question | backlog | |
 | 단골 손님 명단 관리하는 법 | 칼럼 (개인정보·재방문 가이드) | question | backlog | |
 | AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | backlog | |

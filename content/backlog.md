@@ -180,6 +180,8 @@
 | 4대보험 보수총액 신고 | 추정 (4대보험 질문) | question | scheduled 2026-12-14 | /blog/four-insurance-wage-report/ |
 | 여성 직원 야간근로 동의 | 추정 (근로기준법 질문) | question | scheduled 2026-12-15 | /blog/women-night-work-consent/ |
 | 직장 내 성희롱 신고 조치 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-15 | /blog/workplace-harassment-response/ |
+| 원천징수 80% 120% 선택 | 추정 (소득세법 질문) | question | scheduled 2026-12-16 | /blog/withholding-rate-choice/ |
+| 수습기간 해고 | 추정 (근로기준법 질문) | question | scheduled 2026-12-16 | /blog/probation-dismissal/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -202,6 +204,6 @@
 | 무료 폰트·이미지 저작권 주의 | 칼럼 (홍보물 제작 가이드) | question | scheduled 2026-12-14 | /column/free-font-image-copyright/ |
 | 마케팅 대행 계약서 체크리스트 | 칼럼 (대행 이용 가이드) | question | scheduled 2026-12-15 | /column/marketing-contract-checklist/ |
 | 단골 손님 명단 관리하는 법 | 칼럼 (개인정보·재방문 가이드) | question | scheduled 2026-12-15 | /column/customer-list-management/ |
-| AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | backlog | |
-| 동네 가게 지역 키워드 고르는 법 | 칼럼 (플레이스·블로그 공통) | question | backlog | |
+| AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | scheduled 2026-12-16 | /column/ai-answer-wrong-info/ |
+| 동네 가게 지역 키워드 고르는 법 | 칼럼 (플레이스·블로그 공통) | question | scheduled 2026-12-16 | /column/local-keyword-guide/ |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

@@ -206,4 +206,24 @@
 | 단골 손님 명단 관리하는 법 | 칼럼 (개인정보·재방문 가이드) | question | scheduled 2026-12-15 | /column/customer-list-management/ |
 | AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | scheduled 2026-12-16 | /column/ai-answer-wrong-info/ |
 | 동네 가게 지역 키워드 고르는 법 | 칼럼 (플레이스·블로그 공통) | question | scheduled 2026-12-16 | /column/local-keyword-guide/ |
+| 손님 불만 응대하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
+| 웨이팅 대기 손님 관리하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
+| 포장 테이크아웃 손님 늘리는 법 | 칼럼 (매출 가이드) | question | backlog | |
+| 단체 예약 받는 법 | 칼럼 (매출 가이드) | question | backlog | |
+| 세트 메뉴 만드는 법 | 칼럼 (객단가·계산기 연결) | question | backlog | |
+| 메뉴 수 줄이는 법 | 칼럼 (메뉴 운영 가이드) | question | backlog | |
+| 한산한 시간대 손님 채우는 법 | 칼럼 (시간대별 마케팅) | question | backlog | |
+| 비 오는 날 마케팅 | 칼럼 (날씨 마케팅) | question | backlog | |
+| 혼밥 1인 손님 맞이하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
+| 외국인 손님 맞이하는 법 | 칼럼 (다국어 메뉴판·지도 정보) | question | backlog | |
+| 가게 영업시간 정하는 법 | 칼럼 (매출 데이터 연결) | question | backlog | |
+| 가게 리뉴얼 알리는 법 | 칼럼 (공지·채널 정리) | question | backlog | |
+| 오픈 1주년 이벤트 기획하는 법 | 칼럼 (이벤트 가이드) | question | backlog | |
+| 가게 이름 짓는 법 | 칼럼 (브랜딩·상표 연결) | question | backlog | |
+| 가게 굿즈 스티커 만드는 법 | 칼럼 (브랜딩 가이드) | question | backlog | |
+| 체험단 후기 2차 활용하는 법 | 칼럼 (협찬 표시·저작권) | question | backlog | |
+| 직원에게 SNS 맡길 때 정할 것 | 칼럼 (계정 보안·운영 규칙) | question | backlog | |
+| 소상공인 지원사업 찾는 법 | 칼럼 (공공 지원 안내 — 공고 원문 확인) | question | backlog | |
+| 봄 시즌 마케팅 준비 | 칼럼 (시즌: 2027-02 중순~말 발행) | question | backlog | |
+| 가정의 달 5월 마케팅 준비 | 칼럼 (시즌: 2027-04 초 발행) | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

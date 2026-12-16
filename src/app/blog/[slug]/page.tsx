@@ -6,7 +6,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostArticle } from "@/components/PostArticle";
 import { BLOG, BLOG_PATH, getPost, getPublishedPosts } from "@/lib/blog";
-import { OG_BASE } from "@/lib/seo";
+import { blogPhoto } from "@/lib/columnPhoto";
+import { absoluteUrl, OG_BASE } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -18,13 +19,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
+  const photo = blogPhoto(slug);
+  const image = absoluteUrl(photo.image);
   const url = `${BLOG_PATH}${post.slug}/`;
   return {
     title: post.title,
     description: post.description,
     alternates: { canonical: url, types: { "application/rss+xml": "/feed.xml" } },
+    twitter: { card: "summary_large_image", images: [image] },
     openGraph: {
       ...OG_BASE,
+      images: [{ url: image, width: 1200, height: 675, alt: photo.alt }],
       type: "article",
       title: post.title,
       description: post.description,

@@ -45,7 +45,7 @@ export interface PostMeta {
   /** Card-news thumbnail headline; "|" breaks the line. Falls back to question. */
   thumb?: string;
   emoji?: string;
-  /** Thumbnail color theme (see PostCard THEMES). */
+  /** Original thumbnail theme retained for older manuscripts. */
   theme?: string;
 }
 

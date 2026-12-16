@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { columnPhoto } from "@/lib/columnPhoto";
+import { blogPhoto, columnPhoto } from "@/lib/columnPhoto";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
@@ -14,7 +14,7 @@ import { blogPostingLd, breadcrumbLd, faqLd } from "@/lib/seo";
 const fmt = (d: string) => d.replace(/-/g, ".");
 
 export function PostArticle({ post, collection: c }: { post: Post; collection: Collection }) {
-  const photo = c.path === "/column/" ? columnPhoto(post.slug) : null;
+  const photo = c.path === "/column/" ? columnPhoto(post.slug) : blogPhoto(post.slug);
   const related = post.related.map((s) => getPost(s, c)).filter((p): p is NonNullable<typeof p> => !!p);
 
   return (
@@ -66,17 +66,15 @@ export function PostArticle({ post, collection: c }: { post: Post; collection: C
             {post.answer}
           </p>
 
-          {photo && (
-            <figure className="my-6">
-              <picture>
-                <source media="(max-width: 520px)" srcSet={photo.thumbnail} />
-                <Image src={photo.image} alt={photo.alt} width={1200} height={675} loading="eager" className="h-auto w-full rounded-xl" />
-              </picture>
-              <figcaption className="mt-2 text-xs text-slate-500">AI로 제작한 설명용 이미지</figcaption>
-            </figure>
-          )}
+          <figure className="my-6">
+            <picture>
+              <source media="(max-width: 520px)" srcSet={photo.thumbnail} />
+              <Image src={photo.image} alt={photo.alt} width={1200} height={675} loading="eager" className="h-auto w-full rounded-xl" />
+            </picture>
+            <figcaption className="mt-2 text-xs text-slate-500">AI로 제작한 설명용 이미지</figcaption>
+          </figure>
 
-          <div className={photo ? "post-body mt-2 [&_pre]:whitespace-pre-wrap [&_pre]:break-words" : "post-body mt-2"} dangerouslySetInnerHTML={{ __html: post.html }} />
+          <div className="post-body mt-2 [&_pre]:whitespace-pre-wrap [&_pre]:break-words" dangerouslySetInnerHTML={{ __html: post.html }} />
 
           <section aria-labelledby="post-faq" className="mt-10">
             <h2 id="post-faq" className="text-xl font-extrabold text-slate-900">

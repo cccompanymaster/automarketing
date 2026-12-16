@@ -8,7 +8,7 @@
 // Everything is derived from the existing catalog so the markup can never
 // drift from what the page actually says.
 
-import { columnPhoto } from "./columnPhoto";
+import { blogPhoto, columnPhoto } from "./columnPhoto";
 import { COMPANY } from "@/lib/company";
 import { displayPrice, productPricingItems } from "@/lib/pricing";
 import { PRESS_CATEGORIES } from "@/lib/press";
@@ -78,7 +78,7 @@ export function blogPostingLd(p: {
     about: p.question,
     author: { "@type": "Organization", name: p.author, url: absoluteUrl(basePath) },
     publisher: { "@id": ORG_ID },
-    image: absoluteUrl(basePath === "/column/" ? columnPhoto(p.slug).image : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/og.png`),
+    image: absoluteUrl(basePath === "/column/" ? columnPhoto(p.slug).image : blogPhoto(p.slug).image),
   };
 }
 

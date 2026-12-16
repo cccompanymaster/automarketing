@@ -182,6 +182,8 @@
 | 직장 내 성희롱 신고 조치 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-15 | /blog/workplace-harassment-response/ |
 | 원천징수 80% 120% 선택 | 추정 (소득세법 질문) | question | scheduled 2026-12-16 | /blog/withholding-rate-choice/ |
 | 수습기간 해고 | 추정 (근로기준법 질문) | question | scheduled 2026-12-16 | /blog/probation-dismissal/ |
+| 가족 직원 인건비 처리 | 추정 (소득세법·근로기준법 질문) | question | scheduled 2026-12-17 | /blog/family-employee/ |
+| 송년회 회식비 비용 처리 | 추정 (소득세법·부가가치세법 질문) | question | scheduled 2026-12-17 | /blog/year-end-party-expense/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -206,8 +208,8 @@
 | 단골 손님 명단 관리하는 법 | 칼럼 (개인정보·재방문 가이드) | question | scheduled 2026-12-15 | /column/customer-list-management/ |
 | AI 답변에 가게 정보가 틀리게 나올 때 | 칼럼 (상품 연결: AI 검색 최적화) | question | scheduled 2026-12-16 | /column/ai-answer-wrong-info/ |
 | 동네 가게 지역 키워드 고르는 법 | 칼럼 (플레이스·블로그 공통) | question | scheduled 2026-12-16 | /column/local-keyword-guide/ |
-| 손님 불만 응대하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
-| 웨이팅 대기 손님 관리하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
+| 손님 불만 응대하는 법 | 칼럼 (매장 운영 가이드) | question | scheduled 2026-12-17 | /column/customer-complaint-response/ |
+| 웨이팅 대기 손님 관리하는 법 | 칼럼 (매장 운영 가이드) | question | scheduled 2026-12-17 | /column/waiting-line-management/ |
 | 포장 테이크아웃 손님 늘리는 법 | 칼럼 (매출 가이드) | question | backlog | |
 | 단체 예약 받는 법 | 칼럼 (매출 가이드) | question | backlog | |
 | 세트 메뉴 만드는 법 | 칼럼 (객단가·계산기 연결) | question | backlog | |

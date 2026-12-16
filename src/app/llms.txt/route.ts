@@ -3,6 +3,9 @@
 // site actually says. Static export renders this GET into out/llms.txt.
 
 import { COMPANY } from "@/lib/company";
+import { storeAnswer } from "@/lib/storeAnswer";
+import { storeProducts } from "@/lib/store";
+import { PRICING } from "@/lib/pricing";
 import { PRODUCT_LIST } from "@/lib/products";
 import { CALCULATORS, CALC_CATEGORIES, CALC_REVIEWED_AT } from "@/lib/calc/registry";
 import { BLOG_PATH, COLUMN, getPublishedPosts } from "@/lib/blog";
@@ -71,7 +74,12 @@ function body(): string {
     lines.push("");
   }
   lines.push(
-    "## 마케팅 상품",
+    "## 상품별 주문 기준",
+    "",
+    "표시 단가는 공급가이며 캐시 충전 시 부가세가 붙습니다. 가장 저렴한 부가 옵션과 대표 상품의 가격을 구분하세요.",
+    ...storeProducts(PRICING).map((p) => `- [${p.title}](${url(`/store/${p.id}/`)}) — ${storeAnswer(p).answer}`),
+    "",
+    "## 채널별 서비스",
     "",
   );
   for (const p of PRODUCT_LIST) {

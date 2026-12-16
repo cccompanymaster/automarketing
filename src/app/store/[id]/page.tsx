@@ -13,8 +13,9 @@ import { QuickOrder } from "@/components/QuickOrder";
 import { ProductVisual } from "@/components/ProductVisual";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbLd, faqLd, OG_BASE } from "@/lib/seo";
-import { PRICING, displayPrice, minOrderKrw } from "@/lib/pricing";
+import { readingGuide, storeAnswer } from "@/lib/storeAnswer";
+import { breadcrumbLd, faqLd, OG_BASE, storeServiceLd } from "@/lib/seo";
+import { PRICING, displayPrice } from "@/lib/pricing";
 import { getProduct } from "@/lib/products";
 import { productFrom, storeProducts, type StoreProduct } from "@/lib/store";
 import { orderFormFor } from "@/lib/orderForms";
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const p = find(id);
   if (!p) return {};
-  const desc = `${p.summary ?? p.title} — ${p.group.title} 상품의 옵션별 단가·최소 주문금액·진행 방식을 비교하고 바로 주문하세요.`;
+  const desc = `${storeAnswer(p).answer} ${p.summary ?? p.title}`;
   const og = productOgImage(p.id);
   const images = og ? [{ url: `${BASE}${og}`, width: 1200, height: 630, alt: p.title }] : OG_BASE.images;
   return {
@@ -90,7 +91,9 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
   const service = serviceOf(p);
   const from = productFrom(p);
   const fromPrice = displayPrice(from);
-  const minFrom = Math.min(...p.options.map((o) => minOrderKrw(o) ?? Infinity));
+  const { minimum, answer } = storeAnswer(p);
+  const minFrom = minimum ?? Infinity;
+  const guide = readingGuide[p.id];
   const orderable = p.options.some((o) => displayPrice(o).kind === "order");
   const related = PRODUCTS.filter((x) => x.group.key === p.group.key && x.id !== p.id).slice(0, 3);
   const formFields = [...new Set(p.options.flatMap((o) => orderFormFor(o.name)?.fields.map((f) => f.label.replace(/ \(선택\)$/, "")) ?? []))];
@@ -111,12 +114,19 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
         conditions: service.detail.conditions,
         isBlogWrite: service.slug === "blogwrite",
       })
-    : [];
+    : storeFaq({ options: p.options, materials, claims: [], conditions: [], isBlogWrite: false });
+  if (p.id === "homepage") {
+    faq.unshift({
+      q: "홈페이지 제작비에 로고 제작도 포함되나요?",
+      a: "반응형 홈페이지 제작과 심플 로고 제작은 별도 상품입니다. 홈페이지에는 모바일 대응, 기본 검색 설정, 1년 호스팅과 1년 텍스트 수정이 포함됩니다. 팝업 배너와 대규모 수정은 별도입니다.",
+    });
+  }
 
   return (
     <>
       <JsonLd
         data={[
+          storeServiceLd(p),
           breadcrumbLd([
             { name: "홈", path: "/" },
             { name: "상품 스토어", path: "/pricing/" },
@@ -182,7 +192,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
               </a>
 
               <div className="mt-5 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-100">
-                <p className="text-sm font-bold text-slate-500">시작 단가</p>
+                <p className="text-sm font-bold text-slate-500">{p.id === "homepage" ? "홈페이지 제작 단가" : "대표 옵션 단가"}</p>
                 <p className="mt-1 text-slate-500">
                   {fromPrice.kind === "order" ? (
                     <>
@@ -194,14 +204,15 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                     <span className="text-[28px] font-extrabold leading-none text-slate-900">{fromPrice.kind === "quote" ? "견적 문의" : "준비 중"}</span>
                   )}
                 </p>
-                {p.id === "homepage" && (
-                  <Link href="/column/homepage-prep-checklist/" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">
-                    주문 전 준비할 메뉴·사진·도메인 확인하기
+                <p className="mt-3 text-sm leading-relaxed text-slate-700" id="order-cost">{answer}</p>
+                {guide && (
+                  <Link href={`/column/${guide[0]}/`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">
+                    {guide[1]}
                   </Link>
                 )}
                 <dl className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-sm">
                   <div className="flex gap-3">
-                    <dt className="w-16 shrink-0 font-semibold text-slate-500">최소 주문</dt>
+                    <dt className="shrink-0 font-semibold text-slate-500">대표 옵션 최소 주문</dt>
                     <dd className="font-bold text-slate-900">{Number.isFinite(minFrom) ? `${won(minFrom)}부터` : "견적 문의"}</dd>
                   </div>
                   <div className="flex gap-3">
@@ -364,7 +375,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
           </div>
         </div>
 
-        {service && (
+        {faq.length > 0 && (
           <Band className="bg-slate-50" labelledBy="faq-title">
             <div className="text-center">
               <SectionTitle id="faq-title" eyebrow="자주 묻는 질문" lines={["궁금한 점,", "미리 답해 드려요"]} />
@@ -372,13 +383,13 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
             <div className="mt-8">
               <FaqAccordion items={faq} />
             </div>
-            <p className="mt-6 text-center text-sm text-slate-500">
+            {service && <p className="mt-6 text-center text-sm text-slate-500">
               채널 전체 안내는{" "}
               <Link href={p.detailHref!} className="font-semibold text-emerald-700 underline underline-offset-2">
                 {service.name}
               </Link>
               에서 볼 수 있어요.
-            </p>
+            </p>}
           </Band>
         )}
 

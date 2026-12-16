@@ -13,6 +13,7 @@ import { COMPANY } from "@/lib/company";
 import { displayPrice, productPricingItems } from "@/lib/pricing";
 import { PRESS_CATEGORIES } from "@/lib/press";
 import type { Product } from "@/lib/products";
+import type { StoreProduct } from "@/lib/store";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://selfmarketing.ai.kr").replace(
   /\/$/,
@@ -62,6 +63,8 @@ export function blogPostingLd(p: {
   dateModified: string;
   author: string;
   question: string;
+  answer: string;
+  sources: { name: string; url: string }[];
 }, basePath = "/blog/"): Json {
   const url = absoluteUrl(`${basePath}${p.slug}/`);
   return {
@@ -76,6 +79,10 @@ export function blogPostingLd(p: {
     dateModified: p.dateModified,
     inLanguage: "ko-KR",
     about: p.question,
+    abstract: p.answer,
+    citation: p.sources.filter((s) => /^https?:\/\//i.test(s.url)).map((s) => ({
+      "@type": "CreativeWork", name: s.name, url: s.url,
+    })),
     author: { "@type": "Organization", name: p.author, url: absoluteUrl(basePath) },
     publisher: { "@id": ORG_ID },
     image: absoluteUrl(basePath === "/column/" ? columnPhoto(p.slug).image : blogPhoto(p.slug).image),
@@ -187,6 +194,38 @@ function serviceOffers(product: Product): Json[] {
       },
     }];
   });
+}
+
+export function storeServiceLd(product: StoreProduct): Json {
+  const url = absoluteUrl(`/store/${product.id}/`);
+  const offers = product.options.flatMap((option) => {
+    const price = displayPrice(option);
+    if (price.kind !== "order" || option.amountKrw == null) return [];
+    return [{
+      "@type": "Offer",
+      name: option.name,
+      url,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        priceCurrency: "KRW",
+        ...(price.from ? { minPrice: option.amountKrw } : { price: option.amountKrw }),
+        ...(price.unit ? { unitText: price.unit } : {}),
+        ...(option.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: option.minQty } } : {}),
+        valueAddedTaxIncluded: false,
+      },
+    }];
+  });
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": url + "#service",
+    url,
+    name: product.title,
+    serviceType: product.group.title,
+    description: product.summary ?? product.title,
+    provider: { "@type": "Organization", "@id": ORG_ID, name: COMPANY.serviceName },
+    ...(offers.length ? { offers } : {}),
+  };
 }
 
 export function serviceLd(product: Product): Json {

@@ -51,7 +51,6 @@ export function AdConsent() {
         ) : (
           <>
             <p className="mt-2 font-bold text-text-strong">더 나은 고객 경험을 위해 쿠키를 허용해 주세요!</p>
-            <p className="mt-1">선택 쿠키로 광고 성과를 확인해요. 거절해도 서비스를 이용할 수 있어요.</p>
             <p className="mt-2" role="status">
               {choice === "yes" ? "현재 동의한 상태예요." : choice === "no" ? "현재 거절한 상태예요." : "아직 선택하지 않았어요."}
             </p>

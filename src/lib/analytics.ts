@@ -27,6 +27,7 @@ export type AnalyticsEvent =
   | "login_success"
   // Store funnel (GA4 recommended e-commerce names): card click → options
   // → order window → order placed; plus top-up starts.
+  | "reference_view"
   | "select_item"
   | "view_item"
   | "begin_checkout"

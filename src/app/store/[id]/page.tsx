@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { QuickOrder } from "@/components/QuickOrder";
+import { HomepageMockups } from "@/components/HomepageMockups";
 import { ProductVisual } from "@/components/ProductVisual";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
@@ -161,13 +162,17 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
 
           {/* Hero */}
           <section className="mt-5 grid gap-7 pb-14 md:grid-cols-2 md:gap-10" aria-labelledby="product-title">
-            <ProductVisual
-              id={p.id}
-              groupKey={p.group.key}
-              groupTitle={p.group.title}
-              image={p.image}
-              className="rounded-3xl ring-1 ring-emerald-100"
-            />
+            {p.id === "homepage" ? (
+              <HomepageMockups />
+            ) : (
+              <ProductVisual
+                id={p.id}
+                groupKey={p.group.key}
+                groupTitle={p.group.title}
+                image={p.image}
+                className="rounded-3xl ring-1 ring-emerald-100"
+              />
+            )}
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">{p.group.title}</span>

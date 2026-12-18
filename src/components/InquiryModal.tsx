@@ -68,7 +68,8 @@ export function InquiryModal({
         setFailure("전송을 요청했지만 접수번호를 확인할 수 없어요. 중복 제출 전에 카카오톡이나 전화로 확인해 주세요.");
         return;
       }
-      track("generate_lead", { topic });
+      // The topic can include a free-text search. Only report the form category.
+      track("generate_lead", { form_type: "inquiry" });
       setDone(res.code);
     } catch (e) {
       track("form_error", { form_type: "inquiry", stage: "request" });

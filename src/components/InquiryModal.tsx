@@ -52,6 +52,7 @@ export function InquiryModal({
 
   const submit = async () => {
     if (!name.trim() || !contact.trim() || !message.trim()) {
+      track("form_error", { form_type: "inquiry", stage: "validation" });
       toast.error("이름, 연락처, 문의 내용을 입력해 주세요.");
       return;
     }
@@ -70,6 +71,7 @@ export function InquiryModal({
       track("generate_lead", { topic });
       setDone(res.code);
     } catch (e) {
+      track("form_error", { form_type: "inquiry", stage: "request" });
       setFailure(e instanceof InquiryError ? e.message : "접수에 실패했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setBusy(false);

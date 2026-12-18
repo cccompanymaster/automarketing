@@ -12,7 +12,7 @@ const prodOnly = (v: string | undefined) => (isProd ? (v ?? "").trim() : "");
 export const GA4_ID = prodOnly(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID || "G-6SKM7F1QRJ");
 
 /** Microsoft Clarity project id (heatmaps + session replay). clarity.microsoft.com */
-export const CLARITY_ID = prodOnly(process.env.NEXT_PUBLIC_CLARITY_ID || "");
+export const CLARITY_ID = prodOnly(process.env.NEXT_PUBLIC_CLARITY_ID || "zuw0u8eyhc");
 
 /**
  * 네이버 공통키 (wcs_add["wa"]): 검색광고 프리미엄 로그분석 AccountId (광고를 하면 이쪽)

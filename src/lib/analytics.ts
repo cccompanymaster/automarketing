@@ -33,6 +33,8 @@ export type AnalyticsEvent =
   | "purchase"
   | "charge_start"
   | "search"
+  | "search_no_results"
+  | "form_error"
   // Inquiry received by the site (not counted for the mail-app fallback).
   | "generate_lead"
   // Arrived from an AI answer (ChatGPT, Perplexity, Claude, Gemini …): ai_source.
@@ -51,6 +53,8 @@ export function track(event: AnalyticsEvent, params: AnalyticsParams = {}): void
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push(payload);
   if (GA4_ID) window.gtag?.("event", event, params);
+  // Forward only the fixed event name, never order details or typed text.
+  (window as Window & { clarity?: (command: string, name: string) => void }).clarity?.("event", event);
   sendConversion(event, params);
 
   if (!GA4_ID) {

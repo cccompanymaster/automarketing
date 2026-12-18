@@ -181,11 +181,14 @@ export default function PricingPage() {
     }
   }, []);
 
-  // Analytics: the search term (without digits/@) and how many direct hits it got.
+  // Analytics: result counts only. Free text stays in the browser.
   useEffect(() => {
     const term = safeTerm(query);
     if (!term) return;
-    const t = setTimeout(() => track("search", { search_term: term, results: shown.length }), 800);
+    const t = setTimeout(() => {
+      track("search", { results: shown.length, search_type: "product" });
+      if (!shown.length) track("search_no_results", { search_type: "product" });
+    }, 800);
     return () => clearTimeout(t);
   }, [query, shown.length]);
 

@@ -12,3 +12,8 @@ class_name = "ViewCounts"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ViewCounts"]
+
+[[services]]
+binding = "SEARCH"
+service = "cc-search-monitor"
+entrypoint = "ArkReport"

@@ -36,12 +36,20 @@ export interface TrafficReport {
   byChannel: { channel: Channel; n: number }[];
 }
 
-export async function getTrafficReport(days: number): Promise<TrafficReport> {
+export function getTrafficReport(days: number): Promise<TrafficReport> {
+  return getReport("days=" + days);
+}
+
+export function getIndexReport() {
+  return getReport("view=google");
+}
+
+async function getReport(query: string) {
   const sb = getSupabase();
   if (!sb) throw new Error("운영 데이터 연결이 필요합니다.");
   const { data } = await sb.auth.getSession();
   if (!data.session) throw new Error("관리자 계정으로 다시 로그인해 주세요.");
-  const response = await fetch("/site-metrics/report?days=" + days, {
+  const response = await fetch("/site-metrics/report?" + query, {
     headers: { Authorization: "Bearer " + data.session.access_token, apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "" },
     cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer",
   });

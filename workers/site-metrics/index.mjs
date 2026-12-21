@@ -81,6 +81,7 @@ const worker = {
       authorized = (await result.json()) === true;
     } catch { return reply(503); }
     if (!authorized) return reply(403);
+    if (url.searchParams.get("view") === "google") return env.SEARCH.fetch("https://search.internal/");
     return reply(200, await counts().report(days));
   },
 };

@@ -33,6 +33,7 @@ export function GET() {
   <channel>
     <title>${esc(`${COMPANY.serviceName} 사장님 블로그`)}</title>
     <link>${SITE}${BLOG.path}</link>
+    <atom:link rel="hub" href="https://pubsubhubbub.appspot.com/" />
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
     <description>숫자로 답하는 자영업 질문과 마케팅 칼럼 — 주휴수당, 4대보험, 배달앱 수수료, 플레이스·블로그 마케팅 비용 등</description>
     <language>ko</language>

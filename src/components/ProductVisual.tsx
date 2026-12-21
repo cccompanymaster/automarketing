@@ -29,6 +29,7 @@ export function ProductVisual({
   id,
   groupKey,
   groupTitle,
+  productTitle,
   variant = "square",
   image,
   className = "",
@@ -36,6 +37,7 @@ export function ProductVisual({
   id: string;
   groupKey: string;
   groupTitle: string;
+  productTitle: string;
   /** square: detail hero. card: 4:3 crop for store cards and related products. */
   variant?: "square" | "card";
   /** Uploaded 4:3 thumbnail (public/store/, see STORE_IMAGES). Replaces the illustration and is always shown at 4:3. */
@@ -46,7 +48,7 @@ export function ProductVisual({
     return (
       <div aria-hidden="true" className={`relative aspect-[4/3] overflow-hidden bg-slate-100 ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- static export, local asset */}
-        <img src={`${BASE}${image}`} alt="" className="h-full w-full object-cover" />
+        <img src={`${BASE}${image}`} alt={`${productTitle} 상품 안내`} className="h-full w-full object-cover" />
       </div>
     );
   }
@@ -61,7 +63,7 @@ export function ProductVisual({
       {/* The square scene; in the card crop it is shifted up so its card sits in the middle. */}
       <div className="@container absolute inset-x-0 aspect-square" style={{ top: variant === "card" ? "-16.667%" : 0 }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- static export, local SVG */}
-        <img src={`${BASE}${VISUAL_SRC[v.kind]}`} alt="" className="absolute inset-0 h-full w-full" />
+        <img src={`${BASE}${VISUAL_SRC[v.kind]}`} alt={`${productTitle} 서비스 예시`} className="absolute inset-0 h-full w-full" />
         {v.kind === "rank" && (
           <>
             <span className="font-semibold text-slate-900" style={line(24.6, 30, 3.1, 58)}>{v.query}</span>

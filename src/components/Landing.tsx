@@ -47,10 +47,16 @@ export function Landing() {
             필요한 것만 골라 담으세요
           </h2>
           <p className="mt-3 text-sm text-slate-600 sm:text-base">
-            상품마다 절차와 예상 비용을 미리 확인할 수 있어요. 전체 단가표는 가입하면 바로 열려요.
+            상품별 단가와 준비할 자료를 먼저 확인하세요. 가입 전에도 가격을 비교할 수 있어요.
           </p>
         </Reveal>
 
+        <nav aria-label="주문 전 가격과 작업 범위 확인" className="mb-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold text-emerald-800">
+          <Link className="py-2 underline underline-offset-4" href="/store/homepage/">홈페이지 시안과 제작비</Link>
+          <Link className="py-2 underline underline-offset-4" href="/store/blog-write/">블로그 원고 작성 비용</Link>
+          <Link className="py-2 underline underline-offset-4" href="/store/press/">보도자료 배포 조건</Link>
+          <Link className="py-2 underline underline-offset-4" href="/pricing/">전체 상품 가격표</Link>
+        </nav>
         <ServicesGrid cards={LANDING_CARDS} />
       </section>
 

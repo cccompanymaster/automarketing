@@ -116,7 +116,7 @@ export function HomepageMockups() {
         {designs.map((d, i) => (
           <button key={d.slug} type="button" aria-pressed={i === index} aria-label={d.industry + " " + d.name}
             onClick={() => select(i)} className="w-[21%] min-w-[70px] shrink-0 overflow-hidden rounded-lg bg-slate-100 aria-pressed:ring-2 aria-pressed:ring-emerald-600 aria-pressed:ring-offset-2">
-            <Image src={base + d.slug + "-thumb.webp"} alt="" width={200} height={140} className="w-full" />
+            <Image src={base + d.slug + "-thumb.webp"} alt={`${d.industry} 홈페이지 시안 · ${d.name}`} width={200} height={140} className="w-full" />
           </button>
         ))}
       </div>

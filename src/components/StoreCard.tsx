@@ -69,6 +69,7 @@ export function StoreCard({
           id={p.id}
           groupKey={p.group.key}
           groupTitle={p.group.title}
+          productTitle={p.title}
           variant="card"
           image={p.image}
           className="h-full w-full transition-transform duration-300 group-hover:scale-[1.03]"

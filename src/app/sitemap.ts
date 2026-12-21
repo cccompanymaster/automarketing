@@ -32,7 +32,7 @@ const SERVICE_LASTMOD: Record<string, string | undefined> = {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: `${SITE_URL}/`, priority: 1, lastModified: ["2026-12-06", ...[BLOG, COLUMN].flatMap(c => getPublishedPosts(c).slice(0, 3).map(p => p.dateModified))].sort().pop() },
+    { url: `${SITE_URL}/`, priority: 1, lastModified: ["2026-12-21", ...[BLOG, COLUMN].flatMap(c => getPublishedPosts(c).slice(0, 3).map(p => p.dateModified))].sort().pop() },
     ...GROUP_KEYS.map((key) => ({
       url: `${SITE_URL}/services/${key}/`,
       priority: 0.85, lastModified: SERVICE_LASTMOD[key],
@@ -42,12 +42,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8, lastModified: SERVICE_LASTMOD[slug],
     })),
     // Store opened to guests / FAQ page added on these dates (real changes, not freshness bait).
-    { url: `${SITE_URL}/pricing/`, priority: 0.9, lastModified: "2026-12-10" },
+    { url: `${SITE_URL}/pricing/`, priority: 0.9, lastModified: "2026-12-21" },
     { url: `${SITE_URL}/tools/blog-writer/`, priority: 0.7 },
     ...storeProducts(PRICING).map((p) => ({
       url: `${SITE_URL}/store/${p.id}/`,
       priority: 0.7,
-      ...(p.id === "homepage" ? { lastModified: "2026-12-11" } : {}),
+      lastModified: "2026-12-21", // Product image descriptions and related product previews.
     })),
     // lastmod only where we know the real change date (no fake freshness).
     { url: `${SITE_URL}${CALC_HUB_PATH}`, priority: 0.8, lastModified: CALC_REVIEWED_AT },

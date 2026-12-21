@@ -188,6 +188,8 @@
 | 면세사업자 계산서 발급 | 추정 (소득세법 질문) | question | scheduled 2026-12-18 | /blog/tax-exempt-invoice/ |
 | 사업자 명의 대여 | 추정 (조세범 처벌법 질문) | question | scheduled 2026-12-20 | /blog/business-name-lending/ |
 | 사업주 건강보험 직장가입자 | 추정 (국민건강보험법 질문) | question | scheduled 2026-12-20 | /blog/owner-health-insurance/ |
+| 매장 음악 저작권료 | 추정 (저작권법 질문) | question | scheduled 2026-12-22 | /blog/store-music-copyright/ |
+| 음식점 원산지 표시 | 추정 (원산지표시법 질문) | question | scheduled 2026-12-22 | /blog/restaurant-origin-labeling/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -218,8 +220,8 @@
 | 단체 예약 받는 법 | 칼럼 (매출 가이드) | question | scheduled 2026-12-18 | /column/group-reservation/ |
 | 세트 메뉴 만드는 법 | 칼럼 (객단가·계산기 연결) | question | scheduled 2026-12-20 | /column/set-menu-guide/ |
 | 메뉴 수 줄이는 법 | 칼럼 (메뉴 운영 가이드) | question | scheduled 2026-12-20 | /column/menu-reduction/ |
-| 한산한 시간대 손님 채우는 법 | 칼럼 (시간대별 마케팅) | question | backlog | |
-| 비 오는 날 마케팅 | 칼럼 (날씨 마케팅) | question | backlog | |
+| 한산한 시간대 손님 채우는 법 | 칼럼 (시간대별 마케팅) | question | scheduled 2026-12-22 | /column/off-peak-customers/ |
+| 비 오는 날 마케팅 | 칼럼 (날씨 마케팅) | question | scheduled 2026-12-22 | /column/rainy-day-marketing/ |
 | 혼밥 1인 손님 맞이하는 법 | 칼럼 (매장 운영 가이드) | question | backlog | |
 | 외국인 손님 맞이하는 법 | 칼럼 (다국어 메뉴판·지도 정보) | question | backlog | |
 | 가게 영업시간 정하는 법 | 칼럼 (매출 데이터 연결) | question | backlog | |

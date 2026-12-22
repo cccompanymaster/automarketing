@@ -74,7 +74,7 @@ const worker = {
     try {
       const result = await fetch(SUPABASE + "/rest/v1/rpc/am_i_admin", {
         method: "POST", headers: { Authorization: authorization, apikey, "Content-Type": "application/json" },
-        body: "{}", redirect: "error", signal: AbortSignal.timeout(5500),
+        body: "{}", redirect: "manual", signal: AbortSignal.timeout(5500),
       });
       if (result.status === 401 || result.status === 403) return reply(403);
       if (!result.ok) return reply(503);

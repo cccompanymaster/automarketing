@@ -8,14 +8,14 @@ import { blogPhoto, columnPhoto } from "@/lib/columnPhoto";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
-import { getPost, type Collection, type Post } from "@/lib/blog";
+import { articleLinks, type Collection, type Post } from "@/lib/blog";
 import { blogPostingLd, breadcrumbLd, faqLd } from "@/lib/seo";
 
 const fmt = (d: string) => d.replace(/-/g, ".");
 
 export function PostArticle({ post, collection: c }: { post: Post; collection: Collection }) {
   const photo = c.path === "/column/" ? columnPhoto(post.slug) : blogPhoto(post.slug);
-  const related = post.related.map((s) => getPost(s, c)).filter((p): p is NonNullable<typeof p> => !!p);
+  const { related, neighbors } = articleLinks(post, c);
 
   return (
     <>
@@ -130,6 +130,17 @@ export function PostArticle({ post, collection: c }: { post: Post; collection: C
                 ))}
               </ul>
             </section>
+          )}
+          {neighbors.length > 0 && (
+            <nav aria-label={c.name + " 글 이동"} className="mt-8 divide-y divide-slate-100 border-y border-slate-200">
+              {neighbors.map(({ label, article }) => (
+                <Link key={article.slug} href={c.path + article.slug + "/"} prefetch={false}
+                  className="flex items-baseline gap-4 py-3 text-sm hover:text-emerald-800">
+                  <span className="shrink-0 text-slate-600">{label}</span>
+                  <span className="break-keep font-semibold">{article.title}</span>
+                </Link>
+              ))}
+            </nav>
           )}
         </article>
       </main>

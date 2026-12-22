@@ -73,3 +73,18 @@ export function getPost(slug: string, c: Collection = BLOG): Post | undefined {
   return getPublishedPosts(c).find((p) => p.slug === slug);
 }
 
+/** Use a single, date-gated collection for both editorial and chronological links. */
+export function articleLinks(post: Post, c: Collection) {
+  const posts = getPublishedPosts(c);
+  const index = posts.findIndex((p) => p.slug === post.slug);
+  const bySlug = new Map(posts.map((p) => [p.slug, p]));
+  const related = Array.from(new Set(post.related))
+    .map((slug) => bySlug.get(slug))
+    .filter((p): p is Post => !!p && p.slug !== post.slug);
+  const neighbors = index < 0 ? [] : [
+    { label: "이전 글", article: posts[index + 1] },
+    { label: "다음 글", article: posts[index - 1] },
+  ].filter(({ article }) => article && !related.includes(article));
+  return { related, neighbors };
+}
+

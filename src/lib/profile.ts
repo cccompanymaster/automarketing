@@ -21,6 +21,12 @@ export interface MemberProfile {
   /** Naver's age band, e.g. "30-39". */
   ageRange: string;
   gender: Gender;
+  /**
+   * Where we reach the member when it differs from the login email. Kakao/
+   * Naver members can't change their login email here (it comes from the
+   * provider), so this is how they give us a different address.
+   */
+  contactEmail: string;
 }
 
 export const EMPTY_PROFILE: MemberProfile = {
@@ -30,6 +36,7 @@ export const EMPTY_PROFILE: MemberProfile = {
   birthday: "",
   ageRange: "",
   gender: "",
+  contactEmail: "",
 };
 
 export const GENDER_LABEL: Record<Gender, string> = { female: "여성", male: "남성", "": "" };
@@ -73,6 +80,34 @@ export function hasRequiredProfile(p: MemberProfile): boolean {
   return normalizePhone(p.phone) !== "";
 }
 
+/**
+ * Validate and normalize a profile before saving (내 정보 수정). Phone is
+ * required — orders and 작업 안내 go to it — and stored as "010-1234-5678".
+ * Returns the cleaned profile, or an error message for the member.
+ */
+export function validateProfile(p: MemberProfile): { profile: MemberProfile } | { error: string } {
+  const phone = normalizePhone(p.phone);
+  if (!phone) return { error: "휴대전화번호를 010-0000-0000 형식으로 입력해 주세요." };
+  const birthYear = p.birthYear.trim();
+  if (birthYear && !/^(19|20)\d{2}$/.test(birthYear)) {
+    return { error: "출생연도는 4자리 숫자(예: 1990)로 입력해 주세요." };
+  }
+  const birthday = p.birthday.trim();
+  if (birthday && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(birthday)) {
+    return { error: "생일은 월-일 형식(예: 05-17)으로 입력해 주세요." };
+  }
+  const name = p.name.trim();
+  if (name.length > 40) return { error: "이름은 40자 이하로 입력해 주세요." };
+  const contactEmail = (p.contactEmail ?? "").trim().toLowerCase();
+  if (contactEmail && !isEmail(contactEmail)) return { error: "연락받을 이메일 주소 형식을 확인해 주세요." };
+  return { profile: { ...p, name, phone, birthYear, birthday, contactEmail } };
+}
+
+/** Plain format check for an email address (the mailer is the real test). */
+export function isEmail(v: string): boolean {
+  return v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+}
+
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /** Build a profile from Supabase user_metadata (edits first, then provider claims). */
@@ -99,6 +134,7 @@ export function profileFromMetadata(meta: Record<string, unknown> | undefined): 
     birthday: pick("birthday") || (bdMonth && bdDay ? `${bdMonth}-${bdDay}` : ""),
     ageRange: normalizeAgeRange(pick("age_range", "age")),
     gender: gender === "female" || gender === "male" ? gender : "",
+    contactEmail: "",
   };
 
   const edited = (m.profile as Partial<MemberProfile> | undefined) ?? {};

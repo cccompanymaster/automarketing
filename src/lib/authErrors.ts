@@ -9,6 +9,8 @@ const MESSAGES: [RegExp, string][] = [
   [/email address not authorized/i, "지금은 인증 메일을 보낼 수 없어요. 잠시 후 다시 시도하거나 고객센터로 문의해 주세요."],
   [/rate limit|for security purposes|too many requests/i, "요청이 너무 잦아요. 잠시 후 다시 시도해 주세요."],
   [/password should be at least/i, "비밀번호는 8자 이상 입력해 주세요."],
+  [/already been registered|email.*already.*(registered|exists|in use)|email_exists/i, "이미 다른 계정에서 쓰는 이메일이에요."],
+  [/unable to validate email|invalid format|email address .* is invalid/i, "이메일 주소 형식을 확인해 주세요."],
   [/new password should be different/i, "기존과 다른 비밀번호를 입력해 주세요."],
   [/weak password|password is known to be weak/i, "너무 쉬운 비밀번호예요. 다른 비밀번호를 입력해 주세요."],
 ];

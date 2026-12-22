@@ -63,6 +63,12 @@ interface AuthContextValue {
   sendPasswordReset: (email: string) => Promise<void>;
   /** Sets a new password for the signed-in (or recovering) member. */
   updatePassword: (password: string) => Promise<void>;
+  /**
+   * Starts a login-email change for an email member. Supabase mails a
+   * confirmation link (to the new address, and to the old one too when
+   * "secure email change" is on); the email changes only after it is clicked.
+   */
+  changeEmail: (email: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -297,6 +303,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [supabase],
   );
 
+  const changeEmail = useCallback(
+    async (email: string): Promise<void> => {
+      if (!supabase) {
+        // Stub mode: apply immediately.
+        if (user) persistStub({ ...user, id: email, email });
+        return;
+      }
+      const { error } = await supabase.auth.updateUser(
+        { email },
+        { emailRedirectTo: `${siteRoot()}/auth/callback/` },
+      );
+      if (error) throw new Error(koreanAuthError(error.message));
+    },
+    [supabase, user, persistStub],
+  );
+
   const logout = useCallback(() => {
     if (supabase) {
       void supabase.auth.signOut();
@@ -315,6 +337,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithSocial,
       sendPasswordReset,
       updatePassword,
+      changeEmail,
       logout,
     }),
     [
@@ -325,6 +348,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithSocial,
       sendPasswordReset,
       updatePassword,
+      changeEmail,
       logout,
     ],
   );

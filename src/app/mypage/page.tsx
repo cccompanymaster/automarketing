@@ -14,6 +14,7 @@ import { useDeliverables } from "@/components/DeliverablesProvider";
 import { DeliverableModal } from "@/components/DeliverableModal";
 import { ActivePrograms } from "@/components/ActivePrograms";
 import { ProfileCard } from "@/components/ProfileCard";
+import { AccountSettings } from "@/components/AccountSettings";
 import { ChargeModal } from "@/components/ChargeModal";
 import { ChargeRequests } from "@/components/ChargeRequests";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -156,6 +157,7 @@ export default function MyPage() {
           </Link>
 
           <ProfileCard />
+          <AccountSettings />
 
           {isAdmin && (
             <Link

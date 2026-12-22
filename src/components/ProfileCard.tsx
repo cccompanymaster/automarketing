@@ -13,6 +13,7 @@ import {
   ageRangeLabel,
   fetchProfile,
   saveProfile,
+  validateProfile,
   type Gender,
   type MemberProfile,
 } from "@/lib/profile";
@@ -39,9 +40,14 @@ export function ProfileCard() {
 
   if (!profile) return null;
 
+  // Kakao/Naver members' login email comes from the provider; they add a
+  // separate contact address instead (email members change it in 계정 설정).
+  const social = !!user && user.provider !== "email";
+
   const rows: [string, string][] = [
     ["이름", profile.name],
     ["이메일", user?.email ?? ""],
+    ...(social ? ([["연락받을 이메일", profile.contactEmail]] as [string, string][]) : []),
     ["휴대전화번호", profile.phone],
     ["출생연도", profile.birthYear && `${profile.birthYear}년`],
     ["생일", profile.birthday && profile.birthday.replace(/^(\d{2})-(\d{2})$/, "$1월 $2일")],
@@ -54,18 +60,15 @@ export function ProfileCard() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (draft.birthday && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(draft.birthday)) {
-      toast.error("생일은 월-일 형식(예: 05-17)으로 입력해 주세요.");
-      return;
-    }
-    if (draft.birthYear && !/^(19|20)\d{2}$/.test(draft.birthYear)) {
-      toast.error("출생연도는 4자리 숫자(예: 1990)로 입력해 주세요.");
+    const checked = validateProfile(draft);
+    if ("error" in checked) {
+      toast.error(checked.error);
       return;
     }
     setSaving(true);
     try {
-      await saveProfile(draft);
-      setProfile(draft);
+      await saveProfile(checked.profile);
+      setProfile(checked.profile);
       setEditing(false);
       toast.success("내 정보를 저장했어요.");
     } catch (err) {
@@ -76,7 +79,7 @@ export function ProfileCard() {
   };
 
   return (
-    <section aria-label="내 정보" className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+    <section id="profile" aria-label="내 정보" className="mt-6 scroll-mt-24 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-slate-900">내 정보</h2>
@@ -105,8 +108,9 @@ export function ProfileCard() {
             <input value={draft.name} onChange={set("name")} autoComplete="name" className={inputClass} />
           </label>
           <label className="text-xs font-medium text-slate-600">
-            휴대전화번호
+            휴대전화번호 <span className="text-rose-500">*</span>
             <input
+              required
               value={draft.phone}
               onChange={set("phone")}
               type="tel"
@@ -115,6 +119,22 @@ export function ProfileCard() {
               className={inputClass}
             />
           </label>
+          {social && (
+            <label className="text-xs font-medium text-slate-600 sm:col-span-2">
+              연락받을 이메일 (선택)
+              <input
+                value={draft.contactEmail}
+                onChange={set("contactEmail")}
+                type="email"
+                autoComplete="email"
+                placeholder={user?.email || "name@example.com"}
+                className={inputClass}
+              />
+              <span className="mt-1 block font-normal text-slate-400">
+                로그인 이메일은 {user?.provider === "kakao" ? "카카오" : "네이버"} 계정에서 바꿀 수 있어요. 다른 주소로 안내받으려면 여기에 적어 주세요.
+              </span>
+            </label>
+          )}
           <label className="text-xs font-medium text-slate-600">
             출생연도
             <input

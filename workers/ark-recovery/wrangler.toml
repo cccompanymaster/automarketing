@@ -1,0 +1,19 @@
+name = "ark-static-recovery"
+main = "index.mjs"
+compatibility_date = "2026-06-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "selfmarketing.ai.kr/*", zone_name = "selfmarketing.ai.kr" },
+  { pattern = "www.selfmarketing.ai.kr/*", zone_name = "selfmarketing.ai.kr" },
+]
+
+[vars]
+PAGES_RUN = "50956994776"
+
+[assets]
+directory = "./.wrangler/release-50956994776"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"

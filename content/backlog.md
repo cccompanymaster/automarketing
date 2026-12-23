@@ -192,6 +192,8 @@
 | 음식점 원산지 표시 | 추정 (원산지표시법 질문) | question | scheduled 2026-12-22 | /blog/restaurant-origin-labeling/ |
 | 음식점 금연구역 과태료 | 추정 (국민건강증진법 질문) | question | scheduled 2026-12-23 | /blog/restaurant-no-smoking/ |
 | 음식점 위생교육 매년 | 추정 (식품위생법 질문) | question | scheduled 2026-12-23 | /blog/annual-hygiene-training/ |
+| 음식점 양도양수 지위승계 신고 | 추정 (식품위생법·부가가치세법 질문) | question | scheduled 2026-12-24 | /blog/restaurant-business-transfer/ |
+| 임신기 근로시간 단축 | 추정 (근로기준법 질문) | question | scheduled 2026-12-24 | /blog/pregnancy-reduced-hours/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -226,9 +228,9 @@
 | 비 오는 날 마케팅 | 칼럼 (날씨 마케팅) | question | scheduled 2026-12-22 | /column/rainy-day-marketing/ |
 | 혼밥 1인 손님 맞이하는 법 | 칼럼 (매장 운영 가이드) | question | scheduled 2026-12-23 | /column/solo-diner-guide/ |
 | 외국인 손님 맞이하는 법 | 칼럼 (다국어 메뉴판·지도 정보) | question | scheduled 2026-12-23 | /column/foreign-customers-guide/ |
-| 가게 영업시간 정하는 법 | 칼럼 (매출 데이터 연결) | question | backlog | |
-| 가게 리뉴얼 알리는 법 | 칼럼 (공지·채널 정리) | question | backlog | |
-| 오픈 1주년 이벤트 기획하는 법 | 칼럼 (이벤트 가이드) | question | backlog | |
+| 가게 영업시간 정하는 법 | 칼럼 (매출 데이터 연결) | question | scheduled 2026-12-24 | /column/store-hours-guide/ |
+| 가게 리뉴얼 알리는 법 | 칼럼 (공지·채널 정리 — 기존 글이 다룸) | question | published | /column/store-relocation-notice/ |
+| 오픈 1주년 이벤트 기획하는 법 | 칼럼 (이벤트 가이드) | question | scheduled 2026-12-24 | /column/anniversary-event/ |
 | 가게 이름 짓는 법 | 칼럼 (브랜딩·상표 연결) | question | backlog | |
 | 가게 굿즈 스티커 만드는 법 | 칼럼 (브랜딩 가이드) | question | backlog | |
 | 체험단 후기 2차 활용하는 법 | 칼럼 (협찬 표시·저작권) | question | backlog | |

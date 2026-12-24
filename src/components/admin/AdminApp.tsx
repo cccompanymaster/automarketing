@@ -18,6 +18,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
 import { useIsAdmin } from "@/components/useIsAdmin";
+import { AdminLockGate } from "@/components/admin/AdminLockGate";
+import { isAdminUnlocked, lockAdmin } from "@/lib/adminLock";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatCash } from "@/lib/cash";
@@ -50,6 +52,19 @@ function fmtDate(iso: string): string {
 }
 
 export function AdminApp({ content }: { content: ContentSummary }) {
+  const { user, isAuthenticated, hydrated } = useAuth();
+  const { isAdmin } = useIsAdmin();
+  const [, setUnlockTick] = useState(0);
+  // Admins pass the page lock first (lib/adminLock.ts); the dashboard and its
+  // data loads mount only after that. Non-admins go to AdminDashboard, which
+  // redirects them.
+  if (hydrated && isAuthenticated && isAdmin && user && !isAdminUnlocked(user.id)) {
+    return <AdminLockGate userId={user.id} onUnlock={() => setUnlockTick((n) => n + 1)} />;
+  }
+  return <AdminDashboard content={content} />;
+}
+
+function AdminDashboard({ content }: { content: ContentSummary }) {
   const router = useRouter();
   const { user, isAuthenticated, hydrated } = useAuth();
   const { isAdmin, checked: adminChecked } = useIsAdmin();
@@ -172,6 +187,16 @@ export function AdminApp({ content }: { content: ContentSummary }) {
                 className="flex min-h-9 items-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-300 disabled:opacity-50"
               >
                 {reloading ? "불러오는 중…" : "새로고침"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  lockAdmin(user?.id);
+                  window.location.reload();
+                }}
+                className="flex min-h-9 items-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:text-rose-700"
+              >
+                🔒 잠그기
               </button>
               <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">
                 ADMIN

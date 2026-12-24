@@ -1,0 +1,43 @@
+name: Site check (live vs origin)
+
+# Manual diagnostic: is the public site served by GitHub Pages (origin) or by
+# the Cloudflare static-recovery worker (X-Static-Fallback), and why?
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: DNS
+        run: |
+          dig +short selfmarketing.ai.kr A || true
+          dig +short selfmarketing.ai.kr AAAA || true
+          dig +short www.selfmarketing.ai.kr || true
+          dig +short CAA selfmarketing.ai.kr || true
+
+      - name: Public site (through Cloudflare)
+        run: |
+          for p in / /sitemap.xml /blog/restaurant-no-smoking/ /admin/; do
+            echo "== $p"
+            curl -sS -o /dev/null -D - "https://selfmarketing.ai.kr$p" | grep -iE '^(HTTP|x-static-fallback|server|cf-cache-status|last-modified|age):' || true
+          done
+
+      - name: GitHub Pages origin directly (HTTPS)
+        run: |
+          for ip in 185.199.108.153 185.199.109.153; do
+            echo "== origin $ip https"
+            curl -sS -o /dev/null -D - --max-time 20 --resolve "selfmarketing.ai.kr:443:$ip" https://selfmarketing.ai.kr/ 2>&1 | head -5 || true
+            echo "== certificate served by $ip"
+            echo | openssl s_client -connect "$ip:443" -servername selfmarketing.ai.kr 2>/dev/null \
+              | openssl x509 -noout -subject -issuer -dates -ext subjectAltName 2>&1 | head -10 || true
+          done
+
+      - name: GitHub Pages origin directly (HTTP)
+        run: |
+          curl -sS -o /dev/null -D - --max-time 20 --resolve "selfmarketing.ai.kr:80:185.199.108.153" http://selfmarketing.ai.kr/ | head -5 || true
+          echo "== newest post on origin"
+          curl -sS -o /dev/null -w '%{http_code}\n' --max-time 20 --resolve "selfmarketing.ai.kr:80:185.199.108.153" http://selfmarketing.ai.kr/blog/restaurant-no-smoking/ || true

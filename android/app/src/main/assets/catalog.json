@@ -1,0 +1,639 @@
+[
+ {
+  "name": "반응형 홈페이지 제작 (퀄리티형)",
+  "category": "디자인",
+  "pic": "web_mobile",
+  "summary": "모바일 반응형 · 기본 SEO · 1년 호스팅",
+  "amount": 149000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "공급가 149,000원 · 부가세 14,900원 · 해당 금액 전액 충전 시 163,900원 결제. 모바일 반응형·기본 SEO·1년 호스팅·1년 텍스트 수정 무제한 포함 · 약 7일 오픈 · 팝업배너·대규모 수정은 별도",
+  "notices": [
+   "주문 후 담당자가 카카오톡으로 구성·디자인 방향을 확인하고 제작을 시작해요. 약 7일 뒤 오픈돼요."
+  ],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "industry",
+    "label": "업종",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 한식당, 필라테스, 인테리어"
+   },
+   {
+    "key": "pages",
+    "label": "원하는 메뉴 구성",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 소개 / 메뉴 / 오시는 길 / 예약 문의"
+   },
+   {
+    "key": "refs",
+    "label": "참고하고 싶은 사이트 (선택)",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "domain",
+    "label": "도메인",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "이미 있어요",
+     "없어요 (구매 방법 안내 필요)"
+    ]
+   },
+   {
+    "key": "logo",
+    "label": "로고",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "원하는 분위기·색상·꼭 넣을 내용",
+    "required": false,
+    "placeholder": "예: 밝고 따뜻한 느낌, 대표 메뉴 사진 크게"
+   }
+  ]
+ },
+ {
+  "name": "로고 제작 (심플)",
+  "category": "디자인",
+  "pic": "creative",
+  "summary": "온라인과 매장에 함께 쓰는 심플 로고",
+  "amount": 50000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "홈페이지·간판·SNS에 쓰는 심플 로고",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "로고에 들어갈 이름",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 마케팅방주"
+   },
+   {
+    "key": "industry",
+    "label": "업종",
+    "type": "text",
+    "required": true
+   },
+   {
+    "key": "mood",
+    "label": "원하는 느낌·색상",
+    "type": "textarea",
+    "placeholder": "예: 깔끔한 초록 계열, 손글씨 느낌"
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "블로그용 원고 작성",
+  "category": "콘텐츠",
+  "pic": "editorial",
+  "summary": "주제와 방향을 담은 블로그 글",
+  "amount": 500,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "업종별 맞춤 발행용 원고",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "direction",
+    "label": "포스팅 방향 요청사항",
+    "type": "textarea",
+    "placeholder": "예: 가족 외식 후기 느낌으로, 가격 언급은 빼 주세요"
+   },
+   {
+    "key": "photos",
+    "label": "사진 자료",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "카페 원고 작성 대행",
+  "category": "콘텐츠",
+  "pic": "storefront",
+  "summary": "가게의 특색을 담은 카페 게시글용 원고",
+  "amount": 5000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "게시글 발행용 원고를 대신 써 드려요",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "direction",
+    "label": "포스팅 방향 요청사항",
+    "type": "textarea",
+    "placeholder": "예: 가족 외식 후기 느낌으로, 가격 언급은 빼 주세요"
+   },
+   {
+    "key": "photos",
+    "label": "사진 자료",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "전문가 칼럼·인터뷰 콘텐츠",
+  "category": "콘텐츠",
+  "pic": "consultation",
+  "summary": "전문성을 알리는 인터뷰와 칼럼",
+  "amount": 50000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "",
+  "notices": [],
+  "fields": [
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": true,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "스토리(숏폼) 영상 제작",
+  "category": "콘텐츠",
+  "pic": "social_video",
+  "summary": "가게를 소개하는 짧은 세로 영상",
+  "amount": 75000,
+  "minimum": 2,
+  "step": 1,
+  "unit": "1건",
+  "note": "",
+  "notices": [
+   "비즈프로필이나 광고계정이 아직 없다면 '비즈프로필·광고계정 세팅' 상품으로 먼저 만들어 드릴 수 있어요."
+  ],
+  "fields": [
+   {
+    "key": "bizProfile",
+    "label": "당근 비즈프로필 주소",
+    "type": "url",
+    "required": true,
+    "placeholder": "비즈프로필 공유 링크"
+   },
+   {
+    "key": "videoSource",
+    "label": "영상 소스 보유 여부",
+    "type": "select",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요 (촬영·제작 필요)"
+    ]
+   },
+   {
+    "key": "videoType",
+    "label": "영상 타입",
+    "type": "select",
+    "required": true,
+    "options": [
+     "실사 촬영형",
+     "캐릭터·애니메이션형",
+     "텍스트·자막 기반",
+     "사진 슬라이드형",
+     "추천받을게요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "알리고 싶은 내용",
+    "required": true,
+    "placeholder": "알리고자 하는 내용을 간단하게 기재해주세요!"
+   }
+  ]
+ },
+ {
+  "name": "플레이스 메타데이터 기반 SEO 전문 세팅",
+  "category": "검색",
+  "pic": "local_search",
+  "summary": "업체 정보와 키워드 구조 점검",
+  "amount": 50000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "",
+  "note": "1회 세팅",
+  "notices": [],
+  "fields": [
+   {
+    "key": "placeUrl",
+    "label": "네이버 플레이스 URL",
+    "type": "url",
+    "required": true,
+    "placeholder": "https://naver.me/... 또는 https://map.naver.com/..."
+   },
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "direction",
+    "label": "포스팅 방향 요청사항",
+    "type": "textarea",
+    "placeholder": "예: 가족 외식 후기 느낌으로, 가격 언급은 빼 주세요"
+   },
+   {
+    "key": "photos",
+    "label": "사진 자료",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "AI 검색 최적화(AEO) 기본 세팅",
+  "category": "검색",
+  "pic": "ads",
+  "summary": "질문과 답변 구조로 사업 정보 정리",
+  "amount": 150000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1회",
+  "note": "프로필·FAQ·콘텐츠 구조 정비 (1회 세팅)",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "AI 인용 모니터링 리포트",
+  "category": "검색",
+  "pic": "analytics",
+  "summary": "AI 답변 속 우리 가게 노출 현황 점검",
+  "amount": 30000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "월 1회",
+  "note": "주요 질문별 인용 현황·변화 리포트",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ }
+]

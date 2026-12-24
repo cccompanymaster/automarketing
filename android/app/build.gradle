@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+android {
+    namespace 'kr.ai.selfmarketing.ark'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'kr.ai.selfmarketing.ark'
+        minSdk 26
+        // Only the same publishable values as the web client. Never inject service credentials.
+        def base = providers.environmentVariable("NEXT_PUBLIC_SUPABASE_URL").getOrElse("").replaceAll('/+$','')
+        def publicKey = providers.environmentVariable("NEXT_PUBLIC_SUPABASE_ANON_KEY").getOrElse("")
+        if (base && !(base ==~ /https:\/\/[a-z0-9]{20}\.supabase\.co/)) throw new GradleException('Invalid project origin')
+        if (publicKey && !(publicKey ==~ /[A-Za-z0-9_.-]+/ && (publicKey.startsWith("sb_publishable_") || (publicKey.startsWith("eyJ") && new groovy.json.JsonSlurper().parseText(new String(Base64.urlDecoder.decode(publicKey.split('\\.')[1]),'UTF-8')).role == "anon")))) throw new GradleException('Use only a public client identifier')
+        if (System.getenv("ARK_PRODUCTION")=="true" && (!base || !publicKey)) throw new GradleException('Missing public backend configuration')
+        buildConfigField 'String', 'API_URL', groovy.json.JsonOutput.toJson(base)
+        buildConfigField 'String', 'PUBLIC_CLIENT', groovy.json.JsonOutput.toJson(publicKey)
+        buildConfigField 'boolean', 'PLAY_READY', (System.getenv('ARK_PLAY_READY')=='true' && base && publicKey).toString()
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        resourceConfigurations += ['ko', 'en']
+    }
+    buildFeatures { compose true; buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    testOptions { animationsDisabled true }
+}
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.10.01')
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.8'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.4'
+    implementation 'com.android.billingclient:billing:9.2.1'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation platform('androidx.compose:compose-bom:2025.10.01')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}

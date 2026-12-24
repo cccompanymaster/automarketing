@@ -684,9 +684,19 @@ function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }
   const files = order.attachments ?? [];
   if (!files.length && !order.hasSecret) return null;
   const open = async (path: string) => {
+    // Open the tab inside the click (mobile browsers block window.open after
+    // an await), then point it at the signed link once it arrives.
+    const tab = window.open("", "_blank");
     try {
-      window.open(await orderFileUrl(path), "_blank", "noopener");
+      const url = await orderFileUrl(path);
+      if (tab) {
+        tab.opener = null;
+        tab.location.href = url;
+      } else {
+        window.location.assign(url);
+      }
     } catch (e) {
+      tab?.close();
       toast.error(e instanceof Error ? e.message : "파일을 열지 못했어요.");
     }
   };
@@ -700,7 +710,8 @@ function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }
     }
   };
   return (
-    <div className="mt-1.5 flex max-w-md flex-wrap gap-1.5 text-xs">
+    <div className="mt-1.5 flex max-w-md flex-wrap items-center gap-1.5 text-xs">
+      {files.length > 0 && <span className="font-semibold text-slate-500">첨부 {files.length}개 (눌러서 열기):</span>}
       {files.map((f) => (
         <button
           key={f.path}

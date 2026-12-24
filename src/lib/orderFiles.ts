@@ -44,13 +44,31 @@ export async function removeOrderFile(path: string): Promise<void> {
   await sb.storage.from(BUCKET).remove([path]);
 }
 
-/** Short-lived download link (owner or admin). */
-export async function orderFileUrl(path: string): Promise<string> {
+/**
+ * Short-lived link (owner or admin). With `downloadName` the response is sent
+ * as an attachment under that name, so the browser saves the file instead of
+ * showing it (works on phones too).
+ */
+export async function orderFileUrl(path: string, downloadName?: string): Promise<string> {
   const sb = getSupabase();
   if (!sb) throw new Error("데모 모드에서는 파일을 열 수 없어요.");
-  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(path, 600);
+  const { data, error } = await sb.storage
+    .from(BUCKET)
+    .createSignedUrl(path, 600, downloadName ? { download: downloadName } : undefined);
   if (error || !data) throw new Error("파일 링크를 만들지 못했어요.");
   return data.signedUrl;
+}
+
+/** Save one attachment under its original name. */
+export async function downloadOrderFile(file: OrderFile): Promise<void> {
+  const url = await orderFileUrl(file.path, file.name);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 export function formatBytes(n: number): string {

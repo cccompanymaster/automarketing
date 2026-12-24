@@ -24,7 +24,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatCash } from "@/lib/cash";
 import { adminChargeBonuses, adminGrantChargeBonus, BONUS_RATES, bonusFor, type ChargeBonus } from "@/lib/chargeBonus";
-import { orderFileUrl } from "@/lib/orderFiles";
+import { downloadOrderFile, orderFileUrl } from "@/lib/orderFiles";
 import {
   adminOrderSecret,
   getAdminOverview,
@@ -681,6 +681,7 @@ function BonusCell({
 
 function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }) {
   const [secret, setSecret] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const files = order.attachments ?? [];
   if (!files.length && !order.hasSecret) return null;
   const open = async (path: string) => {
@@ -700,6 +701,20 @@ function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }
       toast.error(e instanceof Error ? e.message : "파일을 열지 못했어요.");
     }
   };
+  const download = async (list: typeof files) => {
+    setSaving(true);
+    try {
+      for (const f of list) {
+        await downloadOrderFile(f);
+        // Give the browser a moment between files so it doesn't drop any.
+        if (list.length > 1) await new Promise((r) => setTimeout(r, 700));
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "내려받지 못했어요.");
+    } finally {
+      setSaving(false);
+    }
+  };
   const reveal = async () => {
     if (secret !== null) return setSecret(null);
     try {
@@ -711,17 +726,40 @@ function OrderExtras({ order }: { order: AdminOverview["recentOrders"][number] }
   };
   return (
     <div className="mt-1.5 flex max-w-md flex-wrap items-center gap-1.5 text-xs">
-      {files.length > 0 && <span className="font-semibold text-slate-500">첨부 {files.length}개 (눌러서 열기):</span>}
+      {files.length > 0 && (
+        <span className="font-semibold text-slate-500">첨부 {files.length}개:</span>
+      )}
       {files.map((f) => (
-        <button
-          key={f.path}
-          type="button"
-          onClick={() => void open(f.path)}
-          className="max-w-[14rem] truncate rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
-        >
-          📎 {f.name}
-        </button>
+        <span key={f.path} className="inline-flex max-w-full items-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+          <button
+            type="button"
+            onClick={() => void open(f.path)}
+            title="새 탭에서 보기"
+            className="max-w-[12rem] truncate px-2 py-1 text-slate-600 hover:text-emerald-700"
+          >
+            📎 {f.name}
+          </button>
+          <button
+            type="button"
+            onClick={() => void download([f])}
+            disabled={saving}
+            aria-label={`${f.name} 다운로드`}
+            className="border-l border-slate-200 px-2 py-1 font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+          >
+            ⬇ 저장
+          </button>
+        </span>
       ))}
+      {files.length > 1 && (
+        <button
+          type="button"
+          onClick={() => void download(files)}
+          disabled={saving}
+          className="rounded-lg bg-emerald-700 px-2.5 py-1 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+        >
+          {saving ? "내려받는 중…" : `⬇ 전체 저장 (${files.length})`}
+        </button>
+      )}
       {order.hasSecret && (
         <button type="button" onClick={() => void reveal()} className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 font-semibold text-amber-800">
           {secret === null ? "🔑 계정 비밀번호 보기" : <span className="font-mono">{secret}</span>}

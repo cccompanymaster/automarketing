@@ -1,7 +1,8 @@
 // Supabase Edge Function. Never expose Google credentials or log receipt bodies.
 import {createClient} from "npm:@supabase/supabase-js@2.89.0"
 import {JWT} from "npm:google-auth-library@10.5.0"
-import {PACKS,verify} from "./policy.ts"
+import {PACKS} from "./policy.ts"
+import {settle} from "./settlement.ts"
 
 const packageName="kr.ai.selfmarketing.ark"
 const base="https://androidpublisher.googleapis.com/androidpublisher/v3/applications/"+packageName+"/purchases/"
@@ -33,18 +34,17 @@ Deno.serve(async (req:Request)=>{
     const t=encodeURIComponent(token)
     const auth=await google("productsv2/tokens/"+t)
     if(!auth.ok)return response(409)
-    const check=verify(await auth.json(),sku,await digest(user.id),mode==="isolated-test")
-    if(!check)return response(409)
     const paymentId="play:"+await digest(packageName+":"+token)
-    if(check.consumed){
-      const prior=await admin.from("payment_events").select("payment_id").eq("payment_id",paymentId).eq("user_id",user.id).eq("amount",check.amount).maybeSingle()
-      return response(!prior.error&&prior.data?200:409)
-    }
-    // Same idempotent account ledger as the website. A failed consume can be retried
-    // using the same purchase token without crediting the user twice.
-    const credit=await admin.rpc("credit_payment",{p_uid:user.id,p_amount:check.amount,p_payment_id:paymentId,p_memo:"Google Play 충전"})
-    if(credit.error)return response(503)
-    const consumed=await google("products/"+sku+"/tokens/"+t+":consume","POST")
-    return response(consumed.ok?200:503)
+    return response(await settle(await auth.json(),sku,await digest(user.id),mode==="isolated-test",{
+      matches:async amount=>{
+        const row=await admin.from("payment_events").select("payment_id").eq("payment_id",paymentId).eq("user_id",user.id).eq("amount",amount).maybeSingle()
+        return !row.error&&!!row.data
+      },
+      applyOnce:async amount=>{
+        const credit=await admin.rpc("credit_payment",{p_uid:user.id,p_amount:amount,p_payment_id:paymentId,p_memo:"Google Play 충전"})
+        return !credit.error
+      },
+      consume:async ()=>(await google("products/"+sku+"/tokens/"+t+":consume","POST")).ok
+    }))
   } catch {return response(503)}
 })

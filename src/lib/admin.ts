@@ -117,6 +117,9 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       request: o.request ?? null,
       status: o.status as OrderStatus,
       createdAt: o.createdAt,
+      // 원고·사진 파일 and the account-password flag (📎 / 🔑 buttons in 주문 탭).
+      attachments: Array.isArray(o.attachments) ? (o.attachments as OrderFile[]).filter((f) => f && typeof f.path === "string") : [],
+      hasSecret: Boolean(o.hasSecret),
     })),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     recentCharges: (d.recentCharges ?? []).map((c: any) => ({

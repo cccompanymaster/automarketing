@@ -35,6 +35,8 @@ export const SITE_VERIFICATION = {
   naver: "5422308667fd7f1bd83c5e52ef1fe02f0186ef34",
   google: (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "").trim(),
   bing: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "").trim(),
+  /** Bing ownership is proven by public/BingSiteAuth.xml (no meta tag needed). Kept true only while that file exists (tested). */
+  bingFile: true,
 };
 
 export interface Tracker {

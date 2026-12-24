@@ -9,6 +9,8 @@ import { isSheetPricingConfigured } from "@/lib/sheetPricing";
 import { canSubmitInquiry } from "@/lib/inquiry";
 import { CLARITY_ID, GA4_ID, NAVER_ANALYTICS_ID, SITE_VERIFICATION } from "@/lib/trackingIds";
 import { UtmBuilder } from "@/components/admin/UtmBuilder";
+import { useEffect, useState } from "react";
+import { getIndexReport } from "@/lib/siteTraffic";
 import { COMPANY } from "@/lib/company";
 
 const LINKS: { group: string; items: { label: string; href: string; desc: string }[] }[] = [
@@ -51,18 +53,47 @@ const STATUS: { label: string; on: boolean; off: string }[] = [
   { label: "실제 방문자 속도 (Core Web Vitals → GA4)", on: Boolean(GA4_ID), off: "GA4가 켜지면 함께 켜짐" },
   { label: "화면 녹화·히트맵 (Microsoft Clarity)", on: Boolean(CLARITY_ID), off: "프로젝트 ID 필요" },
   { label: "네이버 유입 키워드 (네이버 애널리틱스)", on: Boolean(NAVER_ANALYTICS_ID), off: "사이트 ID 필요" },
-  { label: "구글 서치콘솔 소유 확인", on: Boolean(SITE_VERIFICATION.google), off: "확인 코드 필요" },
-  { label: "Bing 웹마스터 소유 확인", on: Boolean(SITE_VERIFICATION.bing), off: "확인 코드 필요" },
+  // Bing: the BingSiteAuth.xml file or a meta code.
+  { label: "Bing 웹마스터 소유 확인", on: Boolean(SITE_VERIFICATION.bing) || SITE_VERIFICATION.bingFile, off: "확인 코드 필요" },
 ];
 
+/**
+ * Google: a meta code, or (domain property verified by DNS) a working
+ * Search Console connection — the 색인 report only answers when the site's
+ * Search Console property is reachable.
+ */
+function useGoogleConnected(): boolean | null {
+  const [ok, setOk] = useState<boolean | null>(SITE_VERIFICATION.google ? true : null);
+  useEffect(() => {
+    if (SITE_VERIFICATION.google) return;
+    let active = true;
+    getIndexReport()
+      .then((r: { rows?: unknown[] }) => active && setOk(Array.isArray(r?.rows)))
+      .catch(() => active && setOk(false));
+    return () => {
+      active = false;
+    };
+  }, []);
+  return ok;
+}
+
 export function AdminLinks() {
+  const google = useGoogleConnected();
+  const status = [
+    ...STATUS,
+    {
+      label: "구글 서치콘솔 연결",
+      on: google === true,
+      off: google === null ? "확인 중…" : "확인 코드·연결 필요",
+    },
+  ];
   return (
     <div className="mt-6 space-y-4">
       <UtmBuilder />
       <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:p-5">
         <h2 className="text-sm font-extrabold text-slate-900">연동 상태</h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {STATUS.map((s) => (
+          {status.map((s) => (
             <li key={s.label} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm">
               <span className="text-slate-700">{s.label}</span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${s.on ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-500"}`}>

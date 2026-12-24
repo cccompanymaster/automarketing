@@ -26,6 +26,18 @@ export interface PricingItem {
   step?: number;
   /** Store badge on the product card. */
   badge?: "인기" | "추천" | "신규";
+  /**
+   * From this KST date (YYYY-MM-DD) the item is ordered as hits per day ×
+   * days: per day uses minQty/step, days come in multiples of dayStep, and
+   * the order quantity is their product. See dailyPlan().
+   */
+  daily?: { from: string; dayStep: number };
+}
+
+/** Per-day ordering rule in effect for an item at `at` (null = plain quantity). */
+export function dailyPlan(item: PricingItem, at: number = Date.now()): { dayStep: number } | null {
+  if (!item.daily) return null;
+  return at >= Date.parse(`${item.daily.from}T00:00:00+09:00`) ? { dayStep: item.daily.dayStep } : null;
 }
 
 export interface PricingGroup {
@@ -80,7 +92,7 @@ export function displayPrice(item: PricingItem): DisplayPrice {
  */
 export function minOrderKrw(item: PricingItem): number | undefined {
   if (item.amountKrw == null || item.inquiry) return undefined;
-  return item.amountKrw * (item.minQty ?? 1);
+  return item.amountKrw * (item.minQty ?? 1) * (dailyPlan(item)?.dayStep ?? 1);
 }
 
 /** "최소 50건 · 25,000원부터" when a minimum makes the first order cost more than one unit. */
@@ -88,6 +100,8 @@ export function minOrderLabel(item: PricingItem): string | null {
   const min = minOrderKrw(item);
   if (min == null || !item.minQty || item.minQty <= 1) return null;
   const unit = item.unit?.replace(/^1/, "") ?? "";
+  const plan = dailyPlan(item);
+  if (plan) return `일 ${item.minQty.toLocaleString("ko-KR")}${unit} × ${plan.dayStep}일부터 · ${min.toLocaleString("ko-KR")}원부터`;
   return `최소 ${item.minQty.toLocaleString("ko-KR")}${unit} · ${min.toLocaleString("ko-KR")}원부터`;
 }
 
@@ -95,6 +109,9 @@ export function minOrderLabel(item: PricingItem): string | null {
 export function sortedItems(group: PricingGroup): PricingItem[] {
   return [...group.items].sort((a, b) => priceSortValue(a) - priceSortValue(b));
 }
+
+/** Place reward/traffic rows switch to "일 N타 × 7일 단위" ordering on this KST date. */
+export const TRAFFIC_WEEKLY_FROM = "2026-12-28";
 
 export const PRICING: PricingGroup[] = [
   {
@@ -206,6 +223,8 @@ export const PRICING: PricingGroup[] = [
         amountKrw: 25,
         minQty: 100,
         step: 100,
+        // 12/28부터 일 100타 단위 × 7일 단위로 신청 (TRAFFIC_WEEKLY_FROM)
+        daily: { from: TRAFFIC_WEEKLY_FROM, dayStep: 7 },
         note: "일 100타 단위 · 1페이지 목표 시 키워드 검색량의 3배 수량 권장",
       },
       {
@@ -216,6 +235,8 @@ export const PRICING: PricingGroup[] = [
         amountKrw: 55,
         minQty: 100,
         step: 100,
+        // 12/28부터 일 100타 단위 × 7일 단위로 신청 (TRAFFIC_WEEKLY_FROM)
+        daily: { from: TRAFFIC_WEEKLY_FROM, dayStep: 7 },
         note: "길찾기 등 실제 방문 의도 미션 수행 · 마케팅방주 자체 개발 · 일 100타 단위",
       },
       {
@@ -225,6 +246,8 @@ export const PRICING: PricingGroup[] = [
         amountKrw: 99,
         minQty: 100,
         step: 100,
+        // 12/28부터 일 100타 단위 × 7일 단위로 신청 (TRAFFIC_WEEKLY_FROM)
+        daily: { from: TRAFFIC_WEEKLY_FROM, dayStep: 7 },
         note: "인원별 참여 제한으로 순도를 높인 트래픽 · 일 100타 단위",
       },
       { name: "플레이스 영수증 리뷰", price: "1,000원", unit: "1건", amountKrw: 1_000 },

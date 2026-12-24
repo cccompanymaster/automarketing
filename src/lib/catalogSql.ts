@@ -21,7 +21,13 @@ export function catalogRows(groups: PricingGroup[] = PRICING): CatalogRow[] {
   const base = groups
     .flatMap((g) => g.items)
     .filter((i) => i.amountKrw != null && !i.inquiry)
-    .map((i) => ({ name: i.name, amountKrw: i.amountKrw!, unitBased: Boolean(i.unit), minQty: i.minQty ?? 1, step: i.step ?? 1 }));
+    // Per-day items ("일 N타 × 7일") are checked on their total: min/step × dayStep.
+    // That rule starts on item.daily.from — apply this file on or after that date
+    // (a scheduled pg_cron job does it for TRAFFIC_WEEKLY_FROM).
+    .map((i) => {
+      const days = i.daily?.dayStep ?? 1;
+      return { name: i.name, amountKrw: i.amountKrw!, unitBased: Boolean(i.unit), minQty: (i.minQty ?? 1) * days, step: (i.step ?? 1) * days };
+    });
   const byName = new Map(base.map((r) => [r.name, r]));
   return base
     // The press page orders each category at its starting price.

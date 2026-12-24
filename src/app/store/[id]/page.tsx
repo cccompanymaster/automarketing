@@ -144,7 +144,6 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
             <span>
               <b className="text-emerald-300">{p.group.title}</b> · 1캐시 = 1원
             </span>
-            <span>표시 금액 부가세 별도</span>
             <span className="hidden sm:inline">{orderable ? "잔액이 부족하면 주문 창에서 바로 충전" : "맞춤 견적 · 24시간 안에 연락"}</span>
           </p>
         </div>
@@ -223,7 +222,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                   </div>
                   <div className="flex gap-3">
                     <dt className="w-16 shrink-0 font-semibold text-slate-500">결제</dt>
-                    <dd className="font-bold text-slate-900">{orderable ? "캐시 결제 · 부가세 별도" : "견적 확정 후 결제"}</dd>
+                    <dd className="font-bold text-slate-900">{orderable ? "캐시 결제" : "견적 확정 후 결제"}</dd>
                   </div>
                   {service && (
                     <div className="flex gap-3">
@@ -316,7 +315,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
               })}
             </ul>
           </div>
-          <p className="mt-3 text-[13px] text-slate-500">표시 금액은 부가세 별도 · 1캐시 = 1원</p>
+          <p className="mt-3 text-[13px] text-slate-500">1캐시 = 1원</p>
         </Band>
 
         {service && (

@@ -107,7 +107,7 @@ export function StoreCard({
             </p>
           )}
           <p className="mt-0.5 min-h-4 text-[11px] text-slate-400">
-            부가세 별도{meta ? ` · ${meta}` : ""}
+            {meta}
           </p>
 
           {price.kind === "soon" && !bundle ? (

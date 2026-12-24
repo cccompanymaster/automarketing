@@ -134,7 +134,7 @@ export function HomeProductDetail() {
           {rows.length > 0 && (
             <div className="px-6 py-10 sm:px-10">
               <h4 className="text-center text-lg font-extrabold text-slate-900 sm:text-xl">공개 단가</h4>
-              <p className="mt-1 text-center text-xs text-slate-500">부가세 별도 · 회원가입 후 이 가격 그대로 직접 주문해요</p>
+              <p className="mt-1 text-center text-xs text-slate-500">회원가입 후 이 가격 그대로 직접 주문해요</p>
               <div className="mx-auto mt-5 max-w-2xl overflow-hidden rounded-2xl ring-1 ring-slate-200">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-xs text-slate-500">

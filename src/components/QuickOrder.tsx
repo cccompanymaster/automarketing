@@ -128,7 +128,7 @@ export function QuickOrder({ product, store }: QuickOrderProps) {
   const intro = isBlogWrite
     ? "주제만 입력하면 바로 원고가 나와요. 1건 500캐시."
     : orderable
-      ? "원하는 상품을 골라 수량만 정하면 끝. 1캐시 = 1원(부가세 별도), 부족하면 주문 창에서 바로 충전돼요."
+      ? "원하는 상품을 골라 수량만 정하면 끝. 1캐시 = 1원, 부족하면 주문 창에서 바로 충전돼요."
       : "상품 특성상 맞춤 견적으로 진행돼요. 문의 남겨 주시면 24시간 안에 연락드려요.";
   const headline = isBlogWrite
     ? ["주제만 입력하면,", "바로 원고가 나와요."]
@@ -139,7 +139,7 @@ export function QuickOrder({ product, store }: QuickOrderProps) {
   const darkIntro = isBlogWrite
     ? "1건 500캐시."
     : orderable
-      ? "1캐시 = 1원(부가세 별도). 잔액이 부족하면 주문 창에서 바로 충전돼요."
+      ? "1캐시 = 1원. 잔액이 부족하면 주문 창에서 바로 충전돼요."
       : "상품 특성상 맞춤 견적으로 진행돼요. 원하는 옵션의 견적 문의를 남겨 주세요.";
 
   const darkSection = (

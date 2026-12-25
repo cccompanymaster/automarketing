@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReadingPath } from "@/components/ReadingPath";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -120,6 +121,7 @@ export default async function ServiceDetailPage({
                 </li>
               ))}
             </ul>
+            <ReadingPath topic={slug} />
           </section>
           <GroupTabs members={members} />
         </main>

@@ -84,6 +84,9 @@ export default function FaqPage() {
               <Link href="/pricing/" className="flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
                 상품·요금 보기
               </Link>
+              <Link href="/services/refund/" prefetch={false} className="flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 ring-1 ring-slate-200">
+                광고비 환급 조건 확인
+              </Link>
             </div>
           </div>
         </div>

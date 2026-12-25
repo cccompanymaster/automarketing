@@ -19,6 +19,7 @@ const guides: Record<string, Guide> = {
     ["/column/local-keyword-guide/", "지역 키워드 고르기"],
     ["/column/place-cover-photo-guide/", "매장 대표 사진 고르기"],
     ["/blog/marketing-agency-cost/", "대행 비용 비교"],
+    ["/services/blog-pack/", "블로그 작업 범위 비교"],
     ["/pricing/", "상품별 요금 확인"],
   ],
   "place-map": [
@@ -48,6 +49,7 @@ const guides: Record<string, Guide> = {
     ["/column/store-opening-marketing-checklist/", "개점 홍보 체크리스트"],
     ["/store/homepage/", "홈페이지 제작 범위와 비용"],
     ["/tools/startup-runway/", "운영자금으로 버틸 기간"],
+    ["/tools/loan/", "대출 월 상환액 계산"],
   ],
   "startup-runway": [
     "운영 기간을 늘리려면",
@@ -55,12 +57,14 @@ const guides: Record<string, Guide> = {
     ["/blog/rent-to-sales-ratio/", "매출 대비 임대료"],
     ["/column/marketing-budget-plan/", "홍보 예산 계획"],
     ["/tools/breakeven/", "필요 매출 역산"],
+    ["/services/consulting/", "매장 홍보 방향 상담"],
   ],
   "breakeven-point-calculation": [
     "우리 가게 숫자로 계산하기",
     "월세와 인건비를 정리한 뒤 손익분기 매출을 구해 보세요. 추가 홍보비를 넣으면 매출 목표가 얼마나 달라지는지도 비교할 수 있어요.",
     ["/tools/breakeven/", "손익분기점 계산기"],
     ["/column/marketing-budget-plan/", "마케팅 예산 짜기"],
+    ["/column/off-peak-customers/", "한산한 시간대에 손님을 늘리는 방법"],
     ["/pricing/", "작업별 단가표"],
   ],
   "daily-worker-withholding-tax": [

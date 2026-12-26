@@ -101,6 +101,7 @@ jobs:
           # Kakao JavaScript key — KakaoTalk share on calculator pages (public value).
           NEXT_PUBLIC_KAKAO_JS_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_JS_KEY }}
           NEXT_PUBLIC_NAVER_LOGIN_ENABLED: ${{ vars.NEXT_PUBLIC_NAVER_LOGIN_ENABLED }}
+          NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED: ${{ vars.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED }}
           # AI blog writer proxy (optional). Empty = demo mode.
           NEXT_PUBLIC_BLOG_API_URL: ${{ vars.NEXT_PUBLIC_BLOG_API_URL }}
           # Tracking ids override the defaults in src/lib/trackingIds.ts (optional).

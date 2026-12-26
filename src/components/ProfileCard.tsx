@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
+import { PROVIDER_LABEL } from "@/lib/socialAuth";
 import {
   AGE_RANGES,
   EMPTY_PROFILE,
@@ -84,7 +85,7 @@ export function ProfileCard() {
         <div>
           <h2 className="text-base font-bold text-slate-900">내 정보</h2>
           <p className="mt-1 text-xs text-slate-400">
-            회원 정보를 확인하고 수정할 수 있어요. 네이버·카카오로 가입하면 자동으로 채워져요.
+            회원 정보를 확인하고 수정할 수 있어요. 간편 로그인으로 가입하면 받은 정보가 자동으로 채워져요.
           </p>
         </div>
         {!editing && (
@@ -131,7 +132,7 @@ export function ProfileCard() {
                 className={inputClass}
               />
               <span className="mt-1 block font-normal text-slate-400">
-                로그인 이메일은 {user?.provider === "kakao" ? "카카오" : "네이버"} 계정에서 바꿀 수 있어요. 다른 주소로 안내받으려면 여기에 적어 주세요.
+                로그인 이메일은 {user ? PROVIDER_LABEL[user.provider] : ""} 계정에서 바꿀 수 있어요. 다른 주소로 안내받으려면 여기에 적어 주세요.
               </span>
             </label>
           )}

@@ -25,6 +25,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { formatCash } from "@/lib/cash";
 import { adminChargeBonuses, adminGrantChargeBonus, BONUS_RATES, bonusFor, type ChargeBonus } from "@/lib/chargeBonus";
 import { downloadOrderFile, orderFileUrl } from "@/lib/orderFiles";
+import { PROVIDER_LABEL } from "@/lib/socialAuth";
 import {
   adminOrderSecret,
   getAdminOverview,
@@ -375,7 +376,7 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
                         {m.phone && <p className="text-xs tabular-nums text-slate-400">{m.phone}</p>}
                       </td>
                       <td className="px-3 py-3 text-slate-500">
-                        {{ kakao: "카카오", naver: "네이버", email: "이메일" }[m.provider]}
+                        {PROVIDER_LABEL[m.provider]}
                         {/* Naver login terms forbid passing Naver-provided data
                             to third parties, whatever the member consented to. */}
                         {m.provider === "naver" && (

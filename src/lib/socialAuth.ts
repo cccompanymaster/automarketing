@@ -1,4 +1,4 @@
-// Social login (Kakao / Naver) configuration and the post-redirect handoff.
+// Social login (Kakao / Naver / Google) configuration and the post-redirect handoff.
 //
 // OAuth leaves the site and comes back to /auth/callback, so anything the page
 // knew before the redirect (where to land afterwards, whether this was a
@@ -6,7 +6,7 @@
 
 import { isSupabaseConfigured } from "@/lib/supabase";
 
-export type SocialProvider = "kakao" | "naver";
+export type SocialProvider = "kakao" | "naver" | "google";
 
 interface ProviderConfig {
   /** Provider id passed to supabase.auth.signInWithOAuth. */
@@ -30,6 +30,19 @@ export const SOCIAL_PROVIDERS: Record<SocialProvider, ProviderConfig> = {
     supabaseId: "custom:naver",
     enabled: !isSupabaseConfigured || process.env.NEXT_PUBLIC_NAVER_LOGIN_ENABLED === "true",
   },
+  // Built-in Supabase provider; needs a Google Cloud OAuth client (docs/SOCIAL_LOGIN.md).
+  google: {
+    supabaseId: "google",
+    enabled: !isSupabaseConfigured || process.env.NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED === "true",
+  },
+};
+
+/** Korean name for a login method, e.g. in 마이페이지 and the admin list. */
+export const PROVIDER_LABEL: Record<"email" | SocialProvider, string> = {
+  email: "이메일",
+  kakao: "카카오",
+  naver: "네이버",
+  google: "구글",
 };
 
 export const ENABLED_SOCIAL_PROVIDERS = (Object.keys(SOCIAL_PROVIDERS) as SocialProvider[]).filter(

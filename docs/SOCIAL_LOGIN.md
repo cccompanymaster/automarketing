@@ -1,4 +1,4 @@
-# 카카오 · 네이버 로그인 연결
+# 카카오 · 네이버 · 구글 로그인 연결
 
 코드와 서버 준비는 끝났습니다. 아래는 **사장님이 콘솔에서 하실 일**입니다.
 각 로그인은 마지막에 GitHub 변수를 `true`로 바꿔야 버튼이 나타납니다.
@@ -154,3 +154,35 @@ https://developers.naver.com/apps/#/register
 - 이메일이 `@naver.com`이 아닌 회원은 첫 로그인 때 Supabase 확인 메일을 한 번 받습니다.
   네이버 소유가 확실하지 않은 이메일을 그대로 믿으면, 같은 이메일의 다른 계정과
   잘못 합쳐질 수 있어서 일부러 한 번 더 확인합니다.
+
+---
+
+## C. 구글 (약 15분)
+
+코드는 준비돼 있고, 아래 설정을 마친 뒤 변수를 켜면 버튼이 나타납니다.
+
+### 1) Google Cloud에서 OAuth 클라이언트 만들기
+https://console.cloud.google.com → 프로젝트 선택(없으면 새로 만들기)
+- **OAuth 동의 화면**: 사용자 유형 **외부**, 앱 이름 `마케팅방주`, 지원 이메일,
+  승인된 도메인 `selfmarketing.ai.kr`, 개인정보처리방침 `https://selfmarketing.ai.kr/privacy/`
+- 범위는 기본(이메일·프로필·openid)만 사용합니다. 다른 범위는 추가하지 않습니다.
+- **사용자 인증 정보 → OAuth 클라이언트 ID 만들기 → 웹 애플리케이션**
+  - 승인된 JavaScript 원본: `https://selfmarketing.ai.kr`
+  - 승인된 리디렉션 URI:
+    ```
+    https://weytdwzwviamqrtzrjmg.supabase.co/auth/v1/callback
+    ```
+- 동의 화면을 **프로덕션으로 게시**합니다(테스트 상태면 등록한 테스터만 로그인됩니다).
+
+### 2) Supabase에 입력
+https://supabase.com/dashboard/project/weytdwzwviamqrtzrjmg/auth/providers
+→ **Google** → **Enable** → Client ID / Client Secret 붙여넣기 → **Save**
+
+> 비밀 값(Client Secret)은 Supabase 화면에만 넣고, 채팅·저장소·메일에는 남기지 않습니다.
+
+### 3) 테스트 후 버튼 켜기
+- `https://selfmarketing.ai.kr/start?social_preview=on` 으로 사장님 브라우저에서 먼저 로그인 테스트
+- https://github.com/cccompanymaster/automarketing/settings/variables/actions
+  → `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` = `true` → deploy.yml **Run workflow**
+
+구글은 휴대전화번호를 주지 않으므로, 가입한 회원이 마이페이지 내 정보에서 직접 입력합니다.

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
 import { fetchConsents, recordConsents, type ConsentState } from "@/lib/consents";
 import { COMPANY } from "@/lib/company";
+import { PROVIDER_LABEL } from "@/lib/socialAuth";
 import { isEmail } from "@/lib/profile";
 
 const PASSWORD_MIN_LENGTH = 8;
@@ -273,7 +274,7 @@ export function AccountSettings() {
         </div>
       ) : (
         <p className="mt-3 text-xs text-slate-400">
-          {user.provider === "kakao" ? "카카오" : "네이버"} 계정으로 로그인해요. 로그인 이메일과 비밀번호는 해당 서비스에서 바꿀 수 있고, 안내받을 이메일은 위 내 정보의 &lsquo;연락받을 이메일&rsquo;에 적어 주세요.
+          {PROVIDER_LABEL[user.provider]} 계정으로 로그인해요. 로그인 이메일과 비밀번호는 해당 서비스에서 바꿀 수 있고, 안내받을 이메일은 위 내 정보의 &lsquo;연락받을 이메일&rsquo;에 적어 주세요.
         </p>
       )}
 

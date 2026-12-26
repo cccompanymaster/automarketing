@@ -196,6 +196,8 @@
 | 임신기 근로시간 단축 | 추정 (근로기준법 질문) | question | scheduled 2026-12-24 | /blog/pregnancy-reduced-hours/ |
 | 2호점 사업자등록 | 추정 (부가가치세법 질문) | question | scheduled 2026-12-26 | /blog/second-store-registration/ |
 | 소비기한 표시 | 추정 (식품표시광고법 질문) | question | scheduled 2026-12-26 | /blog/consumption-date-labeling/ |
+| 포괄임금제 가게 | 추정 (근로기준법·판례 질문) | question | scheduled 2026-12-27 | /blog/inclusive-wage-contract/ |
+| 경조사 휴가 법정 | 추정 (근로기준법·남녀고용평등법 질문) | question | scheduled 2026-12-27 | /blog/family-event-leave/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
@@ -235,8 +237,8 @@
 | 오픈 1주년 이벤트 기획하는 법 | 칼럼 (이벤트 가이드) | question | scheduled 2026-12-24 | /column/anniversary-event/ |
 | 가게 이름 짓는 법 | 칼럼 (브랜딩·상표 연결) | question | scheduled 2026-12-26 | /column/store-naming-guide/ |
 | 가게 굿즈 스티커 만드는 법 | 칼럼 (브랜딩 가이드) | question | scheduled 2026-12-26 | /column/store-sticker-goods/ |
-| 체험단 후기 2차 활용하는 법 | 칼럼 (협찬 표시·저작권) | question | backlog | |
-| 직원에게 SNS 맡길 때 정할 것 | 칼럼 (계정 보안·운영 규칙) | question | backlog | |
+| 체험단 후기 2차 활용하는 법 | 칼럼 (협찬 표시·저작권) | question | scheduled 2026-12-27 | /column/experience-review-reuse/ |
+| 직원에게 SNS 맡길 때 정할 것 | 칼럼 (계정 보안·운영 규칙) | question | scheduled 2026-12-27 | /column/staff-sns-rules/ |
 | 소상공인 지원사업 찾는 법 | 칼럼 (공공 지원 안내 — 공고 원문 확인) | question | backlog | |
 | 봄 시즌 마케팅 준비 | 칼럼 (시즌: 2027-02 중순~말 발행) | question | backlog | |
 | 가정의 달 5월 마케팅 준비 | 칼럼 (시즌: 2027-04 초 발행) | question | backlog | |

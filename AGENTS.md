@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 # 셀프마케팅 플랫폼 — 랜딩 & 가입 퍼널
@@ -57,6 +61,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `src/lib/profile.ts` — 회원 내 정보(이름·휴대폰·생년월일·연령대·성별). 소셜 가입 시 자동 채움, user_metadata.profile에 수정본 저장
 - `src/lib/payments.ts` — 결제 단일 진입점 (PortOne 키 없으면 stub, 적립은 서버 웹훅 전용)
 - `src/lib/bankCharge.ts` — 무통장입금 충전 신청(+현금영수증/세금계산서 요청), 관리자 입금 확인 → 서버 적립. 계좌는 `company.ts` `bankAccount`
+- `src/lib/bankAuto.ts` — 입금 자동 확인(케이뱅크 앱 알림 → 휴대폰 MacroDroid → Edge Function `bank-deposit` → 금액+입금자명 코드가 맞으면 적립). 서버 규칙은 `supabase/bank_auto_confirm.sql`, 운영 절차 `docs/BANK_AUTO_CONFIRM.md`
 - `src/components/AuthProvider.tsx` — 클라이언트 인증 컨텍스트 (stub). `hydrated` 플래그로
   세션 복원 완료를 알림 — 인증 기반 리다이렉트는 반드시 `hydrated`를 기다릴 것
 - `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/not-found.tsx` — SEO/404

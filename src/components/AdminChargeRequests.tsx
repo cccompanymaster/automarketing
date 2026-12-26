@@ -53,7 +53,8 @@ function ReceiptDetail({ r }: { r: AdminChargeRequest }) {
   return null;
 }
 
-export function AdminChargeRequests({ onChanged }: { onChanged?: () => void }) {
+/** A new `refreshKey` reloads the list (e.g. after deposits were re-checked). */
+export function AdminChargeRequests({ onChanged, refreshKey }: { onChanged?: () => void; refreshKey?: number }) {
   const [rows, setRows] = useState<AdminChargeRequest[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -68,7 +69,7 @@ export function AdminChargeRequests({ onChanged }: { onChanged?: () => void }) {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, refreshKey]);
 
   const act = async (id: string, fn: () => Promise<void>, done: string) => {
     setBusy(id);

@@ -6,6 +6,7 @@
 // (see lib/admin.ts). Demo placeholders are shown only in stub mode.
 
 import { AdminChargeRequests } from "@/components/AdminChargeRequests";
+import { BankAutoPanel } from "@/components/admin/BankAutoPanel";
 import { GoogleIndex } from "./GoogleIndex";
 import { AdminTraffic } from "@/components/admin/AdminTraffic";
 import { AdminHome } from "@/components/admin/AdminHome";
@@ -123,6 +124,7 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
 
   // Bonus cash already given per charge (admin → 충전·입금).
   const [bonuses, setBonuses] = useState<Map<string, ChargeBonus> | null>(null);
+  const [chargeRefresh, setChargeRefresh] = useState(0);
   useEffect(() => {
     if (tab !== "charges" || !isAdmin) return;
     let alive = true;
@@ -248,7 +250,12 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
           {tab === "content" && <AdminContent content={content} />}
           {tab === "links" && <AdminLinks />}
           {tab === "chat" && <AdminChatMisses />}
-          {tab === "charges" && <AdminChargeRequests onChanged={() => void load()} />}
+          {tab === "charges" && (
+            <>
+              <AdminChargeRequests refreshKey={chargeRefresh} onChanged={() => void load()} />
+              <BankAutoPanel onRefresh={() => setChargeRefresh((n) => n + 1)} />
+            </>
+          )}
           {tab === "inquiries" && <AdminInquiries />}
           {tab === "deliverables" && <DeliverablesPanel />}
 

@@ -78,7 +78,7 @@ export function ChargeRequests({ refreshKey }: { refreshKey: number }) {
       <h3 className="text-xs font-semibold text-slate-400">무통장입금 충전 신청</h3>
       {hasPending && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
-          입금 계좌: <b>{acct.bank} {acct.number}</b> ({acct.holder}) — 입금 확인 후 캐시가 적립돼요.
+          입금 계좌: <b>{acct.bank} {acct.number}</b> ({acct.holder}) — 보내는 분 이름을 아래 신청의 <b>입금자</b>와 똑같이 적어 주세요. 입금 확인 후 캐시가 적립돼요.
         </p>
       )}
       <ul className="mt-2 divide-y divide-slate-50">

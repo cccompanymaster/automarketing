@@ -90,7 +90,7 @@ export function ChargeModal({
   const [cash, setCash] = useState<CashReceiptInfo>({ purpose: "income", number: "" });
   const [tax, setTax] = useState<TaxInvoiceInfo>(EMPTY_TAX_INFO);
   const [submitting, setSubmitting] = useState(false);
-  const [requested, setRequested] = useState<{ pay: number; cash: number; depositor: string } | null>(null);
+  const [requested, setRequested] = useState<{ pay: number; cash: number; depositor: string | null } | null>(null);
   // Requests still waiting for the owner to confirm the deposit — shown so a
   // customer who already transferred doesn't file a second request.
   const [pendingRequests, setPendingRequests] = useState<ChargeRequest[]>([]);
@@ -160,9 +160,9 @@ export function ChargeModal({
     track("charge_start", { method: "bank", value: pay, currency: "KRW" });
     setSubmitting(true);
     try {
-      await requestBankCharge(input);
+      const { depositor: issued } = await requestBankCharge(input);
       if (receiptType === "tax_invoice" && user) saveTaxInfo(user.id, tax);
-      setRequested({ pay, cash: amount, depositor: depositor.trim() });
+      setRequested({ pay, cash: amount, depositor: issued });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "신청하지 못했어요.");
     } finally {
@@ -229,6 +229,22 @@ export function ChargeModal({
                 아래 계좌로 입금해 주시면 확인 후 캐시가 적립돼요. (영업일 기준 보통 1~2시간, 늦어도 다음 영업일)
               </p>
             </div>
+            {requested.depositor && (
+              <div className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200">
+                <p className="text-xs font-semibold">보내는 분 이름(받는 통장 표시)을 이렇게 적어 주세요</p>
+                <div className="mt-1 flex items-center justify-between gap-3">
+                  <span className="text-xl font-extrabold">{requested.depositor}</span>
+                  <button
+                    type="button"
+                    onClick={() => copy(requested.depositor!, "입금자명")}
+                    className="min-h-9 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold hover:bg-amber-100"
+                  >
+                    복사
+                  </button>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed">이름 뒤 숫자까지 같으면 더 빨리 확인할 수 있어요.</p>
+              </div>
+            )}
             <dl className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {[
                 { k: "은행", v: acct.bank },
@@ -236,7 +252,6 @@ export function ChargeModal({
                 { k: "예금주", v: acct.holder },
                 { k: withVat ? "입금액 (부가세 포함)" : "입금액", v: formatKrw(requested.pay), copy: String(requested.pay) },
                 { k: "적립될 캐시", v: formatCash(requested.cash) },
-                { k: "입금자명", v: requested.depositor },
               ].map((row) => (
                 <div key={row.k} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <dt className="text-slate-500">{row.k}</dt>
@@ -256,7 +271,10 @@ export function ChargeModal({
               ))}
             </dl>
             <p className="text-[11px] leading-relaxed text-slate-400">
-              입금자명이 신청 내용과 다르면 확인이 늦어질 수 있어요. 신청 내역과 취소는 마이페이지에서 볼 수 있어요.{" "}
+              {requested.depositor
+                ? "입금자명을 바꾸지 못하고 보내셨어도 괜찮아요. 확인이 조금 늦어질 수 있어요."
+                : "보내실 입금자명은 마이페이지의 충전 신청 내역에서 확인해 주세요."}{" "}
+              신청 내역과 취소는 마이페이지에서 볼 수 있어요.{" "}
               <a href={COMPANY.kakaoChatUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-600 underline underline-offset-2">
                 입금 확인 문의 (카카오톡)
               </a>
@@ -371,8 +389,12 @@ export function ChargeModal({
                     maxLength={30}
                     onChange={(e) => setDepositor(e.target.value)}
                     placeholder="통장에 찍히는 이름 (예: 홍길동)"
+                    aria-describedby="charge-depositor-help"
                     className={INPUT}
                   />
+                  <p id="charge-depositor-help" className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                    신청하면 이름 뒤에 숫자가 붙은 입금자명을 알려드려요. (예: 홍길동27)
+                  </p>
                 </div>
 
                 <fieldset>

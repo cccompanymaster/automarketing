@@ -156,7 +156,7 @@ export async function requestBankCharge(input: {
   receiptType: ReceiptType;
   cash?: CashReceiptInfo;
   tax?: TaxInvoiceInfo;
-}): Promise<string> {
+}): Promise<{ id: string; depositor: string | null }> {
   const problem = validateBankCharge(input);
   if (problem) throw new Error(problem);
   const sb = getSupabase();
@@ -178,7 +178,11 @@ export async function requestBankCharge(input: {
     p_receipt_info: info,
   });
   if (error) throw new Error(friendly(error.message));
-  return data as string;
+  // The server issues the depositor name to use ("박찬철27") so the deposit can be
+  // matched. null = couldn't read it back; the request itself did go through.
+  const id = data as string;
+  const { data: row } = await sb.from("charge_requests").select("depositor").eq("id", id).maybeSingle();
+  return { id, depositor: (row?.depositor as string | undefined) ?? null };
 }
 
 type Row = {

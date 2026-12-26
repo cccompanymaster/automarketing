@@ -783,3 +783,8 @@ alter table public.charge_requests add column if not exists cash_amount bigint;
 --     their own orders / cash_transactions / deliverables / charge_requests /
 --     consent_logs (RLS) and INSERT consent_logs. All other writes go through
 --     SECURITY DEFINER RPCs that check auth.uid() / is_admin().
+
+-- ============================================================================
+-- 입금 자동 확인 (migration "bank_auto_confirm"): see supabase/bank_auto_confirm.sql.
+-- It also replaces request_bank_charge, which now issues the depositor name
+-- ("박찬철27") stored in charge_requests.depositor.

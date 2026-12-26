@@ -25,6 +25,7 @@ import {
   takePendingConsents,
   type ConsentChoice,
 } from "@/lib/consents";
+import { rememberSocialInvite, socialInvite } from "@/lib/referrals";
 import { getSupabase } from "@/lib/supabase";
 
 function fromMetadata(raw: unknown): ConsentChoice | null {
@@ -57,14 +58,16 @@ export function ConsentGate() {
     void (async () => {
       const current = await fetchConsents();
       // null = lookup failed; don't lock people out over a network blip.
-      if (cancelled || !current || current.agreedAt) return;
+      if (cancelled || !current) return;
+      if (current.agreedAt) { rememberSocialInvite(); return; }
 
       const pending = takePendingConsents();
       const { data } = await supabase.auth.getUser();
       const prior = pending ?? fromMetadata(data.user?.user_metadata?.consents);
       if (prior && requiredConsentsOk(prior)) {
         try {
-          await recordConsents(prior, "signup", user.id);
+          await recordConsents(prior, "signup", user.id, socialInvite());
+          rememberSocialInvite();
           return;
         } catch {
           /* fall through to asking — better than an unrecorded member */
@@ -89,7 +92,8 @@ export function ConsentGate() {
     }
     setSaving(true);
     try {
-      await recordConsents(value, "signup", user.id);
+      await recordConsents(value, "signup", user.id, socialInvite());
+      rememberSocialInvite();
       setNeededFor(null);
       toast.success("가입이 완료되었습니다. 환영합니다!");
     } catch (err) {

@@ -149,9 +149,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       last = Date.now();
       void refresh();
     };
+    const onSignup = () => { void refresh(); };
+    window.addEventListener("ark-signup-confirmed", onSignup);
     window.addEventListener("focus", onReturn);
     document.addEventListener("visibilitychange", onReturn);
     return () => {
+      window.removeEventListener("ark-signup-confirmed", onSignup);
       window.removeEventListener("focus", onReturn);
       document.removeEventListener("visibilitychange", onReturn);
     };

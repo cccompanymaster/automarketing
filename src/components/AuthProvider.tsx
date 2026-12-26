@@ -56,6 +56,7 @@ interface AuthContextValue {
     name?: string,
     consents?: ConsentRecord,
     profile?: Partial<MemberProfile>,
+    invite?: string,
   ) => Promise<User>;
   /** Redirects to the provider (real mode); returns a fake session in stub mode. */
   loginWithSocial: (provider: SocialProvider) => Promise<User>;
@@ -204,6 +205,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name?: string,
       consents?: ConsentRecord,
       profile?: Partial<MemberProfile>,
+      invite?: string,
     ): Promise<User> => {
       if (supabase) {
         // Consents ride along in user_metadata so they survive email
@@ -214,7 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           options: {
             // source: the ad/search/AI channel this visitor first came from (lib/attribution), for channel reports.
-            data: { name, consents, source: currentSourceText(), ...(profile ? { profile: { ...EMPTY_PROFILE, name: name ?? "", ...profile } } : {}) },
+            data: { name, consents, ...(invite ? { ark_invite: invite } : {}), source: currentSourceText(), ...(profile ? { profile: { ...EMPTY_PROFILE, name: name ?? "", ...profile } } : {}) },
             // The confirmation link lands on the callback page, which forwards
             // to the destination stashed by the signup form (e.g. the product).
             emailRedirectTo: `${siteRoot()}/auth/callback/`,

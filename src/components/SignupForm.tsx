@@ -23,6 +23,8 @@ import {
   requiredConsentsOk,
   type ConsentValue,
 } from "@/components/ConsentChecklist";
+import { inviteFromHash, normalizeInvite } from "@/lib/arkInstall";
+import { referralAvailable, rememberSocialInvite } from "@/lib/referrals";
 import { track } from "@/lib/analytics";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,6 +41,34 @@ export function SignupForm({
   const router = useRouter();
   const { signupWithEmail } = useAuth();
   const social = useSocialProviders();
+  const [invite, setInvite] = useState<string | null>(null);
+  const [program, setProgram] = useState(false);
+  const [inviteError, setInviteError] = useState("");
+  useEffect(() => {
+    let active = true;
+    const initial = inviteFromHash();
+    void referralAvailable().then(enabled => {
+      if (active) {
+        setProgram(enabled);
+        setInvite(current => current ?? initial);
+        if (initial && !enabled) setInviteError("추천코드를 확인할 수 없어요. 잠시 후 다시 시도하거나 코드를 지우고 일반 가입해 주세요.");
+      }
+    });
+    return () => { active = false; };
+  }, []);
+  const checkInvite = async () => {
+    const current = invite ?? inviteFromHash();
+    if (!current.trim()) return "";
+    const code = normalizeInvite(current);
+    if (!code || !(await referralAvailable(code))) {
+      const problem = "사용할 수 있는 추천코드인지 확인해 주세요. 코드를 지우면 일반 가입할 수 있어요.";
+      setInviteError(problem);
+      document.getElementById("signup-invite")?.focus();
+      throw new Error(problem);
+    }
+    setInviteError("");
+    return code;
+  };
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -109,7 +139,9 @@ export function SignupForm({
     // — park the destination (e.g. the product's order window) for it.
     if (isSupabaseConfigured) stashOAuthReturn({ intent: "signup", next: afterHref });
     try {
-      await signupWithEmail(email, password, name || undefined, consents(), { ...extra, phone });
+      const code = await checkInvite();
+      rememberSocialInvite();
+      await signupWithEmail(email, password, name || undefined, consents(), { ...extra, phone }, code);
       finish();
     } catch (err) {
       if (err instanceof EmailConfirmationRequiredError) {
@@ -162,6 +194,19 @@ export function SignupForm({
         몇 가지 정보만 입력하면 바로 시작할 수 있습니다.
       </p>
 
+      {(program || invite || inviteError) && <div className="mt-5 rounded-xl bg-emerald-50 p-4">
+        <label htmlFor="signup-invite" className="text-sm font-bold text-emerald-950">추천코드 (선택)</label>
+        <input id="signup-invite" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+          className="mt-2 w-full rounded-xl border border-emerald-200 bg-white px-3 py-3 text-base uppercase text-slate-900"
+          value={invite ?? ""} disabled={submitting} aria-describedby="invite-info"
+          onChange={e=>{setInvite(e.target.value.trim().toUpperCase()); setInviteError("");}}
+          placeholder="추천코드 10자리" />
+        <p className="mt-2 text-xs leading-5 text-emerald-950" id="invite-info">
+          {program && "신규 가입 인증과 필수 동의를 완료하면 두 분께 각각 1,000P를 드려요. 첫 주문 완료 시 추천인에게 유상 캐시 사용액의 10%를 더 드려요. 1P는 보너스 1캐시이며 사용 기한은 6개월입니다."}
+        </p>
+        {inviteError && <p className="mt-2 text-sm text-red-700" role="alert">{inviteError}</p>}
+      </div>}
+
       {/* One-tap signup first — fewer fields, less mobile drop-off. Consents
           ticked below ride along; otherwise ConsentGate asks after login. */}
       {social.providers.length > 0 ? (
@@ -171,6 +216,7 @@ export function SignupForm({
               providers={social.providers}
               preview={social.preview}
               intent="signup"
+              checkInvite={checkInvite}
               next={afterHref}
               consents={() => (requiredConsentsOk(agree) ? agree : null)}
               onDone={finish}

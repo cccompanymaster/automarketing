@@ -88,6 +88,8 @@ jobs:
         env:
           # Project site is served under /<repo>; a custom domain serves at root.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.site.outputs.base_path }}
+          NEXT_PUBLIC_ARK_PLAY_LIVE: ${{ vars.NEXT_PUBLIC_ARK_PLAY_LIVE }}
+          NEXT_PUBLIC_ARK_REFERRALS: ${{ vars.NEXT_PUBLIC_ARK_REFERRALS }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.site_url }}
           # Real auth + cash backend (Supabase). Set these as repo Variables to
           # switch from local stub to real signup/login. Empty = stub mode.

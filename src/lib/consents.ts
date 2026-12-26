@@ -94,6 +94,7 @@ export async function recordConsents(
   consents: Omit<ConsentState, "agreedAt">,
   source: ConsentSource,
   userId?: string,
+  invite?: string,
 ): Promise<void> {
   const supabase = getSupabase();
   if (supabase && userId) {
@@ -103,10 +104,12 @@ export async function recordConsents(
       privacy: consents.privacy,
       third_party: consents.thirdParty,
       marketing: consents.marketing,
+      ...(source === "signup" && invite ? { signup_invite: invite } : {}),
       doc_version: CONSENT_DOC_VERSION,
       source,
     });
     if (error) throw new Error(error.message);
+    if (source === "signup" && typeof window !== "undefined") window.dispatchEvent(new Event("ark-signup-confirmed"));
     return;
   }
   const record: ConsentRecord = { ...consents, agreedAt: new Date().toISOString() };

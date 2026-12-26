@@ -1,4 +1,5 @@
 "use client";
+import { rememberSocialInvite } from "@/lib/referrals";
 
 // Kakao / Naver login buttons (only the providers enabled for this build).
 // Real mode redirects away and finishes on /auth/callback; stub mode fakes a
@@ -76,6 +77,7 @@ export function SocialLoginButtons({
   intent,
   next,
   consents,
+  checkInvite,
   onDone,
 }: {
   /** From useSocialProviders() in the parent form. */
@@ -91,12 +93,19 @@ export function SocialLoginButtons({
    * fine — ConsentGate then asks after login instead.
    */
   consents?: () => ConsentChoice | null;
+  checkInvite?: () => Promise<string>;
   /** Stub mode only — real mode leaves the page. */
   onDone?: () => void;
 }) {
   const { loginWithSocial } = useAuth();
 
   const start = async (provider: SocialProvider) => {
+    try {
+      rememberSocialInvite(await checkInvite?.());
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "추천코드를 확인해 주세요.");
+      return;
+    }
     const choice = consents?.() ?? null;
     if (isSupabaseConfigured) {
       takePendingConsents();
@@ -108,6 +117,7 @@ export function SocialLoginButtons({
       if (!isSupabaseConfigured) onDone?.();
     } catch (err) {
       takePendingConsents();
+      rememberSocialInvite();
       toast.error(err instanceof Error ? err.message : "로그인을 시작하지 못했습니다.");
     }
   };

@@ -13,6 +13,7 @@ import { useOrders } from "@/components/OrdersProvider";
 import { useDeliverables } from "@/components/DeliverablesProvider";
 import { DeliverableModal } from "@/components/DeliverableModal";
 import { ActivePrograms } from "@/components/ActivePrograms";
+import { InvitePanel } from "@/components/InvitePanel";
 import { ProfileCard } from "@/components/ProfileCard";
 import { AccountSettings } from "@/components/AccountSettings";
 import { ChargeModal } from "@/components/ChargeModal";
@@ -121,6 +122,8 @@ export default function MyPage() {
               </div>
             )}
           </section>
+
+          <InvitePanel key={user?.id} />
 
           {/* AI 블로그 원고 작성 바로가기 */}
           <Link

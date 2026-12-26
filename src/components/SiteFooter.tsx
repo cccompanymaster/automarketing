@@ -99,6 +99,9 @@ export function SiteFooter({
           </div>
 
           <nav className="flex flex-wrap gap-x-2 text-sm font-medium text-slate-600">
+            <Link className="inline-flex min-h-11 items-center px-2 py-2 font-bold text-emerald-800" href="/app/">
+              안드로이드 앱 설치
+            </Link>
             <Link
               href="/tools/"
               className="inline-flex min-h-11 items-center px-2 py-2 transition hover:text-slate-900"

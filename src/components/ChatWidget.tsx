@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 
 // Floating consultation chat (guests and members). Typed questions are first
 // matched against the consultation FAQ (lib/chatFaq — works with no backend);
@@ -42,6 +43,11 @@ const answerOf = (f: ChatFaq, related: ChatFaq[] = []): Msg => ({
 });
 
 export function ChatWidget() {
+  const path = usePathname();
+  return path === "/app/" || path === "/app" ? null : <ChatPanel />;
+}
+
+function ChatPanel() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([GREETING]);
   const [input, setInput] = useState("");

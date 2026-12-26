@@ -42,6 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8, lastModified: SERVICE_LASTMOD[slug],
     })),
     // Store opened to guests / FAQ page added on these dates (real changes, not freshness bait).
+    { url: `${SITE_URL}/app/`, priority: 0.6, lastModified: "2026-12-26" },
     { url: `${SITE_URL}/pricing/`, priority: 0.9, lastModified: "2026-12-21" },
     { url: `${SITE_URL}/tools/blog-writer/`, priority: 0.7 },
     ...storeProducts(PRICING).map((p) => ({

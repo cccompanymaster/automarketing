@@ -4,6 +4,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ReadingPath } from "@/components/ReadingPath";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
@@ -109,6 +110,7 @@ export function CalcShell({
             </section>
           )}
 
+          <ReadingPath topic={slug} />
           <div className="print:hidden">
             <CalcComments slug={slug} />
           </div>

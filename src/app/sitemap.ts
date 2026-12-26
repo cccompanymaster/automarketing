@@ -26,8 +26,8 @@ const SERVICE_LASTMOD: Record<string, string | undefined> = {
   cafe: "2026-12-11",
   daangn: "2026-12-11",
   "ai-influencer": "2026-12-11",
-  "place-map": "2026-12-11",
-  "blog-pack": "2026-12-11",
+  "place-map": "2026-12-25",
+  "blog-pack": "2026-12-25",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -51,12 +51,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     // lastmod only where we know the real change date (no fake freshness).
     { url: `${SITE_URL}${CALC_HUB_PATH}`, priority: 0.8, lastModified: CALC_REVIEWED_AT },
-    ...CALCULATORS.map((c) => ({ url: `${SITE_URL}${c.path}`, priority: 0.7, lastModified: CALC_REVIEWED_AT })),
+    ...CALCULATORS.map((c) => ({ url: `${SITE_URL}${c.path}`, priority: 0.7, lastModified: ["payroll", "startup-cost", "startup-runway"].includes(c.slug) ? [CALC_REVIEWED_AT, "2026-12-25"].sort().pop() : CALC_REVIEWED_AT })),
     { url: `${SITE_URL}/tools/rates/`, priority: 0.8, lastModified: CALC_REVIEWED_AT },
     ...postEntries(BLOG),
     ...postEntries(COLUMN),
     { url: `${SITE_URL}/terms/`, priority: 0.2, lastModified: TERMS.updatedAt },
-    { url: `${SITE_URL}/faq/`, priority: 0.6, lastModified: "2026-12-06" },
+    { url: `${SITE_URL}/faq/`, priority: 0.6, lastModified: "2026-12-25" },
     { url: `${SITE_URL}${NOTICE_PATH}`, priority: 0.3, lastModified: NOTICES[0]?.date },
     ...NOTICES.map((n) => ({ url: `${SITE_URL}${NOTICE_PATH}${n.slug}/`, priority: 0.3, lastModified: n.date })),
     { url: `${SITE_URL}/privacy/`, priority: 0.2, lastModified: PRIVACY.updatedAt },
@@ -67,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 function postEntries(c: Collection): MetadataRoute.Sitemap {
   const posts = getPublishedPosts(c);
   if (posts.length === 0) return [];
-  const newest = posts.map((p) => p.dateModified).sort().pop();
+  const newest = ["2026-12-25", ...posts.map((p) => p.dateModified)].sort().pop();
   return [
     { url: `${SITE_URL}${c.path}`, priority: 0.7, lastModified: newest },
     ...posts.map((p) => ({ url: `${SITE_URL}${c.path}${p.slug}/`, priority: 0.7, lastModified: p.dateModified })),

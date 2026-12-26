@@ -74,6 +74,21 @@ export default async function NoticePage({ params }: { params: Promise<{ slug: s
               </div>
             </details>
           )}
+          {NOTICES.length > 1 && (
+            <nav aria-label="다른 공지사항" className="mt-10 border-t border-slate-200 pt-6">
+              <h2 className="font-bold text-slate-900">다른 공지사항</h2>
+              <ul className="mt-3 space-y-2">
+                {NOTICES.filter((other) => other.slug !== slug).slice(0, 3).map((other) => (
+                  <li key={other.slug}>
+                    <Link href={`${NOTICE_PATH}${other.slug}/`} prefetch={false} className="inline-flex min-h-10 items-center gap-3 text-sm text-emerald-800 hover:underline">
+                      <time className="shrink-0 text-xs text-slate-600" dateTime={other.date}>{other.date}</time>
+                      {other.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </article>
       </main>
       <SiteFooter />

@@ -1,6 +1,9 @@
 name: Marketing Ark Android
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/pensive-fermat-MZ94X]
+    paths: ['android/**']
 permissions:
   contents: read
 jobs:

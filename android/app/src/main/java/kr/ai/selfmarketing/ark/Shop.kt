@@ -19,6 +19,7 @@ data class Product(val name:String,val section:String,val summary:String,val pic
     fun check(values:Map<String,String>):String? {
         for (f in fields) {
             val v=values[f.key].orEmpty().trim()
+            if(v.length > (if(f.type=="textarea") 1000 else 300)) return "‘${f.label}’ 항목이 너무 길어요."
             if(f.required && v.isBlank()) return "‘${f.label}’ 항목을 입력해 주세요."
             if(v.isNotEmpty() && f.choices.isNotEmpty() && v !in f.choices) return "‘${f.label}’ 항목을 확인해 주세요."
             if(v.isNotBlank() && f.type=="url" && !Regex("https?://[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}(/[^ ]*)?").matches(v)) return "https://로 시작하는 전체 주소를 입력해 주세요."
@@ -91,6 +92,10 @@ private class StoreApi {
                 r.getLong("amount_cash"),r.optInt("qty",1),when(r.getString("status")){"received"->"접수";"in_progress"->"제작 중";"done"->"완료";"canceled"->"취소";else->"확인 중"})
         })
     }
+    suspend fun invite(s:Session):String? {
+        val result=JSONObject(call("/rest/v1/rpc/my_referral",s,JSONObject()))
+        return result.optString("code").takeIf { it.matches(Regex("[A-F0-9]{10}")) }
+    }
     suspend fun order(s:Session,p:Product,qty:Int,request:String,key:String){
         require(qty in p.min..100000 && (qty-p.min)%p.step==0 && (p.unit.isNotEmpty()||qty==1))
         val data=JSONObject().put("p_product_name",p.name).put("p_amount",p.price*qty).put("p_qty",qty)
@@ -104,6 +109,10 @@ private class StoreApi {
 }
 
 class ShopModel(app:Application):AndroidViewModel(app){
+    var inviteCode by mutableStateOf<String?>(null)
+        private set
+    var orderAccepted by mutableStateOf(false)
+    var signInComplete by mutableStateOf(false)
     val draft=mutableStateMapOf<String,String>()
     val catalog=products(app)
     val connected=BuildConfig.API_URL.isNotEmpty() && BuildConfig.PUBLIC_CLIENT.isNotEmpty()
@@ -130,13 +139,19 @@ class ShopModel(app:Application):AndroidViewModel(app){
             finally{busy=false}
         }
     }
-    private fun clear(){draft.clear();session=null;loggedIn=false;account=null}
-    fun signIn(email:String,password:String,done:()->Unit)=launch{
+    private fun clear(){draft.clear();inviteCode=null;orderAccepted=false;signInComplete=false;session=null;loggedIn=false;account=null}
+    fun signIn(email:String,password:String)=launch{
         if(!connected)throw ShopError("회원 서버 연결이 필요한 테스트 빌드예요.")
         val s=api.login(email,password)
         session=s;loggedIn=true
-        done()
+        signInComplete=true
         account=api.account(s)
+        // Invitation availability must never block checkout or sign-in.
+        viewModelScope.launch {
+            try { val value=api.invite(s); if(session===s)inviteCode=value }
+            catch(e:CancellationException){ throw e }
+            catch(_:Exception){ /* Fall back to sharing the installation URL only. */ }
+        }
     }
     fun signOut(){
         if(busy)return
@@ -145,7 +160,7 @@ class ShopModel(app:Application):AndroidViewModel(app){
         viewModelScope.launch{runCatching{api.logout(s)}}
     }
     fun refresh()=launch{session?.let{account=api.account(it)}}
-    fun submit(p:Product,qty:Int,values:Map<String,String>,done:()->Unit)=launch{
+    fun submit(p:Product,qty:Int,values:Map<String,String>)=launch{
         val s=session?:throw ShopError("먼저 로그인해 주세요.")
         p.check(values)?.let{throw ShopError(it)}
         val text=p.request(values)
@@ -156,14 +171,22 @@ class ShopModel(app:Application):AndroidViewModel(app){
         api.order(s,p,qty,text,key)
         attempts.edit().remove(fingerprint).apply()
         account=null
-        done()
+        draft.keys.filter { it.startsWith(p.name+":") }.forEach { draft.remove(it) }
+        orderAccepted=true
         message="주문을 접수했어요."
-        account=api.account(s)
+        try { account=api.account(s) }
+        catch(e:CancellationException){throw e}
+        catch(_:Exception){message="주문 접수 완료 · 다시 주문하지 마세요. 내 주문을 새로고침해 주세요."}
     }
     fun settle(receipts:List<Pair<String,String>>)=launch{
         val s=session?:throw ShopError("결제하신 계정으로 로그인하고 구매 복원을 눌러 주세요.")
-        for((token,sku) in receipts)api.confirm(s,token,sku)
+        var failed=0
+        for((token,sku) in receipts){
+            try { api.confirm(s,token,sku) }
+            catch(e:CancellationException){throw e}
+            catch(_:Exception){failed++}
+        }
         account=api.account(s)
-        message="충전 확인이 끝났어요. 보유 캐시를 확인해 주세요."
+        message=if(failed==0)"충전 확인이 끝났어요. 보유 캐시를 확인해 주세요." else "확인하지 못한 결제가 "+failed+"건 있어요. 구매 복원을 다시 눌러 주세요."
     }
 }

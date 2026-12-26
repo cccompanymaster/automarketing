@@ -53,7 +53,7 @@ import java.util.UUID
                 lineHeight=34.sp,fontSize=26.sp,letterSpacing=(-1).sp)
             Spacer(Modifier.height(3.dp))
             Button(onClick=charge,colors=ButtonDefaults.buttonColors(containerColor=mint,contentColor=forest),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=16.dp,vertical=10.dp)){
-                Icon(Icons.Rounded.Add,null,Modifier.size(19.dp));Spacer(Modifier.width(5.dp));Text("캐시 충전",fontWeight=bold)
+                Text(if(BuildConfig.PLAY_READY)"캐시 충전" else "캐시 이용 안내",fontWeight=bold)
             }
         }
     }
@@ -85,6 +85,7 @@ import java.util.UUID
                 }
             }
         }}
+        InviteCard(shop.inviteCode)
         BoxCard{
             val done=vm.plan.count{it.done}
             Row(verticalAlignment=Alignment.CenterVertically){H("오늘 할 일");Spacer(Modifier.width(8.dp));Text("$done / ${vm.plan.size}",color=green,fontWeight=bold);Spread();IconButton(onClick={add=true}){Icon(Icons.Rounded.Add,"할 일 추가")}}
@@ -127,18 +128,19 @@ import java.util.UUID
     OutlinedTextField(value,edit,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),label={Text(label)},singleLine=!multi,
         minLines=if(multi)3 else 1,placeholder={if(hint.isNotBlank())Text(hint)},keyboardOptions=KeyboardOptions(keyboardType=if(number)KeyboardType.Number else KeyboardType.Text))
 }
-@Composable fun Login(shop:ShopModel,done:()->Unit){
+@Composable fun Login(shop:ShopModel){
     var email by remember{mutableStateOf("")}
     var pw by remember{mutableStateOf("")}
     Stack{
         BoxCard{
             Image(painterResource(R.drawable.ark),null,Modifier.size(53.dp))
             H("기존 회원으로 로그인")
+            Hint("처음이세요? 설치 안내 페이지에서 이메일로 가입한 뒤 이곳에서 로그인해 주세요.")
             Hint("마케팅방주에 등록한 이메일 계정으로 로그인하면 웹에서 사용하던 캐시와 주문 내역을 확인할 수 있어요.")
             if(!shop.connected)Hint("현재 테스트 빌드에서는 회원 서버 연결이 꺼져 있어요.",red)
             OutlinedTextField(email,{email=it},enabled=shop.connected,label={Text("이메일")},modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Email),singleLine=true)
             OutlinedTextField(pw,{pw=it},enabled=shop.connected,label={Text("비밀번호")},modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),visualTransformation=PasswordVisualTransformation(),singleLine=true)
-            CTA("로그인",shop.connected && email.contains('@') && pw.isNotEmpty()&&!shop.busy){shop.signIn(email,pw,done);pw=""}
+            CTA("로그인",shop.connected && email.contains('@') && pw.isNotEmpty()&&!shop.busy){shop.signIn(email,pw);pw=""}
         }
         Hint("로그인 정보는 기기에 저장하지 않아요. 비회원도 상품 둘러보기, 손익 계산, 칼럼을 이용할 수 있어요.")
     }

@@ -113,6 +113,7 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
     var reading by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf("")}
     var next by rememberSaveable{mutableStateOf("")}
+    var shortage by rememberSaveable{mutableLongStateOf(0L)}
     var backTo by rememberSaveable{mutableStateOf("")}
     val holder=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val snackbar=remember{SnackbarHostState()}
@@ -126,6 +127,12 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
         page!=""->show("")
         else->root(0)
     }}
+    LaunchedEffect(shop.signInComplete){
+        if(shop.signInComplete){ show(next); next=""; shop.signInComplete=false }
+    }
+    LaunchedEffect(shop.orderAccepted){
+        if(shop.orderAccepted){root(2);shop.orderAccepted=false}
+    }
     LifecycleResumeEffect(Unit){vm.checkDate();billing.restore(true);onPauseOrDispose{}}
     DisposableEffect(Unit){onDispose{billing.close()}}
     LaunchedEffect(shop.loggedIn){if(shop.loggedIn)billing.start()}
@@ -148,9 +155,9 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
                 if(page=="상품 신청" && !shop.loggedIn && !shop.connected) Text("테스트 빌드 · 상품 확인과 신청서 작성이 가능합니다.",Modifier.fillMaxWidth().background(mint).padding(12.dp),color=forest,fontSize=13.sp)
                 holder.SaveableStateProvider(if(page.isEmpty())"tab$tab" else page){
                     when(page){
-                        "상품 신청"->OrderPage(shop,shop.catalog[selected],{auth("상품 신청")},{backTo="상품 신청";auth("캐시 충전")},{root(2)})
-                        "캐시 충전"->ChargePage(shop,billing){auth("캐시 충전")}
-                        "로그인"->Login(shop){show(next);next=""}
+                        "상품 신청"->OrderPage(shop,shop.catalog[selected],{auth("상품 신청")},{missing->shortage=missing;backTo="상품 신청";holder.removeState("캐시 충전");auth("캐시 충전")})
+                        "캐시 충전"->ChargePage(shop,billing,if(backTo=="상품 신청")shortage else 0L){auth("캐시 충전")}
+                        "로그인"->Login(shop)
                         "칼럼 읽기"->ArticlePage(vm,vm.articles.first{it.id==reading})
                         "손익 계산기","기록 수정"->Calculator(vm,editId){root(3)}
                         "설정"->Settings(vm,shop){root(0)}

@@ -5,6 +5,8 @@ import androidx.compose.runtime.*
 import com.android.billingclient.api.*
 
 val cashPacks = listOf(1000,10000,30000,50000,100000,149000,300000).associateBy { "ark_cash_$it" }
+fun recommendedPack(shortage:Long):String =
+    if(shortage<=0)"ark_cash_10000" else cashPacks.entries.firstOrNull{it.value>=shortage}?.key?:cashPacks.keys.last()
 class PlayCash(private val host:Activity,private val shop:ShopModel) {
     private val ok=BillingClient.BillingResponseCode.OK
     private val client by lazy {
@@ -43,7 +45,8 @@ class PlayCash(private val host:Activity,private val shop:ShopModel) {
     }
     fun restore(silent:Boolean=false){
         if(!BuildConfig.PLAY_READY||!shop.loggedIn||shop.busy)return
-        if(!client.isReady){if(!started)start();return}
+        if(!client.isReady&&!started){start();return}
+        // Let BillingClient auto-reconnect on the next API call.
         client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()){r,items->
             if(r.responseCode==ok)process(items,silent) else if(!silent)shop.message="구매 내역을 불러올 수 없어요."
         }
@@ -62,7 +65,8 @@ class PlayCash(private val host:Activity,private val shop:ShopModel) {
     fun buy(sku:String){
         val id=shop.playId?:return
         val d=details[sku]?:return
-        if(!BuildConfig.PLAY_READY||shop.busy||!client.isReady)return
+        if(!BuildConfig.PLAY_READY||shop.busy)return
+        if(!client.isReady){shop.message="Google Play 연결을 다시 확인하고 있어요. 잠시 후 시도해 주세요.";restore(true);return}
         val item=BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d)
         d.oneTimePurchaseOfferDetails?.offerToken?.let{item.setOfferToken(it)}
         val params=BillingFlowParams.newBuilder().setObfuscatedAccountId(id).setProductDetailsParamsList(listOf(item.build())).build()

@@ -58,8 +58,8 @@ class InstalledReleaseTest {
         checkNotNull(find("로그인 후 신청하기"))
         runner.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
         tap("홈")
-        tap("캐시 충전")
-        checkNotNull(find("11,000원"))
+        tap("캐시 이용 안내")
+        checkNotNull(find("캐시 이용 안내"))
         fun scrollable(node:AccessibilityNodeInfo): AccessibilityNodeInfo? {
             if(node.isScrollable)return node
             for(i in 0 until node.childCount)node.getChild(i)?.let{scrollable(it)}?.let{return it}
@@ -71,6 +71,6 @@ class InstalledReleaseTest {
             SystemClock.sleep(400)
         }
         checkNotNull(find("Google Play 상품 등록 전입니다. 결제할 수 없어요."))
-        checkNotNull(find("구매 복원"))
+        checkNotNull(find("로그인하고 잔액 보기"))
     }
 }

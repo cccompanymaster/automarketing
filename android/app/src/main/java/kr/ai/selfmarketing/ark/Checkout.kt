@@ -38,9 +38,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import java.time.*
 import java.util.UUID
 
-@Composable fun OrderPage(shop:ShopModel,p:Product,login:()->Unit,charge:()->Unit,accepted:()->Unit){
+@Composable fun OrderPage(shop:ShopModel,p:Product,login:()->Unit,charge:(Long)->Unit){
     val values=shop.draft
-    var qty by rememberSaveable(p.name){mutableIntStateOf(p.min)}
+    val quantityKey=p.name+":#qty"
+    val qty=values[quantityKey]?.toIntOrNull()?:p.min
     val cost=p.price*qty
     val balance=shop.account?.balance
     var confirm by remember{mutableStateOf(false)}
@@ -54,9 +55,9 @@ import java.util.UUID
                 Row(verticalAlignment=Alignment.CenterVertically){
                     Text(p.price.won()+" 캐시",fontWeight=bold,color=green,fontSize=18.sp);Spread()
                     if(p.unit.isNotBlank()){
-                        IconButton(enabled=qty>p.min&&!shop.busy,onClick={qty-=p.step}){Icon(Icons.Rounded.Remove,"수량 줄이기")}
+                        IconButton(enabled=qty>p.min&&!shop.busy,onClick={values[quantityKey]=(qty-p.step).toString()}){Icon(Icons.Rounded.Remove,"수량 줄이기")}
                         Text(qty.toString(),fontWeight=bold)
-                        IconButton(enabled=qty+p.step<=100000&&!shop.busy,onClick={qty+=p.step}){Icon(Icons.Rounded.Add,"수량 늘리기")}
+                        IconButton(enabled=qty+p.step<=100000&&!shop.busy,onClick={values[quantityKey]=(qty+p.step).toString()}){Icon(Icons.Rounded.Add,"수량 늘리기")}
                     }
                 }
                 Hint(if(p.unit=="월 1회")"한 달 단위로 신청해요. 자동 결제되지 않아요." else "최소 ${p.min}건 · 충전할 때 부가세 포함")
@@ -71,7 +72,11 @@ import java.util.UUID
                     if(f.choices.isNotEmpty()){
                         Text(name,fontWeight=bold)
                         f.choices.forEach{c->Row(Modifier.fillMaxWidth().clickable{values[field]=c;error=""},verticalAlignment=Alignment.CenterVertically){RadioButton(v==c,{values[field]=c;error=""});Text(c,fontSize=15.sp)}}
-                    }else SheetText(name,v,{values[field]=it.take(if(f.type=="textarea")1000 else 160);error=""},f.hint,f.type=="textarea")
+                    }else {
+                        val limit=if(f.type=="textarea")1000 else 300
+                        SheetText(name,v,{if(!shop.busy){values[field]=it;error=""}},f.hint,f.type=="textarea")
+                        if(v.length>limit) Hint("입력한 "+v.length+"자를 "+limit+"자 이내로 줄여 주세요.",red)
+                    }
                 }
             }
             Hint("신청 시 입력한 내용은 노아데이터베이스가 주문 접수와 제작에 사용합니다. 자세한 내용은 설정의 개인정보처리방침을 확인해 주세요.")
@@ -85,23 +90,36 @@ import java.util.UUID
             when{
                 !shop.loggedIn->CTA("로그인 후 신청하기",!shop.busy,login)
                 balance==null->CTA("잔액 다시 확인",!shop.busy){shop.refresh()}
-                balance<cost->CTA("캐시 충전하기",!shop.busy,charge)
+                balance<cost && !BuildConfig.PLAY_READY->Hint("현재 앱에서는 새로 충전할 수 없어요. 보유 캐시 안에서 주문해 주세요.",red)
+                balance<cost->CTA("캐시 충전하기",!shop.busy){charge(cost-balance)}
                 else->CTA("신청 내용 확인",!shop.busy){error=p.check(form).orEmpty();if(error.isEmpty())confirm=true}
             }
         }
         if(confirm)Confirm("주문을 신청할까요?","${p.name} · ${qty}건\n보유 캐시에서 ${cost.won()}캐시가 즉시 차감됩니다.\n신청 후 잔액 ${((balance?:0)-cost).won()}캐시","주문 확정",{confirm=false}){
-            confirm=false;shop.submit(p,qty,form,{values.clear();accepted()})
+            confirm=false;shop.submit(p,qty,form)
         }
     }
 }
-@Composable fun ChargePage(shop:ShopModel,billing:PlayCash,login:()->Unit){
-    var selected by rememberSaveable{mutableStateOf("ark_cash_10000")}
+@Composable fun ChargePage(shop:ShopModel,billing:PlayCash,shortage:Long,login:()->Unit){
+    var selected by rememberSaveable(shortage){mutableStateOf(recommendedPack(shortage))}
     val price=billing.details[selected]?.oneTimePurchaseOfferDetails?.formattedPrice
     Stack{
         BoxCard{
             Hint("보유 캐시")
             H(if(!shop.loggedIn)"로그인 후 확인" else shop.account?.let{it.balance.won()+" 캐시"}?:"잔액 확인 중")
             Hint("1캐시 = 공급가 1원 · 결제 금액은 부가세 10% 포함")
+        }
+        if(!BuildConfig.PLAY_READY){
+            H("캐시 이용 안내")
+            Hint("Google Play 상품 등록 전입니다. 결제할 수 없어요.")
+            Hint("기존 회원은 보유 캐시로 주문할 수 있어요. 주문 확정 시 실제 캐시가 차감됩니다.")
+            if(!shop.loggedIn) CTA("로그인하고 잔액 보기",click=login)
+            return@Stack
+        }
+        if(shortage>0){
+            Hint("주문에 "+shortage.won()+" 캐시가 더 필요해요.")
+            val rest=shortage-(cashPacks[selected]?:0)
+            if(rest>0)Hint("선택한 금액을 충전해도 "+rest.won()+" 캐시가 부족해요.",red)
         }
         H("충전할 금액을 선택하세요")
         Column(verticalArrangement=Arrangement.spacedBy(8.dp)){

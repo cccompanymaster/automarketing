@@ -78,14 +78,17 @@ export function ChargeRequests({ refreshKey }: { refreshKey: number }) {
       <h3 className="text-xs font-semibold text-slate-400">무통장입금 충전 신청</h3>
       {hasPending && (
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
-          입금 계좌: <b>{acct.bank} {acct.number}</b> ({acct.holder}) — 보내는 분 이름을 아래 신청의 <b>입금자</b>와 똑같이 적어 주세요. 입금 확인 후 캐시가 적립돼요.
+          입금 계좌: <b>{acct.bank} {acct.number}</b> ({acct.holder}) — 아래 신청의 <b>보내실 금액</b>과 <b>입금자</b> 이름을 똑같이 맞춰 보내 주세요. 부가세가 포함된 금액이에요.
         </p>
       )}
       <ul className="mt-2 divide-y divide-slate-50">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
             <div className="min-w-0">
-              <span className="font-semibold text-slate-700">{formatKrw(r.amount)}</span>
+              <span className="font-semibold text-slate-700">
+                {r.status === "pending" && "보내실 금액 "}
+                {formatKrw(r.amount)}
+              </span>
               <span className="ml-1 text-xs text-slate-400">→ {r.cashAmount.toLocaleString("ko-KR")}캐시</span>
               <span className="ml-2 text-xs text-slate-400">
                 입금자 {r.depositor} · {RECEIPT_LABEL[r.receiptType]}

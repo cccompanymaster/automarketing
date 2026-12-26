@@ -1,4 +1,5 @@
--- 무통장입금 자동 확인 (applied as migration "bank_auto_confirm").
+-- 무통장입금 자동 확인 (applied as migrations "bank_auto_confirm" and
+-- "bank_deposit_amount_mismatch").
 --
 -- The owner's Android phone forwards 케이뱅크 app notifications to the
 -- bank-deposit Edge Function, which parses them and calls ingest_bank_deposit().
@@ -124,6 +125,7 @@ declare
   v_ids    uuid[];
   v_repeat boolean;
   v_name_only boolean := false;
+  v_wrong_amount boolean := false;
   v_status text;
   v_reason text;
 begin
@@ -161,11 +163,20 @@ begin
        and lower(public.deposit_name_base(depositor)) = any (v_words);
     v_name_only := v_ids is not null;
   end if;
+  -- 3) right code, wrong amount (usually the VAT left out): name the request.
+  if v_ids is null then
+    select array_agg(id) into v_ids from public.charge_requests
+     where status = 'pending' and created_at > now() - interval '14 days'
+       and depositor ~ '[0-9]{2,3}$' and lower(depositor) = any (v_words);
+    v_wrong_amount := v_ids is not null;
+  end if;
 
   if coalesce(array_length(v_ids, 1), 0) = 1 then
     select * into r from public.charge_requests where id = v_ids[1] for update;
     if r.status <> 'pending' then
       v_status := 'unmatched'; v_reason := 'no_request';
+    elsif v_wrong_amount then
+      v_status := 'unmatched'; v_reason := 'amount_mismatch';
     elsif v_name_only then
       v_status := 'would_match'; v_reason := 'name_only';
     elsif not cfg.auto_confirm then
@@ -195,7 +206,7 @@ begin
   values (p_amount, left(p_raw, 500), v_hash, v_status, v_reason, r.id);
 
   return jsonb_build_object('status', v_status, 'reason', v_reason, 'amount', p_amount,
-                            'depositor', r.depositor, 'cashAmount', r.cash_amount,
+                            'depositor', r.depositor, 'cashAmount', r.cash_amount, 'requestAmount', r.amount,
                             'email', (select email from auth.users where id = r.user_id));
 end $$;
 
@@ -214,7 +225,7 @@ begin
       'deposits', coalesce((
         select jsonb_agg(d order by d."receivedAt" desc) from (
           select b.id, b.received_at as "receivedAt", b.amount, b.raw, b.status, b.reason,
-                 c.depositor, c.status as "requestStatus"
+                 c.depositor, c.status as "requestStatus", c.amount as "requestAmount"
             from public.bank_deposits b
             left join public.charge_requests c on c.id = b.charge_request_id
            order by b.received_at desc limit 20) d), '[]'::jsonb))

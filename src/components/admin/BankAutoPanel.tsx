@@ -6,11 +6,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  DEPOSIT_LABEL,
   adminBankAuto,
   adminRotateBankToken,
   adminSetBankAuto,
   bankNotifyUrl,
+  depositLabel,
   depositReason,
   type BankAuto,
   type DepositStatus,
@@ -192,9 +192,9 @@ export function BankAutoPanel({ onRefresh }: { onRefresh?: () => void }) {
                 <span className="text-xs tabular-nums text-slate-500">{when(d.receivedAt)}</span>
                 <span className="font-bold tabular-nums text-slate-800">{d.amount ? formatKrw(d.amount) : "금액 확인 필요"}</span>
                 {d.depositor && <span className="text-xs text-slate-600">신청 입금자 {d.depositor}</span>}
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${TONE[d.status]}`}>{DEPOSIT_LABEL[d.status]}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${d.reason === "amount_mismatch" ? TONE.would_match : TONE[d.status]}`}>{depositLabel(d)}</span>
                 <span className="text-xs text-slate-500">
-                  {d.status === "would_match" && d.requestStatus === "confirmed" ? "확인 완료" : depositReason(d.reason)}
+                  {d.status !== "credited" && d.requestStatus === "confirmed" ? "확인 완료" : depositReason(d)}
                 </span>
               </div>
               {d.raw && <p className="mt-1 whitespace-pre-line break-words text-xs text-slate-500">{d.raw}</p>}

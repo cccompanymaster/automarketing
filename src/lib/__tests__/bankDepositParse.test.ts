@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { depositLabel, depositReason } from "@/lib/bankAuto";
 import { parseNotification } from "../../../supabase/functions/bank-deposit/parse";
 
-// The real 케이뱅크 wording isn't known yet, so several plausible layouts are
-// covered. Add the real text here once the first notification has arrived.
+// The first case is the real 케이뱅크 layout (seen 2026-12-26, details replaced);
+// the others are plausible variants in case the app changes its wording.
 describe("bank notification parsing", () => {
   it.each([
+    "케이뱅크입금 110,000원\n박찬철27 | 사장님통장(1234)\n잔액 1,234,000원",
     "입금 110,000원\n박찬철27\n잔액 1,234,567원",
     "[케이뱅크] 입출금 알림\n박찬철27님이 110,000원을 입금했어요.",
     "케이뱅크 입금 110,000원 | 박찬철27 | 내 통장(7838) | 출금가능액 5,000,000원",
@@ -32,5 +34,13 @@ describe("bank notification parsing", () => {
     ["no 입금 wording", "박찬철27 110,000원"],
   ])("never treats %s as a deposit", (_, raw) => {
     expect(parseNotification(raw)).toMatchObject({ kind: "unclear", amount: null });
+  });
+});
+
+describe("deposit wording for the owner", () => {
+  it("says how much is missing when only the VAT was left out", () => {
+    const d = { status: "unmatched", reason: "amount_mismatch", amount: 10_000, requestAmount: 11_000 } as const;
+    expect(depositLabel(d)).toBe("금액이 달라요");
+    expect(depositReason(d)).toContain("11,000원보다 1,000원 적게");
   });
 });

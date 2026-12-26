@@ -199,7 +199,7 @@ export function ChargeModal({
         </div>
         <p className="mt-1 text-xs text-slate-400">
           {withVat
-            ? "1캐시 = 1원 (부가세 별도) · 결제 금액에 부가세 10%가 더해져요"
+            ? "부가세 10%를 더한 금액을 내요 (1만 캐시 → 11,000원)"
             : "1원 = 1캐시 · 2026년 11월 6일부터는 충전 시 부가세 10%가 더해져요"}
         </p>
 
@@ -229,29 +229,51 @@ export function ChargeModal({
                 아래 계좌로 입금해 주시면 확인 후 캐시가 적립돼요. (영업일 기준 보통 1~2시간, 늦어도 다음 영업일)
               </p>
             </div>
-            {requested.depositor && (
-              <div className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900 ring-1 ring-amber-200">
-                <p className="text-xs font-semibold">보내는 분 이름(받는 통장 표시)을 이렇게 적어 주세요</p>
-                <div className="mt-1 flex items-center justify-between gap-3">
-                  <span className="text-xl font-extrabold">{requested.depositor}</span>
-                  <button
-                    type="button"
-                    onClick={() => copy(requested.depositor!, "입금자명")}
-                    className="min-h-9 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold hover:bg-amber-100"
-                  >
-                    복사
-                  </button>
+            <div className="divide-y divide-amber-200 rounded-xl bg-amber-50 px-4 text-amber-900 ring-1 ring-amber-200">
+              {[
+                {
+                  k: "보내실 금액",
+                  v: formatKrw(requested.pay),
+                  raw: String(requested.pay),
+                  note:
+                    requested.pay > requested.cash
+                      ? `${formatKrw(requested.cash)}이 아니에요. ${requested.cash.toLocaleString("ko-KR")}캐시에 부가세 ${formatKrw(requested.pay - requested.cash)}을 더한 금액이에요.`
+                      : "이 금액 그대로 보내 주세요.",
+                },
+                ...(requested.depositor
+                  ? [
+                      {
+                        k: "보내는 분 이름 (받는 통장 표시)",
+                        v: requested.depositor,
+                        raw: requested.depositor,
+                        note: "이름 뒤 숫자까지 똑같이 적어 주세요.",
+                      },
+                    ]
+                  : []),
+              ].map((row) => (
+                <div key={row.k} className="py-3">
+                  <p className="text-xs font-semibold">{row.k}</p>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <span className="num text-xl font-extrabold">{row.v}</span>
+                    <button
+                      type="button"
+                      onClick={() => copy(row.raw, row.k)}
+                      aria-label={`${row.k} 복사`}
+                      className="min-h-9 shrink-0 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold hover:bg-amber-100"
+                    >
+                      복사
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed">{row.note}</p>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed">이름 뒤 숫자까지 같으면 더 빨리 확인할 수 있어요.</p>
-              </div>
-            )}
+              ))}
+            </div>
             <dl className="divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200">
               {[
                 { k: "은행", v: acct.bank },
                 { k: "계좌번호", v: acct.number, copy: acct.number.replace(/\D/g, "") },
                 { k: "예금주", v: acct.holder },
-                { k: withVat ? "입금액 (부가세 포함)" : "입금액", v: formatKrw(requested.pay), copy: String(requested.pay) },
-                { k: "적립될 캐시", v: formatCash(requested.cash) },
+                { k: "들어올 캐시", v: formatCash(requested.cash) },
               ].map((row) => (
                 <div key={row.k} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <dt className="text-slate-500">{row.k}</dt>
@@ -272,7 +294,7 @@ export function ChargeModal({
             </dl>
             <p className="text-[11px] leading-relaxed text-slate-400">
               {requested.depositor
-                ? "입금자명을 바꾸지 못하고 보내셨어도 괜찮아요. 확인이 조금 늦어질 수 있어요."
+                ? "금액이나 이름을 다르게 보내셨다면 확인이 늦어질 수 있어요."
                 : "보내실 입금자명은 마이페이지의 충전 신청 내역에서 확인해 주세요."}{" "}
               신청 내역과 취소는 마이페이지에서 볼 수 있어요.{" "}
               <a href={COMPANY.kakaoChatUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-600 underline underline-offset-2">
@@ -318,7 +340,11 @@ export function ChargeModal({
                   }`}
                 >
                   {(p / 10000).toLocaleString("ko-KR")}만 캐시
-                  {withVat && <span className="block text-[11px] font-medium text-slate-400">{formatKrw(paymentForCash(p))}</span>}
+                  {withVat && (
+                    <span className="block text-[11px] font-medium text-slate-500">
+                      {formatKrw(paymentForCash(p))} {method === "bank" ? "입금" : "결제"}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -352,8 +378,8 @@ export function ChargeModal({
                 </div>
               )}
               <div className="flex items-center justify-between border-t border-slate-200 pt-1.5">
-                <dt className="font-semibold text-slate-700">결제 금액</dt>
-                <dd className="text-base font-extrabold text-slate-900">{formatKrw(pay)}</dd>
+                <dt className="font-semibold text-slate-700">{method === "bank" ? "보내실 금액" : "결제 금액"}</dt>
+                <dd className="text-lg font-extrabold text-slate-900">{formatKrw(pay)}</dd>
               </div>
             </dl>
 
@@ -363,7 +389,7 @@ export function ChargeModal({
                 <ul className="mt-1 space-y-0.5">
                   {pendingRequests.map((r) => (
                     <li key={r.id}>
-                      {formatKrw(r.amount)} · 입금자 {r.depositor} ·{" "}
+                      보내실 금액 <b>{formatKrw(r.amount)}</b> · 이름 <b>{r.depositor}</b> ·{" "}
                       {new Date(r.createdAt).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}
                     </li>
                   ))}

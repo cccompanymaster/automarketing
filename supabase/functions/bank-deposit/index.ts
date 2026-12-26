@@ -19,7 +19,7 @@ const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const won = (n: number) => `${Number(n).toLocaleString("ko-KR")}원`;
 
-type Result = { status: string; reason?: string | null; amount?: number; depositor?: string | null; cashAmount?: number | null; email?: string | null };
+type Result = { status: string; reason?: string | null; amount?: number; requestAmount?: number | null; depositor?: string | null; cashAmount?: number | null; email?: string | null };
 
 const REASON: Record<string, string> = {
   auto_off: "시험 모드라서 자동으로 충전하지 않았어요. 신청 내용과 맞으니 [입금 확인]을 눌러 주세요.",
@@ -67,10 +67,16 @@ async function mail(r: Result): Promise<void> {
   const title = done ? "입금 자동 확인 완료" : "입금 확인이 필요해요";
   const rows: [string, string][] = [
     ["입금액", won(r.amount ?? 0)],
+    ...(r.reason === "amount_mismatch" ? ([["신청 금액", won(r.requestAmount ?? 0)]] as [string, string][]) : []),
     ...(r.depositor ? ([["신청 입금자명", r.depositor], ["회원", r.email ?? "-"]] as [string, string][]) : []),
     ...(done ? ([["적립 캐시", `${Number(r.cashAmount ?? 0).toLocaleString("ko-KR")}캐시`]] as [string, string][]) : []),
   ];
-  const note = done ? "금액과 입금자명이 신청과 맞아서 캐시를 바로 적립했어요." : (REASON[r.reason ?? ""] ?? "관리자 페이지에서 확인해 주세요.");
+  const diff = (r.requestAmount ?? 0) - (r.amount ?? 0);
+  const note = done
+    ? "금액과 입금자명이 신청과 맞아서 캐시를 바로 적립했어요."
+    : r.reason === "amount_mismatch"
+      ? `입금자명은 맞지만 신청 금액보다 ${won(Math.abs(diff))} ${diff > 0 ? "적게" : "많이"} 들어왔어요. 충전하지 않았으니 고객에게 확인해 주세요.`
+      : (REASON[r.reason ?? ""] ?? "관리자 페이지에서 확인해 주세요.");
   const html = `<div style="font-family:Apple SD Gothic Neo,Malgun Gothic,sans-serif;max-width:480px">
   <h2 style="margin:0 0 12px;font-size:18px">${title}</h2>
   <table style="border-collapse:collapse;width:100%;font-size:14px">${rows

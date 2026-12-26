@@ -2,6 +2,7 @@
 // connection details and the latest deposit notifications. The matching itself
 // runs in the database (ingest_bank_deposit).
 
+import { formatKrw } from "@/lib/cash";
 import { getSupabase } from "@/lib/supabase";
 
 export type DepositStatus = "credited" | "would_match" | "unmatched" | "unclear";
@@ -15,6 +16,7 @@ export interface BankDeposit {
   reason: string | null;
   depositor: string | null;
   requestStatus: string | null;
+  requestAmount: number | null;
 }
 
 export interface BankAuto {
@@ -27,7 +29,7 @@ export interface BankAuto {
   deposits: BankDeposit[];
 }
 
-export const DEPOSIT_LABEL: Record<DepositStatus, string> = {
+const DEPOSIT_LABEL: Record<DepositStatus, string> = {
   credited: "자동 충전 완료",
   would_match: "신청과 일치 · 확인 필요",
   unmatched: "맞는 신청 없음",
@@ -44,7 +46,15 @@ const REASON: Record<string, string> = {
   ambiguous: "맞는 신청이 여러 건이에요",
   format: "내용을 직접 확인해 주세요",
 };
-export const depositReason = (reason: string | null): string => (reason && REASON[reason]) || "";
+export function depositReason(d: Pick<BankDeposit, "reason" | "amount" | "requestAmount">): string {
+  if (d.reason === "amount_mismatch" && d.amount && d.requestAmount) {
+    const diff = d.requestAmount - d.amount;
+    return `이름은 맞는데 신청 ${formatKrw(d.requestAmount)}보다 ${formatKrw(Math.abs(diff))} ${diff > 0 ? "적게" : "많이"} 들어왔어요`;
+  }
+  return (d.reason && REASON[d.reason]) || "";
+}
+export const depositLabel = (d: Pick<BankDeposit, "status" | "reason">): string =>
+  d.reason === "amount_mismatch" ? "금액이 달라요" : DEPOSIT_LABEL[d.status];
 
 const ERRORS: Record<string, string> = {
   forbidden: "관리자만 바꿀 수 있어요.",

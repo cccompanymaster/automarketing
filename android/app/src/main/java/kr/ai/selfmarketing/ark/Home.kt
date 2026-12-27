@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
@@ -109,7 +111,7 @@ import java.util.UUID
     var category by rememberSaveable{mutableStateOf("전체")}
     val items=shop.catalog.filter{category=="전체"||it.section==category}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(18.dp,2.dp,18.dp,24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        item{Chips(listOf("전체","디자인","콘텐츠","검색"),category){category=it}}
+        item{Chips(listOf("전체")+shop.catalog.map{it.section}.distinct(),category){category=it}}
         item{Hint("상품 ${items.size}개  ·  1캐시 = 공급가 1원, 충전 시 부가세 포함")}
         items(items,key={it.name}){p->
             Row(Modifier.fillMaxWidth().clip(corners).background(Color.White).clickable{open(p)}.padding(13.dp),verticalAlignment=Alignment.CenterVertically){
@@ -118,7 +120,7 @@ import java.util.UUID
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
                     Text(p.name,fontWeight=bold,lineHeight=23.sp,fontSize=16.sp)
                     Hint(p.summary)
-                    Text(p.price.won()+" 캐시"+if(p.min>1)" · 최소 ${p.min}건" else "",fontWeight=bold,color=green)
+                    Text(p.price.won()+" 캐시"+if(p.min>1)" · 최소 ${p.min}${p.counter}" else "",fontWeight=bold,color=green)
                 }
             }
         }
@@ -128,36 +130,116 @@ import java.util.UUID
     OutlinedTextField(value,edit,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(13.dp),label={Text(label)},singleLine=!multi,
         minLines=if(multi)3 else 1,placeholder={if(hint.isNotBlank())Text(hint)},keyboardOptions=KeyboardOptions(keyboardType=if(number)KeyboardType.Number else KeyboardType.Text))
 }
+private fun symbol(path:String,box:Float)=ImageVector.Builder("login",18.dp,18.dp,box,box).addPath(addPathNodes(path),fill=SolidColor(Color.Black)).build()
+// Same symbols and brand colours as the website's login buttons.
+private val kakaoSymbol by lazy{symbol("M12 3C6.48 3 2 6.58 2 11c0 2.83 1.84 5.31 4.6 6.72l-.94 3.44c-.08.3.26.54.52.37l4.12-2.72c.56.08 1.13.12 1.7.12 5.52 0 10-3.58 10-8S17.52 3 12 3Z",24f)}
+private val naverSymbol by lazy{symbol("M16.273 12.845 7.376 0H0v24h7.726V11.156L16.624 24H24V0h-7.727v12.845Z",24f)}
+@Composable private fun SocialButton(p:Social,enabled:Boolean,click:()->Unit){
+    val kakao=p==Social.KAKAO
+    val content=if(kakao)Color(0xd9000000) else Color.White
+    Button(onClick=click,enabled=enabled,shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth().heightIn(min=52.dp),
+        colors=ButtonDefaults.buttonColors(containerColor=if(kakao)Color(0xfffee500) else Color(0xff03a94d),contentColor=content)){
+        Icon(if(kakao)kakaoSymbol else naverSymbol,null,Modifier.size(if(kakao)18.dp else 16.dp),tint=if(kakao)Color.Black else Color.White)
+        Spacer(Modifier.width(9.dp));Text(p.label+" 로그인",fontWeight=bold,fontSize=16.sp)
+    }
+}
 @Composable fun Login(shop:ShopModel){
+    val context=LocalContext.current
     var email by remember{mutableStateOf("")}
     var pw by remember{mutableStateOf("")}
     Stack{
         BoxCard{
             Image(painterResource(R.drawable.ark),null,Modifier.size(53.dp))
-            H("기존 회원으로 로그인")
-            Hint("처음이세요? 설치 안내 페이지에서 이메일로 가입한 뒤 이곳에서 로그인해 주세요.")
-            Hint("마케팅방주에 등록한 이메일 계정으로 로그인하면 웹에서 사용하던 캐시와 주문 내역을 확인할 수 있어요.")
+            H("마케팅방주 계정으로 계속하기")
+            Hint("홈페이지에서 쓰던 계정으로 로그인하면 보유 캐시와 주문 내역이 그대로 보여요. 카카오·네이버는 처음이어도 바로 가입돼요.")
             if(!shop.connected)Hint("현재 테스트 빌드에서는 회원 서버 연결이 꺼져 있어요.",red)
+            for(p in Social.entries)SocialButton(p,shop.connected&&!shop.busy){
+                runCatching{context.startActivity(browserTab(shop.startSocial(p)))}.onFailure{shop.message="로그인 화면을 열 브라우저를 찾지 못했어요."}
+            }
+        }
+        BoxCard{
+            Text("이메일로 로그인",fontWeight=bold,fontSize=17.sp)
             OutlinedTextField(email,{email=it},enabled=shop.connected,label={Text("이메일")},modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Email),singleLine=true)
             OutlinedTextField(pw,{pw=it},enabled=shop.connected,label={Text("비밀번호")},modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password),visualTransformation=PasswordVisualTransformation(),singleLine=true)
             CTA("로그인",shop.connected && email.contains('@') && pw.isNotEmpty()&&!shop.busy){shop.signIn(email,pw);pw=""}
         }
-        Hint("로그인 정보는 기기에 저장하지 않아요. 비회원도 상품 둘러보기, 손익 계산, 칼럼을 이용할 수 있어요.")
+        Hint("비밀번호는 기기에 저장하지 않고, 로그인 유지에 필요한 정보만 암호화해 보관해요. 로그인하지 않아도 상품 둘러보기, 손익 계산, 칼럼을 이용할 수 있어요.")
     }
 }
-@Composable fun Orders(shop:ShopModel,login:()->Unit,charge:()->Unit,store:()->Unit){
+@Composable fun ConsentPage(shop:ShopModel){
+    var terms by rememberSaveable{mutableStateOf(false)}
+    var privacy by rememberSaveable{mutableStateOf(false)}
+    var marketing by rememberSaveable{mutableStateOf(false)}
+    var invite by rememberSaveable{mutableStateOf("")}
+    var reading by remember{mutableStateOf(false)}
+    val open=opener(shop)
+    @Composable fun Line(label:String,required:Boolean,value:Boolean,set:(Boolean)->Unit,view:()->Unit){
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).toggleable(value,role=Role.Checkbox,onValueChange=set),verticalAlignment=Alignment.CenterVertically){
+            Checkbox(value,null,Modifier.padding(12.dp))
+            Text((if(required)"[필수] " else "[선택] ")+label,Modifier.weight(1f),fontSize=15.sp,lineHeight=21.sp)
+            TextButton(onClick=view){Text("보기")}
+        }
+    }
+    Stack{
+        BoxCard{
+            H("처음 오셨네요! 약관에 동의해 주세요")
+            Hint("필수 항목에 동의하면 가입이 끝나요. 선택 항목은 동의하지 않아도 모든 기능을 쓸 수 있어요.")
+            Line("이용약관 동의",true,terms,{terms=it}){open(SITE+"/terms/")}
+            Line("개인정보 수집·이용 동의",true,privacy,{privacy=it}){open(SITE+"/privacy/")}
+            Line("마케팅 활용 및 정보 수신 동의",false,marketing,{marketing=it}){reading=true}
+            SheetText("추천코드 (있으면)",invite,{invite=it.take(12)},"예: ABCDEF1234")
+        }
+        CTA("동의하고 시작하기",terms&&privacy&&!shop.busy){shop.agree(Consent(terms,privacy,marketing),invite)}
+        TextButton(onClick={shop.decline()},enabled=!shop.busy,modifier=Modifier.fillMaxWidth()){Text("동의하지 않고 로그아웃",color=grey)}
+    }
+    if(reading)AlertDialog(onDismissRequest={reading=false},title={Text("마케팅 활용 및 정보 수신 동의 (선택)",fontWeight=bold,fontSize=18.sp)},
+        text={Column(Modifier.verticalScroll(rememberScrollState())){Text(shop.legal.getString("marketing"),fontSize=14.sp,lineHeight=22.sp)}},
+        confirmButton={TextButton(onClick={reading=false}){Text("닫기")}})
+}
+@Composable fun Orders(shop:ShopModel,login:()->Unit,charge:()->Unit,store:()->Unit,read:(String)->Unit){
     val a=shop.account
     Stack{
         Balance(shop,charge)
+        if(a!=null&&a.works.isNotEmpty()){
+            H("받은 결과물")
+            a.works.forEach{w->
+                Row(Modifier.fillMaxWidth().clip(corners).background(Color.White).clickable{read(w.id)}.padding(18.dp),verticalAlignment=Alignment.CenterVertically){
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){Text(w.title,fontSize=16.sp,fontWeight=bold);Hint(w.date+" 도착")}
+                    Icon(Icons.Rounded.ChevronRight,"내용 보기",tint=grey)
+                }
+            }
+        }
         H("최근 주문")
         when{
-            !shop.loggedIn->BoxCard{Hint("로그인하면 주문 접수부터 제작 완료까지 확인할 수 있어요.");CTA("로그인하고 확인",click=login)}
+            !shop.loggedIn->BoxCard{Hint("로그인하면 주문 접수부터 제작 완료까지, 도착한 결과물도 바로 볼 수 있어요.");CTA("로그인하고 확인",click=login)}
             a==null->BoxCard{Hint("회원 정보를 불러와 주세요.");CTA("다시 불러오기",!shop.busy){shop.refresh()}}
             a.orders.isEmpty()->BoxCard{Hint("아직 주문한 상품이 없어요.");CTA("스토어 둘러보기",click=store)}
             else->a.orders.forEach{o->BoxCard{
                 Row{Text(o.date,color=grey);Spread();Text(o.state,color=green,fontWeight=bold)}
-                Text(o.title,fontSize=18.sp,fontWeight=bold);Hint("${o.qty}건  ·  ${o.amount.won()} 캐시")
+                Text(o.title,fontSize=18.sp,fontWeight=bold);Hint("수량 ${o.qty.won()}  ·  ${o.amount.won()} 캐시")
             }}
         }
     }
+}
+/** One delivered manuscript or material, with its links live and the whole text copyable. */
+@Composable fun WorkPage(shop:ShopModel,w:Work?){
+    val context=LocalContext.current
+    Stack{
+        if(w==null){BoxCard{Hint("결과물을 다시 불러와 주세요.");CTA("다시 불러오기",!shop.busy){shop.refresh()}};return@Stack}
+        H(w.title);Hint(w.date+" 도착")
+        CTA("내용 전체 복사"){
+            context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText(w.title,w.body))
+            shop.message="복사했어요. 원하는 곳에 붙여 넣어 주세요."
+        }
+        BoxCard{androidx.compose.foundation.text.selection.SelectionContainer{Text(linked(w.body),fontSize=16.sp,lineHeight=26.sp)}}
+    }
+}
+fun linked(body:String)=buildAnnotatedString{
+    var at=0
+    for(m in Regex("https?://[^\\s<>\"']+").findAll(body)){
+        append(body.substring(at,m.range.first))
+        withLink(LinkAnnotation.Url(m.value,TextLinkStyles(SpanStyle(color=green,textDecoration=TextDecoration.Underline)))){append(m.value)}
+        at=m.range.last+1
+    }
+    append(body.substring(at))
 }

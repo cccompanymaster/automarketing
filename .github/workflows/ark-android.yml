@@ -40,3 +40,41 @@ jobs:
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/mapping/release/mapping.txt
             android/app/build/reports/lint-results-release.html
+  # The member journey (login kept, Kakao first visit, orders with files, leaving) on the oldest
+  # and newest supported Android, against a stand-in server on the device. No real account is used.
+  devices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 36]
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - name: Start an Android ${{ matrix.api }} phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="system-images;android-${{ matrix.api }};default;x86_64"
+          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+          echo no | "$tools/avdmanager" create avd -n ark -k "$image" -d pixel
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ark -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Walk through the app
+        run: |
+          sed -i 's/\r$//' gradlew
+          bash gradlew --no-daemon --console=plain :app:connectedDebugAndroidTest
+      - name: Say what failed
+        if: failure()
+        run: |
+          grep -rhoE '<testcase name="[^"]+"|<failure[^>]{0,400}' app/build/outputs/androidTest-results --include='*.xml' | grep -B1 '<failure' | head -20 | sed 's/^/::error::/' || true

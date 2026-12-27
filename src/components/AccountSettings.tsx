@@ -6,10 +6,10 @@
 // because remaining paid cash has to be refunded first).
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
 import { fetchConsents, recordConsents, type ConsentState } from "@/lib/consents";
-import { COMPANY } from "@/lib/company";
 import { PROVIDER_LABEL } from "@/lib/socialAuth";
 import { isEmail } from "@/lib/profile";
 
@@ -279,11 +279,10 @@ export function AccountSettings() {
       )}
 
       <p className="mt-4 text-xs text-slate-400">
-        회원 탈퇴는 남은 캐시 환불을 함께 처리해야 해서{" "}
-        <a href={COMPANY.kakaoChatUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-500 underline underline-offset-2">
-          카카오톡 상담
-        </a>
-        으로 요청해 주세요.
+        탈퇴할 때는 남은 유상 캐시 환불까지 함께 처리해 드려요.{" "}
+        <Link href="/account-deletion/" className="font-semibold text-slate-500 underline underline-offset-2">
+          회원 탈퇴 신청
+        </Link>
       </p>
     </section>
   );

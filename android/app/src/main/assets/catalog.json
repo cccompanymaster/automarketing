@@ -372,6 +372,554 @@
   ]
  },
  {
+  "name": "원고 대필",
+  "category": "콘텐츠",
+  "pic": "planning",
+  "summary": "보도자료로 바로 쓰는 기사 형식 원고",
+  "amount": 10000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "",
+  "note": "보도자료 원고 대신 작성",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "direction",
+    "label": "포스팅 방향 요청사항",
+    "type": "textarea",
+    "placeholder": "예: 가족 외식 후기 느낌으로, 가격 언급은 빼 주세요"
+   },
+   {
+    "key": "photos",
+    "label": "사진 자료",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "이미지 제작",
+  "category": "콘텐츠",
+  "pic": "creative",
+  "summary": "기사와 게시글에 어울리는 대표 이미지",
+  "amount": 10000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "",
+  "note": "기사 대표 이미지 제작",
+  "notices": [],
+  "fields": [
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "이미지 요청사항",
+    "required": false,
+    "placeholder": "참고할 수 있는 브랜드 링크나, 나타내고자 하는 이미지 관련 내용을 서술해주세요. 미기재 시, 원고 맥락에 맞는 생성형 이미지로 발행됩니다. ex) 세금 관련 언론 > 돈과 저울 관련 참고 이미지 등."
+   }
+  ]
+ },
+ {
+  "name": "원고 대필 + 이미지 제작",
+  "category": "콘텐츠",
+  "pic": "editorial",
+  "summary": "보도자료 원고와 대표 이미지를 한 번에",
+  "amount": 15000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "",
+  "note": "원고·이미지 묶음 옵션",
+  "notices": [],
+  "fields": [
+   {
+    "key": "bizName",
+    "label": "업체(서비스)명",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 ○○식당"
+   },
+   {
+    "key": "address",
+    "label": "주소·위치 (선택)",
+    "type": "text",
+    "placeholder": "예: 인천 연수구 송도동 / 센트럴파크역 3번 출구 도보 5분"
+   },
+   {
+    "key": "hours",
+    "label": "영업시간",
+    "type": "text",
+    "placeholder": "예: 11:00~21:00, 매주 월요일 휴무"
+   },
+   {
+    "key": "contact",
+    "label": "연락처",
+    "type": "text",
+    "placeholder": "예: 032-000-0000"
+   },
+   {
+    "key": "links",
+    "label": "홈페이지·네이버 플레이스·SNS 링크",
+    "type": "textarea",
+    "placeholder": "한 줄에 하나씩 붙여 넣어 주세요"
+   },
+   {
+    "key": "mainItems",
+    "label": "대표 상품·서비스 (2~3가지)",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 숙성 삼겹살 / 된장찌개 정식 / 단체 룸"
+   },
+   {
+    "key": "event",
+    "label": "진행 중인 이벤트·혜택",
+    "type": "text",
+    "placeholder": "예: 리뷰 작성 시 음료 서비스"
+   },
+   {
+    "key": "strength",
+    "label": "강점·차별점",
+    "type": "textarea",
+    "required": true,
+    "placeholder": "예: 48시간 숙성, 아이 의자·놀이공간 완비"
+   },
+   {
+    "key": "target",
+    "label": "주요 고객층",
+    "type": "text",
+    "placeholder": "예: 30~40대 가족, 인근 직장인"
+   },
+   {
+    "key": "direction",
+    "label": "포스팅 방향 요청사항",
+    "type": "textarea",
+    "placeholder": "예: 가족 외식 후기 느낌으로, 가격 언급은 빼 주세요"
+   },
+   {
+    "key": "photos",
+    "label": "사진 자료",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "있어요 (주문 후 카카오톡으로 보낼게요)",
+     "없어요"
+    ]
+   },
+   {
+    "key": "imageBrief",
+    "label": "이미지 요청사항 (선택)",
+    "type": "textarea",
+    "placeholder": "참고할 수 있는 브랜드 링크나, 나타내고자 하는 이미지 관련 내용을 서술해주세요. 미기재 시, 원고 맥락에 맞는 생성형 이미지로 발행됩니다. ex) 세금 관련 언론 > 돈과 저울 관련 참고 이미지 등."
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "블로그 실명 배포",
+  "category": "홍보",
+  "pic": "reviews",
+  "summary": "준비한 원고를 실명 블로그에 게시",
+  "amount": 1200,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "",
+  "notices": [],
+  "fields": [
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "files",
+    "label": "원고·사진 파일",
+    "type": "files",
+    "hint": "원고(한글·워드·PDF·텍스트)와 사진을 올려 주세요. 파일당 20MB, 최대 20개. 원고가 없으면 '블로그용 원고 작성'을 함께 주문해 주세요."
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "블로그 최적 배포",
+  "category": "홍보",
+  "pic": "analytics",
+  "summary": "운영 이력이 쌓인 블로그에 원고 게시",
+  "amount": 19900,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "병원·법률·금융 카테고리는 아래 전용 상품으로 주문해 주세요",
+  "notices": [],
+  "fields": [
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "files",
+    "label": "원고·사진 파일",
+    "type": "files",
+    "hint": "원고(한글·워드·PDF·텍스트)와 사진을 올려 주세요. 파일당 20MB, 최대 20개. 원고가 없으면 '블로그용 원고 작성'을 함께 주문해 주세요."
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "블로그 최적 배포 (병원·법률·금융)",
+  "category": "홍보",
+  "pic": "consultation",
+  "summary": "전문 업종 원고를 맞는 블로그에 게시",
+  "amount": 39900,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "",
+  "notices": [],
+  "fields": [
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "files",
+    "label": "원고·사진 파일",
+    "type": "files",
+    "hint": "원고(한글·워드·PDF·텍스트)와 사진을 올려 주세요. 파일당 20MB, 최대 20개. 원고가 없으면 '블로그용 원고 작성'을 함께 주문해 주세요."
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "공식 인플루언서 블로그 배포 (준최적)",
+  "category": "홍보",
+  "pic": "social_video",
+  "summary": "네이버 공식 인플루언서 블로그에 게시",
+  "amount": 49900,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "네이버 공식 인플루언서 블로그 · 카테고리 지정 시 1건 +20,000원",
+  "notices": [],
+  "fields": [
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "files",
+    "label": "원고·사진 파일",
+    "type": "files",
+    "hint": "원고(한글·워드·PDF·텍스트)와 사진을 올려 주세요. 파일당 20MB, 최대 20개. 원고가 없으면 '블로그용 원고 작성'을 함께 주문해 주세요."
+   },
+   {
+    "key": "category",
+    "label": "인플루언서 카테고리",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "지정 안 함 (업종에 맞게 배정)",
+     "카테고리 지정 (1건 +20,000원)"
+    ],
+    "addOn": {
+     "when": "카테고리 지정 (1건 +20,000원)",
+     "amountKrw": 20000,
+     "suffix": "카테고리 지정"
+    }
+   },
+   {
+    "key": "categoryName",
+    "label": "희망 카테고리",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 푸드, 뷰티, 리빙, 육아",
+    "showIf": {
+     "key": "category",
+     "value": "카테고리 지정 (1건 +20,000원)"
+    }
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "공식 인플루언서 블로그 배포 (최적)",
+  "category": "홍보",
+  "pic": "ads",
+  "summary": "활동이 활발한 공식 인플루언서 블로그에 게시",
+  "amount": 99900,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "네이버 공식 인플루언서 블로그 · 카테고리 지정 시 1건 +20,000원",
+  "notices": [],
+  "fields": [
+   {
+    "key": "keywords",
+    "label": "희망 키워드",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 송도 맛집, 송도 삼겹살",
+    "hint": "여러 개면 쉼표로 나눠 주세요"
+   },
+   {
+    "key": "files",
+    "label": "원고·사진 파일",
+    "type": "files",
+    "hint": "원고(한글·워드·PDF·텍스트)와 사진을 올려 주세요. 파일당 20MB, 최대 20개. 원고가 없으면 '블로그용 원고 작성'을 함께 주문해 주세요."
+   },
+   {
+    "key": "category",
+    "label": "인플루언서 카테고리",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "지정 안 함 (업종에 맞게 배정)",
+     "카테고리 지정 (1건 +20,000원)"
+    ],
+    "addOn": {
+     "when": "카테고리 지정 (1건 +20,000원)",
+     "amountKrw": 20000,
+     "suffix": "카테고리 지정"
+    }
+   },
+   {
+    "key": "categoryName",
+    "label": "희망 카테고리",
+    "type": "text",
+    "required": true,
+    "placeholder": "예: 푸드, 뷰티, 리빙, 육아",
+    "showIf": {
+     "key": "category",
+     "value": "카테고리 지정 (1건 +20,000원)"
+    }
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
+  "name": "보도자료 언론 송출 (일반)",
+  "category": "홍보",
+  "pic": "commerce",
+  "summary": "원하는 언론사에 우리 가게 소식 송출",
+  "amount": 50000,
+  "minimum": 1,
+  "step": 1,
+  "unit": "1건",
+  "note": "일반 카테고리 최저 단가 기준 결제 · 매체 확정 후 차액 별도 안내 · 업종별 단가는 언론보도 페이지 참고",
+  "notices": [
+   "매체마다 단가가 달라요. 일반 카테고리 최저 단가로 결제하고, 매체가 확정되면 차액을 따로 안내해요."
+  ],
+  "fields": [
+   {
+    "key": "media",
+    "label": "송출 희망 언론사",
+    "type": "select",
+    "required": true,
+    "options": [
+     "추천받을게요|담당자가 업종에 맞는 매체를 추천",
+     "일반|경상일보",
+     "일반|대학저널",
+     "일반|공감신문",
+     "일반|비즈월드",
+     "일반|뉴스컬처",
+     "일반|굿모닝경제",
+     "일반|테크월드",
+     "일반|메가경제",
+     "일반|세계비즈",
+     "일반|뉴스핌",
+     "일반|데이터넷",
+     "일반|이투뉴스",
+     "일반|마이데일리",
+     "일반|한경비즈니스",
+     "일반|파이낸셜뉴스",
+     "일반|이데일리",
+     "일반|전자신문",
+     "일반|헤럴드경제",
+     "일반|국민일보",
+     "일반|서울신문",
+     "일반|한국일보",
+     "일반|동아일보",
+     "일반|중앙일보",
+     "일반|경향신문",
+     "일반|조선비즈",
+     "일반|한국경제",
+     "창업|경상일보",
+     "창업|PPSS",
+     "창업|IT비즈뉴스",
+     "창업|잡포스트",
+     "창업|데이터넷",
+     "창업|이투뉴스",
+     "창업|스타데일리",
+     "창업|서울경제TV",
+     "창업|이로운넷",
+     "창업|국민일보",
+     "창업|한국경제TV",
+     "창업|데일리안",
+     "창업|한국일보",
+     "부동산|한국목재신문",
+     "부동산|내외경제TV",
+     "부동산|세계비즈",
+     "부동산|증권경제신문",
+     "부동산|대한경제",
+     "부동산|국토일보",
+     "부동산|파이낸셜뉴스",
+     "부동산|이데일리",
+     "부동산|전자신문",
+     "부동산|헤럴드경제",
+     "부동산|한국경제TV",
+     "부동산|조선비즈",
+     "부동산|한국경제",
+     "부동산|아시아경제",
+     "부동산|땅집고",
+     "부동산|동아일보",
+     "부동산|경향신문",
+     "메디컬|메디컬투데이",
+     "메디컬|라포르시안",
+     "메디컬|메디칼트리뷴",
+     "메디컬|보건뉴스",
+     "메디컬|청년의사",
+     "메디컬|건강다이제스트",
+     "메디컬|중앙일보",
+     "메디컬|디지틀조선일보"
+    ]
+   },
+   {
+    "key": "copy",
+    "label": "보도자료 원고",
+    "type": "radio",
+    "required": true,
+    "options": [
+     "직접 준비했어요 (주문 후 카카오톡으로 보낼게요)",
+     "원고 대필도 함께 주문할게요"
+    ]
+   },
+   {
+    "key": "note",
+    "type": "textarea",
+    "label": "추가 요청사항",
+    "required": false,
+    "placeholder": "담당자에게 전할 내용을 적어 주세요."
+   }
+  ]
+ },
+ {
   "name": "플레이스 메타데이터 기반 SEO 전문 세팅",
   "category": "검색",
   "pic": "local_search",

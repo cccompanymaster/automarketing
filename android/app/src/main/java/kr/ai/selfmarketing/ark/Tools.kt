@@ -170,8 +170,8 @@ import java.util.UUID
         CTA(if(a.id in vm.saved)"저장 해제" else "저장함에 담기"){vm.bookmark(a.id)}
     }
 }
-@Composable fun Settings(vm:ArkModel,shop:ShopModel,done:()->Unit){
-    val context=LocalContext.current
+@Composable fun Settings(vm:ArkModel,shop:ShopModel,leave:()->Unit,done:()->Unit){
+    val open=opener(shop)
     var clear by remember{mutableStateOf(false)}
     Stack{
         BoxCard{
@@ -182,14 +182,45 @@ import java.util.UUID
         }
         BoxCard{
             H("내 정보 관리")
-            Hint("캠페인 기록, 할 일, 저장한 칼럼은 이 기기에 보관됩니다. 비밀번호는 앱에 저장되지 않습니다.")
-            Hint("로그인과 주문은 기존 회원 서비스에서 처리합니다. Google Play 충전 시 구매 정보와 가명 처리된 회원 식별자를 사용합니다. 카드 정보는 앱에서 받지 않습니다.")
+            Hint("캠페인 기록, 할 일, 저장한 칼럼은 이 기기에 보관됩니다. 비밀번호는 저장하지 않고, 로그인 유지에 필요한 정보만 암호화해 이 기기에 보관하며 로그아웃하면 지웁니다.")
+            Hint("로그인과 주문은 마케팅방주 회원 서비스에서 처리합니다. 신청서에 올린 파일은 주문 처리에만 사용합니다."+
+                if(BuildConfig.PLAY_READY)" Google Play 충전 시 구매 정보와 가명 처리된 회원 식별자를 사용합니다. 카드 정보는 앱에서 받지 않습니다." else "")
             TextButton(onClick={clear=true}){Text("기기 내 기록 지우기",color=red)}
-            for ((name,uri) in listOf("개인정보처리방침" to "https://selfmarketing.ai.kr/privacy/", "이용약관" to "https://selfmarketing.ai.kr/terms/","회원 탈퇴·개인정보 삭제 문의" to "mailto:cccompanymaster@gmail.com")){
-                TextButton(onClick={runCatching{context.startActivity(Intent(if(uri.startsWith("mailto:"))Intent.ACTION_SENDTO else Intent.ACTION_VIEW,Uri.parse(uri)))}.onFailure{shop.message="열 수 있는 앱을 찾지 못했습니다."}}){Text(name)}
-            }
+            for((name,uri) in listOf("개인정보처리방침" to SITE+"/privacy/","이용약관" to SITE+"/terms/"))TextButton(onClick={open(uri)}){Text(name)}
+            TextButton(onClick=leave){Text("회원 탈퇴")}
             Hint("고객 지원  cccompanymaster@gmail.com")
         }
     }
     if(clear)Confirm("기기 내 기록을 지울까요?","캠페인·할 일·책갈피가 초기화돼요. 서버의 회원 정보, 캐시와 주문은 유지됩니다.","초기화",{clear=false}){vm.clearAll();shop.draft.clear();clear=false;done()}
+}
+/** Deletion request, sent from the signed-in account so the operator knows whose it is. */
+@Composable fun Leave(shop:ShopModel,done:()->Unit){
+    val open=opener(shop)
+    var contact by rememberSaveable{mutableStateOf("")}
+    var reason by rememberSaveable{mutableStateOf("")}
+    var sure by remember{mutableStateOf(false)}
+    Stack{
+        shop.leaveCode?.let{code->
+            BoxCard{H("탈퇴 신청이 접수됐어요");Hint("접수번호 $code");Hint("담당자가 확인한 뒤 남겨 주신 연락처로 처리 결과를 알려 드려요. 남은 유상 캐시는 이용약관에 따라 환불해 드려요.");CTA("확인",click=done)}
+            return@Stack
+        }
+        BoxCard{
+            H("탈퇴하면 이렇게 돼요")
+            Hint("• 로그인 정보, 이름·연락처, 주문서에 적은 요청 내용과 올린 파일, 받은 결과물을 지워요.")
+            Hint("• 남은 유상 캐시는 이용약관에 따라 환불하고, 보너스 캐시는 사라져요.")
+            Hint("• 주문·결제 기록(상품, 금액, 날짜)과 증빙 발행 정보는 법에 따라 5년간 따로 보관한 뒤 지워요.")
+            Hint("• 이 기기의 캠페인 기록과 할 일은 설정의 ‘기기 내 기록 지우기’로 지울 수 있어요.")
+            TextButton(onClick={open(SITE+"/account-deletion/")}){Text("자세한 안내 보기")}
+        }
+        BoxCard{
+            Text("탈퇴 신청",fontWeight=bold,fontSize=19.sp)
+            if(!shop.loggedIn)Hint("어느 계정인지 확인할 수 있게 로그인한 뒤 신청해 주세요. 로그인할 수 없으면 위의 ‘자세한 안내 보기’에서 신청할 수 있어요.")
+            else{
+                SheetText("결과를 받을 연락처 *",contact,{contact=it.take(60)},"휴대폰 번호 또는 이메일")
+                SheetText("남기실 말씀 (선택)",reason,{reason=it.take(500)},"환불 계좌는 담당자가 따로 여쭤봐요",multi=true)
+                CTA("탈퇴 신청하기",contact.trim().length>=4&&!shop.busy){sure=true}
+            }
+        }
+    }
+    if(sure)Confirm("탈퇴를 신청할까요?","진행 중인 주문이 있으면 담당자가 먼저 연락드려요.","탈퇴 신청",{sure=false}){sure=false;shop.leave(contact,reason)}
 }

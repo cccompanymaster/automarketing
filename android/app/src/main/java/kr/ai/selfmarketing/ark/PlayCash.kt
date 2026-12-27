@@ -22,7 +22,7 @@ class PlayCash(private val host:Activity,private val shop:ShopModel) {
     }
     var details by mutableStateOf<Map<String,ProductDetails>>(emptyMap())
         private set
-    var status by mutableStateOf(if(BuildConfig.PLAY_READY)"Google Play에 연결 중이에요." else "Google Play 상품 등록 전입니다. 결제할 수 없어요.")
+    var status by mutableStateOf(if(BuildConfig.PLAY_READY)"Google Play에 연결 중이에요." else "앱에서는 아직 캐시를 충전할 수 없어요.")
     private var started=false
     fun start(){
         if(!BuildConfig.PLAY_READY||started)return

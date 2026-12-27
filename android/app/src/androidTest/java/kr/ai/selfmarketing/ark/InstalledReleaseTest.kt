@@ -47,7 +47,7 @@ class InstalledReleaseTest {
         tap("반응형 홈페이지 제작 (퀄리티형)")
         checkNotNull(find("149,000 캐시"))
         tap("로그인 후 신청하기")
-        checkNotNull(find("기존 회원으로 로그인"))
+        checkNotNull(find("마케팅방주 계정으로 계속하기"))
         check(find("현재 테스트 빌드에서는 회원 서버 연결이 꺼져 있어요.",550)==null)
         val root=runner.uiAutomation.rootInActiveWindow
         check(root?.packageName?.toString()==pkg)
@@ -70,7 +70,7 @@ class InstalledReleaseTest {
             if(screen?.packageName?.toString()==pkg)scrollable(screen)?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
             SystemClock.sleep(400)
         }
-        checkNotNull(find("Google Play 상품 등록 전입니다. 결제할 수 없어요."))
+        checkNotNull(find("앱에서는 아직 캐시를 충전할 수 없어요."))
         checkNotNull(find("로그인하고 잔액 보기"))
     }
 }

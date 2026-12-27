@@ -17,6 +17,9 @@ const WEBHOOK_URL = process.env.NEXT_PUBLIC_INQUIRY_WEBHOOK_URL;
 /** True when the site can take an inquiry itself (no mail app needed). */
 export const canSubmitInquiry = isSupabaseConfigured || Boolean(WEBHOOK_URL);
 
+/** Topic of account deletion requests; the Android app sends the same one (Shop.kt). */
+export const DELETION_TOPIC = "회원 탈퇴 신청";
+
 export interface InquiryInput {
   name: string;
   contact: string;

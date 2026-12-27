@@ -18,7 +18,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **결제 기능 예정**: 크레딧 충전·광고비 정산·환급 지급. 결제 관련 UI 데이터는
   `src/lib/payments.ts`를 단일 진입점으로 사용 (실 API 교체 시 한 파일만 변경).
   stub 지점은 `// TODO(payment):` 주석.
-- **모바일 앱 예정**: 웹과 동일한 백엔드 API를 공유하는 API-first 구조 유지.
+- **안드로이드 앱**: `android/`(출시 준비 중, `android/README.md`). 웹과 동일한 백엔드 API를 공유하는 API-first 구조 유지.
   비즈니스 로직·데이터 fetch는 컴포넌트가 아닌 `src/lib/*`에 두어 재사용 가능하게 할 것.
 
 ## 기술 스택
@@ -40,11 +40,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `/mypage` | 지갑·주문·컨펌요청(산출물 승인/수정요청). 미인증 시 `/start` 리다이렉트 |
 | `/admin` | 관리자 대시보드(관리자 = DB `admin_users` — 회원 탭에서 지정·해제, `NEXT_PUBLIC_ADMIN_EMAILS`는 첫 관리자용 대체. 화면 판별은 `useIsAdmin`, 로그인 시 관리자는 여기로) — 탭(`#orders` 등): 대시보드(처리할 일·매출·예상 순이익·14일 추이·상품별 매출, `admin_dashboard` RPC) / 주문(상태 변경) / 충전·입금(충전별 보너스 캐시 1회 `admin_grant_charge_bonus`) / 문의 / 회원 / 산출물 / 상품·마진(실비는 관리자 전용 `product_costs` 테이블 — 코드에 넣지 말 것) / 콘텐츠(예약 원고 읽기·수정, 대기 주제) / 바로가기 |
 | `/tools/blog-writer` | AI 원고 작성 도구 (1건 500캐시) |
-| `/auth/callback` | 카카오·네이버 로그인 복귀 지점 → 가입 전 보던 페이지로 이동 (`docs/SOCIAL_LOGIN.md`) |
+| `/auth/callback` | 카카오·네이버 로그인 복귀 지점 → 가입 전 보던 페이지로 이동 (`docs/SOCIAL_LOGIN.md`). `?code=`로 오면 앱에서 시작한 로그인이므로 `src/lib/appLogin.ts`가 앱으로 돌려보냄 |
 | `/tools/`, `/delivery/`, `/tools/<slug>/` | 자영업자 무료 계산기 26종 허브·페이지 (`docs/CALCULATORS.md`). 계산은 `src/lib/calc/*` 순수 함수 + 테스트, 요율은 `src/lib/calc/rates/*`(출처·확인일·basis), 입력값은 서버 미전송, 댓글만 Supabase RPC |
 | `/tools/rates/` | 2026년 자영업자 기준값 데이터 페이지 (rates 설정에서 생성, Dataset LD) |
 | `/blog/`, `/blog/<slug>/`, `/feed.xml` | 사장님 블로그 — `content/blog/*.md` (frontmatter 단일 소스 → 화면·JSON-LD·RSS·사이트맵·llms.txt). 발행 게이트 = `npm test`. 예약 원고는 저장소가 아닌 DB `content_posts`(관리자 전용)에 두고 배포 때 `scripts/sync-posts.ts`가 공개일 된 글만 받음. 운영 절차 `docs/CONTENT.md` |
 | `/llms.txt` | AI용 사이트 안내 (카탈로그·기준값·블로그에서 자동 생성) |
+| `/account-deletion/` | 회원 탈퇴 신청(비로그인 가능, Google Play 계정 삭제 주소). 관리자 → 문의로 접수. Supabase에서 회원을 바로 지우면 5년 보관 대상인 충전·주문 기록까지 함께 삭제되니 금지 |
 | `/terms`, `/privacy` | 약관/방침 (단독 페이지 + `LegalModal` 모달 공용) |
 
 ## 주요 파일
@@ -62,6 +63,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `src/lib/payments.ts` — 결제 단일 진입점 (PortOne 키 없으면 stub, 적립은 서버 웹훅 전용)
 - `src/lib/bankCharge.ts` — 무통장입금 충전 신청(+현금영수증/세금계산서 요청), 관리자 입금 확인 → 서버 적립. 계좌는 `company.ts` `bankAccount`
 - `src/lib/bankAuto.ts` — 입금 자동 확인(케이뱅크 앱 알림 → 휴대폰 MacroDroid → Edge Function `bank-deposit` → 금액+입금자명 코드가 맞으면 적립). 서버 규칙은 `supabase/bank_auto_confirm.sql`, 운영 절차 `docs/BANK_AUTO_CONFIRM.md`
+- `android/scripts/catalog.cts` — 앱 상품·동의 문서 버전을 웹 자료에서 생성(`npx tsx`). 상품 단가·신청서·`CONSENT_DOC_VERSION`을 바꾸면 다시 실행할 것(`androidApp.test.ts`가 확인)
 - `src/components/AuthProvider.tsx` — 클라이언트 인증 컨텍스트 (stub). `hydrated` 플래그로
   세션 복원 완료를 알림 — 인증 기반 리다이렉트는 반드시 `hydrated`를 기다릴 것
 - `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/not-found.tsx` — SEO/404

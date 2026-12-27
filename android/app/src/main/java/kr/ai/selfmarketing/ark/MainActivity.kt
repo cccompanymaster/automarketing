@@ -7,7 +7,9 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -58,18 +60,34 @@ fun pic(s:String)=when(s){
     else->R.drawable.storefront
 }
 
+/** The app is light only; without this, phones in dark mode draw white status icons on white. */
+fun ComponentActivity.lightBars(){
+    val clear=android.graphics.Color.TRANSPARENT
+    enableEdgeToEdge(SystemBarStyle.light(clear,clear),SystemBarStyle.light(clear,clear))
+}
+const val SITE="https://selfmarketing.ai.kr"
 class MainActivity:ComponentActivity(){
+    private val shop:ShopModel by viewModels()
     override fun onCreate(savedInstanceState:Bundle?){
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        lightBars()
+        if(savedInstanceState==null)takeLogin(intent)
         setContent{
-            MaterialTheme(colorScheme=lightColorScheme(primary=green,background=paper,onBackground=ink,
-                surface=Color.White,onSurface=ink,onSurfaceVariant=grey,outline=Color(0xff82928e),secondaryContainer=mint,
-                onSecondaryContainer=forest,primaryContainer=mint,onPrimaryContainer=forest,error=red)){
-                Ark(this)
-            }
+            ArkTheme{Ark(this,shop=shop)}
         }
     }
+    override fun onNewIntent(intent:Intent){super.onNewIntent(intent);takeLogin(intent)}
+    private fun takeLogin(intent:Intent?){loginCode(intent?.dataString)?.let{intent?.data=null;shop.finishSocial(it)}}
+}
+@Composable fun ArkTheme(content:@Composable ()->Unit)=MaterialTheme(colorScheme=lightColorScheme(primary=green,background=paper,onBackground=ink,
+    surface=Color.White,onSurface=ink,onSurfaceVariant=grey,outline=Color(0xff82928e),secondaryContainer=mint,
+    onSecondaryContainer=forest,primaryContainer=mint,onPrimaryContainer=forest,error=red,
+    surfaceContainerHigh=Color.White,surfaceContainerHighest=line),content=content)
+/** Opens a web page or mail address, telling the member when nothing on the phone can. */
+@Composable fun opener(shop:ShopModel):(String)->Unit{
+    val context=LocalContext.current
+    return {uri->runCatching{context.startActivity(if(uri.startsWith("mailto:"))Intent(Intent.ACTION_SENDTO,Uri.parse(uri)) else browserTab(uri))}
+        .onFailure{shop.message="열 수 있는 앱을 찾지 못했습니다."}}
 }
 @Composable fun CTA(label:String,enabled:Boolean=true,click:()->Unit){
     Button(onClick=click,enabled=enabled,shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth().heightIn(min=54.dp)){
@@ -109,7 +127,8 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
     val billing=remember{PlayCash(host,shop)}
     var tab by rememberSaveable{mutableIntStateOf(0)}
     var page by rememberSaveable{mutableStateOf("")}
-    var selected by rememberSaveable{mutableIntStateOf(0)}
+    var selected by rememberSaveable{mutableStateOf("")}
+    var work by rememberSaveable{mutableStateOf("")}
     var reading by rememberSaveable{mutableStateOf("")}
     var editId by rememberSaveable{mutableStateOf("")}
     var next by rememberSaveable{mutableStateOf("")}
@@ -120,8 +139,10 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
     fun show(p:String){page=p;shop.message=""}
     fun root(i:Int){tab=i;page="";next="";backTo=""}
     fun auth(p:String){if(shop.loggedIn)show(p)else{next=p;show("로그인")}}
-    fun product(p:Product){holder.removeState("상품 신청");selected=shop.catalog.indexOf(p);show("상품 신청")}
+    fun product(p:Product){holder.removeState("상품 신청");selected=p.name;show("상품 신청")}
     fun back(){if(!shop.busy)when{
+        shop.consentNeeded->shop.decline()
+        page=="회원 탈퇴"->show("설정")
         page=="로그인"->{show(if(next=="상품 신청"||next=="캐시 충전")next else "");next=""}
         page=="캐시 충전"->{show(backTo);backTo=""}
         page!=""->show("")
@@ -137,34 +158,37 @@ private val nav=listOf("홈" to Icons.Rounded.Home,"스토어" to Icons.Rounded.
     DisposableEffect(Unit){onDispose{billing.close()}}
     LaunchedEffect(shop.loggedIn){if(shop.loggedIn)billing.start()}
     LaunchedEffect(shop.message){if(shop.message.isNotBlank()){snackbar.currentSnackbarData?.dismiss();snackbar.showSnackbar(shop.message);shop.message=""}}
-    BackHandler(enabled=page!=""||tab!=0||shop.busy){back()}
+    BackHandler(enabled=page!=""||tab!=0||shop.busy||shop.consentNeeded){back()}
     Scaffold(modifier=Modifier.imePadding(),snackbarHost={SnackbarHost(snackbar)},bottomBar={
-        if(page.isEmpty())NavigationBar(containerColor=Color.White,tonalElevation=0.dp){
+        if(page.isEmpty()&&!shop.consentNeeded)NavigationBar(containerColor=Color.White,tonalElevation=0.dp){
             nav.forEachIndexed{i,(label,icon)->NavigationBarItem(selected=tab==i,onClick={root(i)},icon={Icon(icon,null)},label={Text(label,fontSize=12.sp,fontWeight=bold)},
                 colors=NavigationBarItemDefaults.colors(selectedTextColor=green,selectedIconColor=green,indicatorColor=mint,unselectedIconColor=grey,unselectedTextColor=grey))}
         }
     }){pad->
         Box(Modifier.padding(pad).fillMaxSize(),contentAlignment=Alignment.TopCenter){
             Column(Modifier.widthIn(max=770.dp).fillMaxSize()){
-                if(page.isNotBlank())Bar(page,::back) else Bar(listOf("마케팅방주","스토어","내 주문","마케팅 성과","사장님 칼럼")[tab]){
+                if(shop.consentNeeded)Bar("약관 동의",::back) else if(page.isNotBlank())Bar(page,::back) else Bar(listOf("마케팅방주","스토어","내 주문","마케팅 성과","사장님 칼럼")[tab]){
                     if(tab==2 && shop.loggedIn)IconButton(onClick={shop.refresh()},enabled=!shop.busy){Icon(Icons.Rounded.Refresh,"주문 내역 새로고침")}
                     if(!shop.loggedIn)TextButton(onClick={auth("")}){Text("로그인",fontWeight=bold)}
                     IconButton(onClick={show("설정")}){Icon(Icons.Rounded.Settings,"설정",tint=grey)}
                 }
                 if(shop.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
                 if(page=="상품 신청" && !shop.loggedIn && !shop.connected) Text("테스트 빌드 · 상품 확인과 신청서 작성이 가능합니다.",Modifier.fillMaxWidth().background(mint).padding(12.dp),color=forest,fontSize=13.sp)
-                holder.SaveableStateProvider(if(page.isEmpty())"tab$tab" else page){
+                if(shop.consentNeeded)ConsentPage(shop)
+                else holder.SaveableStateProvider(if(page.isEmpty())"tab$tab" else page){
                     when(page){
-                        "상품 신청"->OrderPage(shop,shop.catalog[selected],{auth("상품 신청")},{missing->shortage=missing;backTo="상품 신청";holder.removeState("캐시 충전");auth("캐시 충전")})
+                        "상품 신청"->shop.catalog.find{it.name==selected}.let{p->if(p==null)Stack{BoxCard{H("지금은 신청할 수 없는 상품이에요");Hint("판매가 끝났거나 잠시 멈춘 상품이에요. 다른 상품을 둘러봐 주세요.");CTA("스토어로 가기"){root(1)}}} else OrderPage(shop,p,{auth("상품 신청")},{missing->shortage=missing;backTo="상품 신청";holder.removeState("캐시 충전");auth("캐시 충전")})}
                         "캐시 충전"->ChargePage(shop,billing,if(backTo=="상품 신청")shortage else 0L){auth("캐시 충전")}
                         "로그인"->Login(shop)
                         "칼럼 읽기"->ArticlePage(vm,vm.articles.first{it.id==reading})
                         "손익 계산기","기록 수정"->Calculator(vm,editId){root(3)}
-                        "설정"->Settings(vm,shop){root(0)}
+                        "설정"->Settings(vm,shop,{show("회원 탈퇴")}){root(0)}
+                        "회원 탈퇴"->Leave(shop){show("설정")}
+                        "받은 결과물"->WorkPage(shop,shop.account?.works?.find{it.id==work})
                         else->when(tab){
                             0->Home(vm,shop,{root(it)},::product,{show("캐시 충전")},{editId="";holder.removeState("손익 계산기");show("손익 계산기")},{reading=it;holder.removeState("칼럼 읽기");show("칼럼 읽기")})
                             1->Store(shop,::product)
-                            2->Orders(shop,{auth("")},{show("캐시 충전")},{root(1)})
+                            2->Orders(shop,{auth("")},{show("캐시 충전")},{root(1)}){work=it;holder.removeState("받은 결과물");show("받은 결과물")}
                             3->Metrics(vm){editId=it;holder.removeState(if(it.isEmpty())"손익 계산기" else "기록 수정");show(if(it.isEmpty())"손익 계산기" else "기록 수정")}
                             4->Library(vm){reading=it;holder.removeState("칼럼 읽기");show("칼럼 읽기")}
                         }

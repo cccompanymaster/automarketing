@@ -12,6 +12,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { track } from "@/lib/analytics";
 import { takeOAuthReturn } from "@/lib/socialAuth";
 import { takePendingConsents } from "@/lib/consents";
+import { appReturnUrl } from "@/lib/appLogin";
 
 // How long to wait for the session after hydration before giving up.
 const SESSION_WAIT_MS = 5000;
@@ -33,7 +34,18 @@ export default function AuthCallbackPage() {
   const router = useRouter();
   const { user, hydrated } = useAuth();
   const [failure, setFailure] = useState<string | null>(null);
+  const [appLink, setAppLink] = useState<string | null>(null);
   const settled = useRef(false);
+
+  // Login started in the Android app: hand the code straight back to it.
+  useEffect(() => {
+    const link = appReturnUrl(window.location.search);
+    if (!link || settled.current) return;
+    settled.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    setAppLink(link);
+    if (/Android/i.test(navigator.userAgent)) window.location.href = link;
+  }, []);
 
   useEffect(() => {
     if (!hydrated || settled.current) return;
@@ -65,7 +77,20 @@ export default function AuthCallbackPage() {
   return (
     <main className="flex min-h-[70vh] items-center justify-center px-4">
       <div className="w-full max-w-sm text-center">
-        {failure ? (
+        {appLink ? (
+          <>
+            <h1 className="text-xl font-bold text-slate-900">로그인을 확인했어요</h1>
+            <p className="mt-2 break-keep text-sm leading-relaxed text-slate-500">
+              마케팅방주 앱으로 돌아가면 로그인이 끝나요. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.
+            </p>
+            <a
+              href={appLink}
+              className="mt-6 inline-block w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              앱으로 돌아가기
+            </a>
+          </>
+        ) : failure ? (
           <>
             <h1 className="text-xl font-bold text-slate-900">{failure}</h1>
             <p className="mt-2 text-sm text-slate-500">다시 시도하거나 이메일로 로그인해 주세요.</p>

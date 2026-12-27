@@ -201,6 +201,8 @@
 | 가게 비품 비용 처리 100만 원 | 추정 (소득세법 시행령 질문) | question | scheduled 2026-12-28 | /blog/equipment-expense-one-million/ |
 | 가게 휴업 신고 방법 | 추정 (부가가치세법·식품위생법 질문) | question | scheduled 2026-12-28 | /blog/business-suspension-report/ |
 | 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | scheduled 2026-12-28 | /column/lunar-new-year-marketing/ |
+| 육아기 근로시간 단축 신청 | 추정 (남녀고용평등법 질문) | question | scheduled 2026-12-29 | /blog/childcare-reduced-hours/ |
+| 가게 간판 설치 허가 신고 | 추정 (옥외광고물법 질문) | question | scheduled 2026-12-29 | /blog/store-sign-permit/ |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
 | 스마트플레이스 키워드 설정 방법 | 칼럼 (상품 연결: 플레이스 기본 세팅) | question | scheduled 2026-12-09 | /column/smartplace-keyword-setup/ |
@@ -244,8 +246,8 @@
 | 소상공인 지원사업 찾는 법 | 칼럼 (공공 지원 안내 — 공고 원문 확인) | question | scheduled 2026-12-28 | /column/small-business-support-programs/ |
 | 봄 시즌 마케팅 준비 | 칼럼 (시즌: 2027-02 중순~말 발행) | question | backlog | |
 | 가정의 달 5월 마케팅 준비 | 칼럼 (시즌: 2027-04 초 발행) | question | backlog | |
-| 가게 소개글 쓰는 법 | 칼럼 (플레이스·블로그 공통 — 홍보 문구 글과 구분: 소개글 구조·예시) | question | backlog | |
-| 메뉴 이름 짓는 법 | 칼럼 (메뉴 운영 가이드 — 원산지·효능 과장 표현 주의) | question | backlog | |
+| 가게 소개글 쓰는 법 | 칼럼 (플레이스·블로그 공통 — 홍보 문구 글과 구분: 소개글 구조·예시) | question | scheduled 2026-12-29 | /column/store-introduction-writing/ |
+| 메뉴 이름 짓는 법 | 칼럼 (메뉴 운영 가이드 — 원산지·효능 과장 표현 주의) | question | scheduled 2026-12-29 | /column/menu-naming-guide/ |
 | 가게 간판 문구 정하는 법 | 칼럼 (브랜딩 가이드 — 옥외광고물 허가·신고는 관할 구청 확인) | question | backlog | |
 | 객단가 올리는 방법 | 칼럼 (매출 가이드 — 세트 메뉴 글과 구분: 추가 주문·업그레이드·계산 예시) | question | backlog | |
 | 재방문율 계산하는 법 | 칼럼 (매출 데이터 가이드 — 계산 예시) | question | backlog | |

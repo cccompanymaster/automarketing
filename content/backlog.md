@@ -198,7 +198,9 @@
 | 소비기한 표시 | 추정 (식품표시광고법 질문) | question | scheduled 2026-12-26 | /blog/consumption-date-labeling/ |
 | 포괄임금제 가게 | 추정 (근로기준법·판례 질문) | question | scheduled 2026-12-27 | /blog/inclusive-wage-contract/ |
 | 경조사 휴가 법정 | 추정 (근로기준법·남녀고용평등법 질문) | question | scheduled 2026-12-27 | /blog/family-event-leave/ |
-| 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | backlog | |
+| 가게 비품 비용 처리 100만 원 | 추정 (소득세법 시행령 질문) | question | scheduled 2026-12-28 | /blog/equipment-expense-one-million/ |
+| 가게 휴업 신고 방법 | 추정 (부가가치세법·식품위생법 질문) | question | scheduled 2026-12-28 | /blog/business-suspension-report/ |
+| 설날 연휴 마케팅 준비 | 칼럼 (시즌: 2027-01 중순 전 발행) | question | scheduled 2026-12-28 | /column/lunar-new-year-marketing/ |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
 | 스마트플레이스 키워드 설정 방법 | 칼럼 (상품 연결: 플레이스 기본 세팅) | question | scheduled 2026-12-09 | /column/smartplace-keyword-setup/ |
@@ -239,7 +241,7 @@
 | 가게 굿즈 스티커 만드는 법 | 칼럼 (브랜딩 가이드) | question | scheduled 2026-12-26 | /column/store-sticker-goods/ |
 | 체험단 후기 2차 활용하는 법 | 칼럼 (협찬 표시·저작권) | question | scheduled 2026-12-27 | /column/experience-review-reuse/ |
 | 직원에게 SNS 맡길 때 정할 것 | 칼럼 (계정 보안·운영 규칙) | question | scheduled 2026-12-27 | /column/staff-sns-rules/ |
-| 소상공인 지원사업 찾는 법 | 칼럼 (공공 지원 안내 — 공고 원문 확인) | question | backlog | |
+| 소상공인 지원사업 찾는 법 | 칼럼 (공공 지원 안내 — 공고 원문 확인) | question | scheduled 2026-12-28 | /column/small-business-support-programs/ |
 | 봄 시즌 마케팅 준비 | 칼럼 (시즌: 2027-02 중순~말 발행) | question | backlog | |
 | 가정의 달 5월 마케팅 준비 | 칼럼 (시즌: 2027-04 초 발행) | question | backlog | |
 | 업종별 마케팅 (카페·미용실·네일샵·식당·학원·필라테스·병원) | 키워드 리스트 B | question | hold | 업종별 실데이터 확보 후 — 틀만 같은 글 양산 금지 |

@@ -1,5 +1,8 @@
 export const INSTALL_URL = "https://selfmarketing.ai.kr/app/";
+// Published as /app/version.json; installed apps older than `code` show an update card.
+// Keep `code` equal to the versionCode of the file being offered.
 export const APK = {
+  code: 2,
   version: "1.0.1",
   file: "/downloads/marketing-ark-1.0.1.apk",
   sha256: "34ddabcb6966aee0e5a7d854e6b0c29f7e13a4a941200e3f09a007d220b5813e",

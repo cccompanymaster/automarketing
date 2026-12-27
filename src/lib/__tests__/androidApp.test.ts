@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { appReturnUrl } from "@/lib/appLogin";
+import { APK } from "@/lib/arkInstall";
 import { CONSENT_DOC_VERSION } from "@/lib/consents";
 import { DELETION_TOPIC } from "@/lib/inquiry";
 import { orderFormFor } from "@/lib/orderForms";
@@ -23,6 +24,26 @@ describe("Android app stays in step with the website", () => {
       expect(orderFormFor(name)?.fields.some((f) => f.type === "secret") ?? false, name).toBe(false);
       expect(name).not.toMatch(/리워드|트래픽|가구매|리뷰|후기|좋아요|팔로워|구독자|조회수|보장|이웃/);
     }
+  });
+
+  // Google Play: an app may not point to another way of paying, directly or through a page's menu.
+  it("says nothing about charging on product pages and opens only menu-free copies of site pages", () => {
+    expect(read("assets/catalog.json")).not.toMatch(/충전|부가세/);
+    const opened = ["Home.kt", "Tools.kt", "Checkout.kt", "Shop.kt", "MainActivity.kt"].flatMap((f) => kotlin(f).match(/SITE ?\+ ?"[^"]*"/g) ?? []);
+    expect([...new Set(opened)].sort()).toEqual(
+      ["/app/", "/app/account-deletion/", "/app/privacy/", "/app/terms/"].map((p) => `SITE+"${p}"`),
+    );
+    for (const p of ["account-deletion", "privacy", "terms"])
+      expect(readFileSync(new URL(`../../app/app/${p}/page.tsx`, import.meta.url), "utf8")).toMatch(/<\w+[^>]* bare \/>/);
+  });
+
+  it("offers an installer no newer than the source, with a matching version number", () => {
+    const gradle = readFileSync(new URL("../../../android/app/build.gradle", import.meta.url), "utf8");
+    const code = Number(gradle.match(/versionCode (\d+)/)![1]);
+    const name = gradle.match(/versionName '([^']+)'/)![1];
+    expect(APK.code).toBeLessThanOrEqual(code);
+    expect(APK.code === code).toBe(APK.version === name);
+    expect(APK.file).toContain(APK.version);
   });
 
   it("shares the login return link and the deletion topic", () => {

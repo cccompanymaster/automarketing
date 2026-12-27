@@ -44,7 +44,9 @@ const answerOf = (f: ChatFaq, related: ChatFaq[] = []): Msg => ({
 
 export function ChatWidget() {
   const path = usePathname();
-  return path === "/app/" || path === "/app" ? null : <ChatPanel />;
+  // Off on the install page and on every page the Android app opens: its links lead to
+  // charging, which Google Play doesn't let the app link to.
+  return /^\/(app|auth\/callback)(\/|$)/.test(path) ? null : <ChatPanel />;
 }
 
 function ChatPanel() {

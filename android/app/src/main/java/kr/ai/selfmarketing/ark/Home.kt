@@ -64,7 +64,13 @@ import java.util.UUID
     var add by remember{mutableStateOf(false)}
     var text by remember{mutableStateOf("")}
     var delete by remember{mutableStateOf<PlanItem?>(null)}
+    val open=opener(shop)
     Stack{
+        shop.newVersion?.let{v->BoxCard{
+            Text("새 버전($v)이 나왔어요",fontWeight=bold,fontSize=17.sp)
+            Hint("설치 파일을 받아 지금 앱 위에 그대로 설치해 주세요. 앱을 지우지 않으면 이 기기의 기록이 남아요.")
+            CTA("새 버전 받기"){open(SITE+"/app/")}
+        }}
         Balance(shop,charge)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){
             listOf(Triple("상품 신청",Icons.Rounded.Storefront,{tab(1)}),Triple("주문 확인",Icons.AutoMirrored.Rounded.ReceiptLong,{tab(2)}),
@@ -112,7 +118,7 @@ import java.util.UUID
     val items=shop.catalog.filter{category=="전체"||it.section==category}
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(18.dp,2.dp,18.dp,24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         item{Chips(listOf("전체")+shop.catalog.map{it.section}.distinct(),category){category=it}}
-        item{Hint("상품 ${items.size}개  ·  1캐시 = 공급가 1원, 충전 시 부가세 포함")}
+        item{Hint("상품 ${items.size}개  ·  1캐시 = 공급가 1원"+if(BuildConfig.PLAY_READY)", 충전 시 부가세 포함" else "")}
         items(items,key={it.name}){p->
             Row(Modifier.fillMaxWidth().clip(corners).background(Color.White).clickable{open(p)}.padding(13.dp),verticalAlignment=Alignment.CenterVertically){
                 Image(painterResource(pic(p.pic)),null,Modifier.size(92.dp).clip(RoundedCornerShape(13.dp)),contentScale=ContentScale.Crop)
@@ -184,8 +190,8 @@ private val naverSymbol by lazy{symbol("M16.273 12.845 7.376 0H0v24h7.726V11.156
         BoxCard{
             H("처음 오셨네요! 약관에 동의해 주세요")
             Hint("필수 항목에 동의하면 가입이 끝나요. 선택 항목은 동의하지 않아도 모든 기능을 쓸 수 있어요.")
-            Line("이용약관 동의",true,terms,{terms=it}){open(SITE+"/terms/")}
-            Line("개인정보 수집·이용 동의",true,privacy,{privacy=it}){open(SITE+"/privacy/")}
+            Line("이용약관 동의",true,terms,{terms=it}){open(TERMS)}
+            Line("개인정보 수집·이용 동의",true,privacy,{privacy=it}){open(PRIVACY)}
             Line("마케팅 활용 및 정보 수신 동의",false,marketing,{marketing=it}){reading=true}
             SheetText("추천코드 (있으면)",invite,{invite=it.take(12)},"예: ABCDEF1234")
         }

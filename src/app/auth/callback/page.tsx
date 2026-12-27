@@ -94,6 +94,9 @@ export default function AuthCallbackPage() {
           <>
             <h1 className="text-xl font-bold text-slate-900">{failure}</h1>
             <p className="mt-2 text-sm text-slate-500">다시 시도하거나 이메일로 로그인해 주세요.</p>
+            {/Android/i.test(navigator.userAgent) && (
+              <p className="mt-2 break-keep text-sm font-semibold text-slate-700">앱에서 로그인하던 중이었다면 이 창을 닫고 앱에서 다시 시도해 주세요.</p>
+            )}
             <Link
               href="/start"
               className="mt-6 inline-block w-full rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"

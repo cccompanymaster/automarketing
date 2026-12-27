@@ -66,6 +66,10 @@ fun ComponentActivity.lightBars(){
     enableEdgeToEdge(SystemBarStyle.light(clear,clear),SystemBarStyle.light(clear,clear))
 }
 const val SITE="https://selfmarketing.ai.kr"
+/** Menu-free copies: Google Play doesn't let an app link to pages that lead on to another way of paying. */
+const val TERMS=SITE+"/app/terms/"
+const val PRIVACY=SITE+"/app/privacy/"
+const val DELETION=SITE+"/app/account-deletion/"
 class MainActivity:ComponentActivity(){
     private val shop:ShopModel by viewModels()
     override fun onCreate(savedInstanceState:Bundle?){

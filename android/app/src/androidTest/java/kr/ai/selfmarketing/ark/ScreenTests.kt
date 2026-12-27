@@ -67,6 +67,17 @@ class ScreenTests {
         Assert.assertEquals(165000,sent.getInt("p_amount"));Assert.assertEquals(3,sent.getInt("p_qty"))
         Assert.assertEquals("[로고에 들어갈 이름] 방주식당\n[업종] 한식당",sent.getString("p_request"))
     }
+    @Test fun tellsAboutANewerInstaller(){
+        server.offered=BuildConfig.VERSION_CODE+1;open()
+        until("새 버전(9.9.0)",true);text("새 버전 받기").assertIsDisplayed();picture("update")
+        Assert.assertNull(server.calls("/app/version.json").single().auth)
+    }
+    @Test fun staysQuietWhenUpToDate(){
+        server.offered=BuildConfig.VERSION_CODE;open()
+        rule.waitUntil(60_000){server.calls("/app/version.json").isNotEmpty()&&server.calls("/catalog_items").isNotEmpty()}
+        rule.waitForIdle();rule.onNodeWithText("새 버전",substring=true).assertDoesNotExist()
+        text("스토어").performClick();rule.onAllNodesWithText("충전",substring=true).assertCountEquals(0)
+    }
     @Test fun newKakaoMemberAgreesFirst(){
         server.consents=false;open()
         text("로그인").performClick()

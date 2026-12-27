@@ -27,12 +27,14 @@ const catalog = [
   ["AI 검색 최적화(AEO) 기본 세팅","검색","ads","질문과 답변 구조로 사업 정보 정리"],
   ["AI 인용 모니터링 리포트","검색","analytics","AI 답변 속 우리 가게 노출 현황 점검"]
 ].map(([name,category,pic,summary])=>{
+  // The app can't charge yet and Google Play doesn't allow pointing to another payment, so those sentences stay on the website.
+  const forApp=(s="")=>s.split(/(?<=[.요]) /).filter(t=>!/충전|부가세/.test(t)).join(" ")
   const item=PRICING.flatMap(g=>g.items).find(i=>i.name===name)
   if(!item?.amountKrw || item.inquiry || item.daily)throw Error(name)
   const form=orderFormFor(name)
   const fields=form?.fields??[]
   if(fields.some(f=>f.type==="secret"))throw Error(name)
-  return {name,category,pic,summary,amount:item.amountKrw,minimum:item.minQty??1,step:item.step??1,unit:item.unit||"",note:item.note||"",notices:form?.notices??[],fields:[...fields,{key:"note",type:"textarea",label:form?.note?.label??"추가 요청사항",required:form?.note?.required??!form,placeholder:form?.note?.placeholder??"담당자에게 전할 내용을 적어 주세요.",...(form?.note?.maxLength?{max:form.note.maxLength}:{})}]}
+  return {name,category,pic,summary,amount:item.amountKrw,minimum:item.minQty??1,step:item.step??1,unit:item.unit||"",note:forApp(item.note),notices:(form?.notices??[]).map(forApp).filter(Boolean),fields:[...fields,{key:"note",type:"textarea",label:form?.note?.label??"추가 요청사항",required:form?.note?.required??!form,placeholder:form?.note?.placeholder??"담당자에게 전할 내용을 적어 주세요.",...(form?.note?.maxLength?{max:form.note.maxLength}:{})}]}
 })
 writeFileSync(join(__dirname, "../app/src/main/assets/catalog.json"),JSON.stringify(catalog,null,1))
 // Consent screen for members who first join through Kakao/Naver in the app.

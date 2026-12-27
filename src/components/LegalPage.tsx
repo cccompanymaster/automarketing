@@ -1,4 +1,5 @@
 // Standalone page wrapper for a legal document (header + footer + content).
+// `bare` leaves the site menu out, for the copies under /app/ that the Android app opens.
 
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -6,14 +7,14 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { LegalContent } from "@/components/LegalContent";
 import type { LegalDocument } from "@/lib/legal";
 
-export function LegalPage({ doc, notice }: { doc: LegalDocument; notice?: { href: string; label: string } }) {
+export function LegalPage({ doc, notice, bare }: { doc: LegalDocument; notice?: { href: string; label: string }; bare?: boolean }) {
   return (
     <>
-      <SiteHeader />
+      {!bare && <SiteHeader />}
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-5 py-14">
           {/* pr on phones: long titles wrap under the floating menu button. */}
-          <h1 className="pr-28 text-2xl font-bold text-slate-900 lg:pr-0">{doc.title}</h1>
+          <h1 className={`text-2xl font-bold text-slate-900 ${bare ? "" : "pr-28 lg:pr-0"}`}>{doc.title}</h1>
           {notice && (
             <Link
               href={notice.href}
@@ -28,7 +29,7 @@ export function LegalPage({ doc, notice }: { doc: LegalDocument; notice?: { href
           </div>
         </div>
       </main>
-      <SiteFooter />
+      {!bare && <SiteFooter />}
     </>
   );
 }

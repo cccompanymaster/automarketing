@@ -17,12 +17,13 @@ class FakeStore:AutoCloseable {
     @Volatile var refresh="refresh-1"
     @Volatile var consents=true
     @Volatile var lifetime=3600
+    @Volatile var offered=1
     @Volatile var orderError:String?=null
     @Volatile var metadata=JSONObject()
     private var serial=1
     private val server=ServerSocket(0,50,InetAddress.getByName("127.0.0.1"))
     val base="http://127.0.0.1:"+server.localPort
-    val api get()=StoreApi(base,"sb_publishable_test")
+    val api get()=StoreApi(base,"sb_publishable_test",base)
     init{thread(isDaemon=true){while(true){
         val socket=try{server.accept()}catch(_:java.io.IOException){break}
         socket.use{
@@ -49,6 +50,7 @@ class FakeStore:AutoCloseable {
             "grant_type=password" in p->return if(h.json.getString("password")=="right")200 to token() else 400 to """{"msg":"Invalid login credentials"}"""
             "grant_type=pkce" in p->return if(h.json.getString("auth_code")=="good-code-1")200 to token() else 400 to """{"msg":"invalid flow state"}"""
             "grant_type=refresh_token" in p->return if(h.json.getString("refresh_token")==refresh)200 to token() else 400 to """{"msg":"Invalid Refresh Token"}"""
+            p=="/app/version.json"->return 200 to """{"code":$offered,"name":"9.9.0"}"""
             "/catalog_items" in p->return 200 to """[{"name":"로고 제작 (심플)","amount_krw":55000,"min_qty":1,"step":1},{"name":"블로그 실명 배포","amount_krw":1200,"min_qty":1,"step":1}]"""
         }
         if(h.auth!="Bearer $access")return 401 to """{"message":"JWT expired"}"""

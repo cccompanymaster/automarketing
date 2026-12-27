@@ -60,7 +60,8 @@ describe("탈퇴 처리", () => {
 describe("탈퇴 신청 경로", () => {
   it("keeps a way out for members (전자상거래법, Google Play)", () => {
     expect(read("src/components/AccountSettings.tsx")).toContain('href="/account-deletion/"');
-    expect(read("src/app/account-deletion/page.tsx")).toContain("<AccountDeletionForm />");
+    expect(read("src/app/account-deletion/page.tsx")).toContain("<AccountDeletionGuide />");
+    expect(read("src/components/AccountDeletionGuide.tsx")).toContain("<AccountDeletionForm />");
   });
 
   it("matches the request topic the server looks for", () => {

@@ -186,7 +186,7 @@ import java.util.UUID
             Hint("로그인과 주문은 마케팅방주 회원 서비스에서 처리합니다. 신청서에 올린 파일은 주문 처리에만 사용합니다."+
                 if(BuildConfig.PLAY_READY)" Google Play 충전 시 구매 정보와 가명 처리된 회원 식별자를 사용합니다. 카드 정보는 앱에서 받지 않습니다." else "")
             TextButton(onClick={clear=true}){Text("기기 내 기록 지우기",color=red)}
-            for((name,uri) in listOf("개인정보처리방침" to SITE+"/privacy/","이용약관" to SITE+"/terms/"))TextButton(onClick={open(uri)}){Text(name)}
+            for((name,uri) in listOf("개인정보처리방침" to PRIVACY,"이용약관" to TERMS))TextButton(onClick={open(uri)}){Text(name)}
             TextButton(onClick=leave){Text("회원 탈퇴")}
             Hint("고객 지원  cccompanymaster@gmail.com")
         }
@@ -210,7 +210,7 @@ import java.util.UUID
             Hint("• 남은 유상 캐시는 이용약관에 따라 환불하고, 보너스 캐시는 사라져요.")
             Hint("• 주문·결제 기록(상품, 금액, 날짜)과 증빙 발행 정보는 법에 따라 5년간 따로 보관한 뒤 지워요.")
             Hint("• 이 기기의 캠페인 기록과 할 일은 설정의 ‘기기 내 기록 지우기’로 지울 수 있어요.")
-            TextButton(onClick={open(SITE+"/account-deletion/")}){Text("자세한 안내 보기")}
+            TextButton(onClick={open(DELETION)}){Text("자세한 안내 보기")}
         }
         BoxCard{
             Text("탈퇴 신청",fontWeight=bold,fontSize=19.sp)

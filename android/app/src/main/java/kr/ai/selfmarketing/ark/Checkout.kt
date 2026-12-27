@@ -64,7 +64,8 @@ import java.util.UUID
                     Spread()
                     if(p.unit.isNotBlank())Quantity(qty,p,!shop.busy){values[quantityKey]=it.toString()}
                 }
-                Hint(if(p.unit=="월 1회")"한 달 단위로 신청해요. 자동 결제되지 않아요." else if(p.unit.isBlank())"충전할 때 부가세 포함" else "최소 ${p.min}${p.counter} · 충전할 때 부가세 포함")
+                listOfNotNull(if(p.unit=="월 1회")"한 달 단위로 신청해요. 자동 결제되지 않아요." else if(p.unit.isBlank())null else "최소 ${p.min}${p.counter}",
+                    "충전할 때 부가세 포함".takeIf{BuildConfig.PLAY_READY && p.unit!="월 1회"}).takeIf{it.isNotEmpty()}?.let{Hint(it.joinToString(" · "))}
             }
             BoxCard{
                 Text("신청 정보",fontWeight=bold,fontSize=19.sp)
@@ -169,7 +170,7 @@ import java.util.UUID
         BoxCard{
             Hint("보유 캐시")
             H(if(!shop.loggedIn)"로그인 후 확인" else shop.account?.let{it.balance.won()+" 캐시"}?:"잔액 확인 중")
-            Hint("1캐시 = 공급가 1원 · 결제 금액은 부가세 10% 포함")
+            Hint("1캐시 = 공급가 1원"+if(BuildConfig.PLAY_READY)" · 결제 금액은 부가세 10% 포함" else "")
         }
         if(!BuildConfig.PLAY_READY){
             H("캐시 이용 안내")

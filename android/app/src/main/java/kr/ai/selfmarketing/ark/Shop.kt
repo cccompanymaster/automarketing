@@ -2,6 +2,7 @@ package kr.ai.selfmarketing.ark
 
 import android.app.Application
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -123,7 +124,16 @@ data class Consent(val terms:Boolean,val privacy:Boolean,val marketing:Boolean){
 /** A fresh login: the session plus what the consent and source records need. */
 class SignIn(val session:Session,val chosen:Consent?,val isNew:Boolean)
 
-class StoreApi(val base:String,private val client:String) {
+class StoreApi(val base:String,private val client:String,private val site:String=SITE) {
+    /** Installer version offered on the website. A plain public file: nothing about the member or phone is sent. */
+    suspend fun offered():Pair<Int,String> =withContext(Dispatchers.IO){
+        val con=URL(site+"/app/version.json").openConnection() as HttpURLConnection
+        try{
+            con.connectTimeout=12000;con.readTimeout=12000;con.instanceFollowRedirects=false;con.useCaches=false
+            if(con.responseCode!=200)throw IOException()
+            JSONObject(con.inputStream.bufferedReader().use{it.readText()}).let{it.getInt("code") to it.getString("name")}
+        }finally{con.disconnect()}
+    }
     private suspend fun send(path:String,session:Session?,bytes:ByteArray?,type:String,method:String):String=withContext(Dispatchers.IO) {
         val con = URL(base+path).openConnection() as HttpURLConnection
         try {
@@ -228,9 +238,18 @@ fun fileProblem(name:String,size:Long,already:Int)=when{
     else->null
 }
 
+/** Installed by Google Play, which also updates it. Only phones that used the website's file need telling. */
+@Suppress("DEPRECATION")
+private fun fromPlay(app:Application)=runCatching{app.packageManager.run{
+    if(Build.VERSION.SDK_INT>=30)getInstallSourceInfo(app.packageName).installingPackageName else getInstallerPackageName(app.packageName)
+}}.getOrNull()=="com.android.vending"
+
 class ShopModel(app:Application,private val state:SavedStateHandle,private val api:StoreApi,private val vault:SessionVault):AndroidViewModel(app){
     constructor(app:Application,state:SavedStateHandle):this(app,state,StoreApi(BuildConfig.API_URL,BuildConfig.PUBLIC_CLIENT),SessionVault(app))
     var inviteCode by mutableStateOf<String?>(null)
+        private set
+    /** Name of a newer installer on the website, or null. */
+    var newVersion by mutableStateOf<String?>(null)
         private set
     var orderAccepted by mutableStateOf(false)
     var signInComplete by mutableStateOf(false)
@@ -267,6 +286,9 @@ class ShopModel(app:Application,private val state:SavedStateHandle,private val a
             viewModelScope.launch{
                 // The bundled prices stay on screen if this fails; the server re-checks every order anyway.
                 try{catalog=bundled.priced(api.prices())}catch(e:CancellationException){throw e}catch(_:Exception){}
+            }
+            if(!fromPlay(app))viewModelScope.launch{
+                try{api.offered().let{(code,name)->if(code>BuildConfig.VERSION_CODE)newVersion=name}}catch(e:CancellationException){throw e}catch(_:Exception){}
             }
         }
     }

@@ -62,14 +62,19 @@ jobs:
           distribution: temurin
       - name: Start an Android ${{ matrix.api }} phone
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo chmod 666 /dev/kvm
+          mkdir -p "$HOME/avd" && export ANDROID_AVD_HOME="$HOME/avd"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-${{ matrix.api }};default;x86_64"
           (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
           echo no | "$tools/avdmanager" create avd -n ark -k "$image" -d pixel
-          nohup "$ANDROID_HOME/emulator/emulator" -avd ark -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-          timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          nohup "$ANDROID_HOME/emulator/emulator" -avd ark -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$HOME/emulator.log" 2>&1 &
+          for i in $(seq 1 90); do
+            [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            sleep 4
+          done
+          tail -8 "$HOME/emulator.log" | sed 's/^/::error::/'
+          exit 1
       - name: Walk through the app
         run: |
           sed -i 's/\r$//' gradlew

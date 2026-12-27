@@ -1,4 +1,4 @@
-import { displayPrice, minOrderKrw, quantityText } from "./pricing";
+import { displayPrice, minOrderKrw, packSize, quantityText } from "./pricing";
 import { MAX_CHARGE_CASH, MIN_CHARGE_CASH, paymentForCash } from "./cash";
 import { productFrom, type StoreProduct } from "./store";
 
@@ -16,8 +16,9 @@ export function storeAnswer(product: StoreProduct) {
     const unit = price.unit ? `${price.unit} 기준 ` : "";
     const end = price.from ? "부터입니다" : "입니다";
     // Only the unit price is quoted; a minimum is stated as a quantity.
-    const least = lead.minQty && lead.minQty > 1 ? quantityText(lead.unit, lead.minQty) : "";
-    const order = !least ? "" : lead.daily ? ` 하루 ${least}, ${lead.daily.dayStep}일 단위로 주문합니다.` : ` 최소 ${least}부터 주문합니다.`;
+    const pack = packSize(lead) > 1;
+    const least = pack || (lead.minQty && lead.minQty > 1) ? quantityText(lead.unit, lead.minQty ?? 1) : "";
+    const order = !least ? "" : pack ? ` ${least} 단위로 주문합니다.` : lead.daily ? ` 하루 ${least}, ${lead.daily.dayStep}일 단위로 주문합니다.` : ` 최소 ${least}부터 주문합니다.`;
     const charge = !least && !price.from && minimum >= MIN_CHARGE_CASH && minimum <= MAX_CHARGE_CASH && minimum % 10 === 0
       ? ` 잔액 없이 이 금액을 전액 충전하면 부가세 포함 ${won(paymentForCash(minimum))}을 결제합니다.` : "";
     answer = `${lead.name} 공급가는 ${unit}${price.main}${end}.${order}${charge}`;

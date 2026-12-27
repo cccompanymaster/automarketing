@@ -6,8 +6,8 @@ import { serviceLd } from "@/lib/seo";
 describe("service page offers", () => {
   it("only advertises the selected channel on a shared SNS price list", () => {
     expect(serviceLd(PRODUCTS.youtube).offers).toMatchObject([
-      { name: "유튜브 조회수", priceSpecification: { minPrice: 10_000, unitText: "1,000회" } },
-      { name: "유튜브 구독자", priceSpecification: { minPrice: 60_000, unitText: "200명" } },
+      { name: "유튜브 조회수", priceSpecification: { minPrice: 10, unitText: "1회", eligibleQuantity: { minValue: 1_000 } } },
+      { name: "유튜브 구독자", priceSpecification: { minPrice: 300, unitText: "1명", eligibleQuantity: { minValue: 200 } } },
     ]);
   });
 

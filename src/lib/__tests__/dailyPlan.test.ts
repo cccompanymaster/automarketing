@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PRICING, displayPrice, minOrderKrw, minOrderLabel, quantityText, type PricingItem } from "@/lib/pricing";
+import { PRICING, displayPrice, minOrderKrw, minOrderLabel, packSize, productPricingItems, quantityText, type PricingItem } from "@/lib/pricing";
 import { catalogRows } from "@/lib/catalogSql";
+import { PRODUCT_LIST } from "@/lib/products";
 import { productFrom, storeProducts } from "@/lib/store";
 import { storeAnswer } from "@/lib/storeAnswer";
 import { minOrderText } from "@/lib/storeFaq";
@@ -45,6 +46,40 @@ describe("listed amounts are unit prices", () => {
     for (const p of storeProducts(PRICING)) {
       const lead = productFrom(p);
       if ((lead.minQty ?? 1) > 1) expect(storeAnswer(p).answer).not.toContain(`${minOrderKrw(lead)!.toLocaleString("ko-KR")}원`);
+    }
+  });
+});
+
+describe("bundles are listed per piece", () => {
+  it("shows 1건/1명/1회 prices and keeps the bundle as the order unit", () => {
+    const shown = all.filter((i) => packSize(i) > 1).map((i) => `${i.name} ${displayPrice(i).unit} ${displayPrice(i).main} ${minOrderLabel(i)}`);
+    expect(shown).toEqual([
+      "블로그 이웃 추가 1명 150원 200명 단위",
+      "인스타 게시물 좋아요 1건 100원 50건 단위",
+      "인스타 팔로워 1명 150원 100명 단위",
+      "유튜브 조회수 1회 10원 1,000회 단위",
+      "유튜브 구독자 1명 300원 200명 단위",
+      "카카오맵 트래픽 1건 10원 1,000건 단위",
+      "카카오맵 별점 리뷰 1건 1,800원 10건 단위",
+      "카카오맵 내용 리뷰 1건 3,000원 30건 단위",
+    ]);
+  });
+
+  it("leaves period packages and the charged price alone", () => {
+    expect(displayPrice(item("프로젝트 D (60일 관리)"))).toMatchObject({ main: "1,000,000원", unit: "60일" });
+    expect(minOrderKrw(item("카카오맵 트래픽"))).toBe(10_000);
+    expect(catalogRows().find((r) => r.name === "카카오맵 트래픽")?.amountKrw).toBe(10_000);
+  });
+
+  it("hand-written start prices match a listed unit price", () => {
+    for (const p of PRODUCT_LIST) {
+      const rows = productPricingItems(p.slug).filter((i) => displayPrice(i).kind === "order");
+      if (!rows.length) continue;
+      const ok = rows.flatMap((i) => {
+        const d = displayPrice(i);
+        return [`${d.unit}당 ${d.main}`, ...(minOrderLabel(i) ? [] : [d.main])];
+      });
+      expect(ok, p.slug).toContain(p.detail.fromPrice);
     }
   });
 });

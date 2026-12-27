@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useWallet } from "@/components/WalletProvider";
 import { useOrders } from "@/components/OrdersProvider";
 import { formatCash, formatKrw, krwToCash, vatNotice } from "@/lib/cash";
-import { displayPrice, quantityText, type PricingItem } from "@/lib/pricing";
+import { displayPrice, packSize, quantityText, type PricingItem } from "@/lib/pricing";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import {
@@ -255,6 +255,7 @@ export function OrderModal({
   // Paid options (e.g. 인플루언서 카테고리 지정) switch to their own catalog row.
   const variant = orderVariant(item.name, item.amountKrw, spec, form);
   const hasUnit = Boolean(item.unit);
+  const pack = packSize(item);
   const minQty = item.minQty ?? 1;
   const step = item.step ?? 1;
   // Clamp to the minimum and round up to the item's ordering step.
@@ -362,6 +363,7 @@ export function OrderModal({
           </button>
         </div>
         <p className="mt-1 text-sm text-slate-500">
+          {pack > 1 && `${displayPrice(item).main} / ${displayPrice(item).unit} · `}
           {formatKrw(variant.unitKrw)}
           {item.unit ? ` / ${item.unit}` : ""}
           {variant.name !== item.name && <span className="ml-1 text-emerald-700">({variant.name.slice(item.name.length + 3)} 포함)</span>}
@@ -393,7 +395,7 @@ export function OrderModal({
         {hasUnit && !plan && (
           <div className="mt-5">
             <label htmlFor="order-qty" className="block text-xs font-medium text-slate-500">
-              수량 ({item.unit})
+              수량 ({item.unit}{pack > 1 && " 묶음"})
               {(minQty > 1 || step > 1) && (
                 <span className="ml-1 text-slate-400">
                   · 최소 {minQty.toLocaleString("ko-KR")}
@@ -502,9 +504,9 @@ export function OrderModal({
               <span>단가 × 수량</span>
               <span className="num">
                 {/* Pack units ("200명", "1,000건") show the pack count and the real total. */}
-                {/^1[^\d,]/.test(item.unit ?? "")
+                {pack === 1
                   ? `${formatKrw(variant.unitKrw)} × ${quantityText(item.unit, quantity)}`
-                  : `${formatKrw(variant.unitKrw)} × ${quantity.toLocaleString("ko-KR")}${/^\d/.test(item.unit ?? "") ? ` (총 ${quantityText(item.unit, quantity)})` : ""}`}
+                  : `${formatKrw(variant.unitKrw)} × ${quantity.toLocaleString("ko-KR")} (총 ${quantityText(item.unit, quantity)})`}
               </span>
             </div>
           )}

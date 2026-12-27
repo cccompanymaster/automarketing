@@ -10,7 +10,7 @@
 
 import { blogPhoto, columnPhoto } from "./columnPhoto";
 import { COMPANY } from "@/lib/company";
-import { displayPrice, productPricingItems } from "@/lib/pricing";
+import { displayPrice, packSize, productPricingItems, type PricingItem } from "@/lib/pricing";
 import { PRESS_CATEGORIES } from "@/lib/press";
 import type { Product } from "@/lib/products";
 import type { StoreProduct } from "@/lib/store";
@@ -41,11 +41,11 @@ export const OG_BASE = {
   ],
 };
 
-/** Parse "30,000원" / "30원" → 30000 / 30. Returns null for 견적-only copy. */
+/** Parse "30,000원" / "1타당 25원" → 30000 / 25. Returns null for 견적-only copy. */
 export function parseKrw(text: string | undefined): number | null {
   if (!text) return null;
-  const m = text.replace(/,/g, "").match(/\d+/);
-  return m ? Number(m[0]) : null;
+  const m = text.replace(/,/g, "").match(/(\d+)원/);
+  return m ? Number(m[1]) : null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -161,6 +161,9 @@ export function breadcrumbLd(trail: { name: string; path: string }[]): Json {
   };
 }
 
+/** Smallest order counted in the displayed unit: 50건 → 50, 100타 × 7일 → 700, one 1,000건 bundle → 1000. */
+const minPieces = (row: PricingItem) => (row.minQty ?? 1) * (row.daily?.dayStep ?? 1) * packSize(row);
+
 /** Publish the rate table shown on the service page, including units and minimum quantities. */
 function serviceOffers(product: Product): Json[] {
   if (product.slug === "press") {
@@ -187,9 +190,9 @@ function serviceOffers(product: Product): Json[] {
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         priceCurrency: "KRW",
-        ...(price.from ? { minPrice: row.amountKrw } : { price: row.amountKrw }),
+        ...(price.from ? { minPrice: price.amount } : { price: price.amount }),
         ...(price.unit ? { unitText: price.unit } : {}),
-        ...(row.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: row.minQty * (row.daily?.dayStep ?? 1), unitText: price.unit } } : {}),
+        ...(minPieces(row) > 1 ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: minPieces(row), unitText: price.unit } } : {}),
         valueAddedTaxIncluded: false,
       },
     }];
@@ -208,9 +211,9 @@ export function storeServiceLd(product: StoreProduct): Json {
       priceSpecification: {
         "@type": "UnitPriceSpecification",
         priceCurrency: "KRW",
-        ...(price.from ? { minPrice: option.amountKrw } : { price: option.amountKrw }),
+        ...(price.from ? { minPrice: price.amount } : { price: price.amount }),
         ...(price.unit ? { unitText: price.unit } : {}),
-        ...(option.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: option.minQty * (option.daily?.dayStep ?? 1) } } : {}),
+        ...(minPieces(option) > 1 ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: minPieces(option) } } : {}),
         valueAddedTaxIncluded: false,
       },
     }];

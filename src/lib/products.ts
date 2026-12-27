@@ -54,7 +54,7 @@ export interface Product {
   detail: {
     headline: string;
     subhead: string;
-    /** Minimum "from" price shown at the top of the detail page (e.g. "30원"). */
+    /** Starting unit price, never multiplied by a minimum quantity ("1타당 25원", "500원"). */
     fromPrice?: string;
     benefits: string[];
     steps: ProductDetailStep[];
@@ -86,7 +86,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "플레이스 상위노출, 이제 대행사 견적의 3분의 1로",
       subhead: "일반형·압축형 미션·고순도 리워드를 키워드 경쟁도에 맞게 섞고, 필요할 때만 블로그 배포를 더합니다. 단가는 전부 공개돼 있어요.",
-      fromPrice: "2,500원",
+      fromPrice: "1타당 25원",
       benefits: [
         "실제 유저 기반 리워드라 순위 하락·저품질 걱정 없이 진행",
         "일반형 25원 · 압축형 미션 55원 · 고순도 99원 — 키워드 상황에 맞게 선택",
@@ -233,7 +233,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "서로이웃·이웃을 늘려 블로그 방문자를 키우세요",
       subhead: "서로이웃은 1명 100원, 최소 50명부터. 클린 IP 환경에서 어뷰징 없이 진행해 블로그 노출과 방문자 수를 끌어올립니다.",
-      fromPrice: "5,000원",
+      fromPrice: "1명당 100원",
       benefits: [
         "국내 실사용자 기반 서로이웃·이웃으로 자연스러운 방문자 유입",
         "클린 IP 환경에서 진행 — 어뷰징 작업 없음",
@@ -244,7 +244,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
         { title: "2. 계정 정보 입력", desc: "서로이웃·이웃 추가 모두 주문할 때 네이버 아이디·비밀번호를 입력해요. 비밀번호는 주문 내용과 따로 보관하고 작업이 끝나면 바로 지워요." },
         { title: "3. 분산 진행·확인", desc: "일별로 자연스럽게 분산 진행하고 이웃·방문자 변화를 확인합니다." },
       ],
-      costRange: "서로이웃 추가 1명 100원 (최소 50명) / 이웃 추가 200명 3만 원~",
+      costRange: "서로이웃 추가 1명 100원 (최소 50명) / 이웃 추가 1명 150원 (200명 단위)",
       costNote: "항목·수량·진행 속도에 따라 달라지며, 신청 후 정확한 견적을 안내합니다.",
       conditions: [
         "서로이웃 추가는 계정 정보 공유가 필수이며, 작업 후 비밀번호 변경을 권장합니다.",
@@ -340,7 +340,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "국내 실사용자 반응으로 인스타 계정을 키우세요",
       subhead: "팔로워·좋아요·댓글·저장 등 필요한 항목만 골라 진행합니다. 계정 비밀번호 없이 안전하게 시작할 수 있습니다.",
-      fromPrice: "5,000원",
+      fromPrice: "1건당 100원",
       benefits: [
         "국내 실사용자 기반 팔로워·좋아요·댓글로 자연스러운 반응 형성",
         "계정 로그인 정보 없이 아이디·게시물 링크만으로 진행",
@@ -351,7 +351,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
         { title: "2. 계정·링크 전달", desc: "비밀번호 없이 아이디와 대상 게시물 링크만 전달합니다." },
         { title: "3. 작업 진행·확인", desc: "자연스러운 속도로 작업을 진행하고 결과를 확인합니다." },
       ],
-      costRange: "팔로워 100명 1.5만 원~ / 게시물 좋아요 50건 5천 원~ (항목·수량별 책정)",
+      costRange: "팔로워 1명 150원~ (100명 단위) / 게시물 좋아요 1건 100원~ (50건 단위)",
       costNote: "항목·수량·진행 속도에 따라 달라지며, 신청 후 정확한 견적을 안내합니다.",
       conditions: [
         "계정 비밀번호 등 로그인 정보는 요구하지 않습니다.",
@@ -376,7 +376,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "조회수·구독자·재생시간으로 채널 성장을 앞당기세요",
       subhead: "조회수·구독자·좋아요·재생시간 등 필요한 항목만 골라 진행합니다. 채널 권한 없이 영상 링크만으로 시작합니다.",
-      fromPrice: "10,000원",
+      fromPrice: "1회당 10원",
       benefits: [
         "국내 실사용자 기반 조회수·구독자·좋아요로 채널 활성화",
         "채널 로그인 권한 없이 채널·영상 링크만으로 진행",
@@ -387,7 +387,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
         { title: "2. 채널·링크 전달", desc: "로그인 권한 없이 채널 주소와 대상 영상 링크만 전달합니다." },
         { title: "3. 작업 진행·확인", desc: "자연스러운 속도로 작업을 진행하고 결과를 확인합니다." },
       ],
-      costRange: "조회수 1,000회 1만 원~ / 구독자 200명 6만 원~ (항목·수량별 책정)",
+      costRange: "조회수 1회 10원~ (1,000회 단위) / 구독자 1명 300원~ (200명 단위)",
       costNote: "항목·수량·진행 속도에 따라 달라지며, 신청 후 정확한 견적을 안내합니다.",
       conditions: [
         "채널 로그인 권한 등 계정 정보는 요구하지 않습니다.",
@@ -412,7 +412,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "카카오맵 리뷰·트래픽으로 매장 신뢰도를 높이세요",
       subhead: "별점 리뷰·내용 리뷰·리뷰 추천·트래픽·저장하기 등 필요한 항목만 골라 진행합니다. 국내 실사용자 기반으로 자연스럽게 쌓습니다.",
-      fromPrice: "10,000원",
+      fromPrice: "1건당 10원",
       benefits: [
         "트렌드 랭킹 1~6위 노출 보장 상품 운영 (미달성일 제외)",
         "별점·내용 리뷰와 리뷰 추천으로 매장 평판 강화",
@@ -424,7 +424,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
         { title: "2. 매장·키워드 전달", desc: "매장 정보와 리뷰 내용·검색 키워드 가이드를 전달합니다." },
         { title: "3. 작업 진행·확인", desc: "자연스러운 속도로 작업을 진행하고 결과를 확인합니다." },
       ],
-      costRange: "트렌드랭킹 1~6위 보장 일 1만 원(월 30만 원) / 별점 리뷰 10건 1.8만 원~ / 트래픽 1,000건 1만 원~",
+      costRange: "트렌드랭킹 1~6위 보장 일 1만 원(월 30만 원) / 별점 리뷰 1건 1,800원~ (10건 단위) / 트래픽 1건 10원~ (1,000건 단위)",
       costNote: "리뷰 형태(별점·내용 지정), 트래픽 종류(일반·경유·검색), 수량에 따라 달라집니다. 신청 후 정확한 견적을 안내합니다.",
       conditions: [
         "리뷰 내용은 사전에 협의하며, 허위·과장 표현은 진행하지 않습니다.",
@@ -485,7 +485,7 @@ export const PRODUCTS: Record<ProductSlug, Product> = {
     detail: {
       headline: "동네 앱 1등 ‘당근’에서 우리 가게 단골을 만드세요",
       subhead: "비즈프로필 단골·찜·후기부터 동네생활 바이럴 게시글, 숏폼 영상 제작까지 — 건당 단가로 필요한 만큼만, 또는 30일 관리 프로젝트로 한 번에 진행합니다.",
-      fromPrice: "25,000원",
+      fromPrice: "1건당 500원",
       benefits: [
         "단골 추가·하트 찜·소식글 관심 1건 500원부터, 항목별 수량 선택",
         "일반·포토 후기와 동네생활 바이럴 게시글로 동네 신뢰 형성",
@@ -743,7 +743,7 @@ export interface ServiceCardData {
   includes?: { name: string; href: string; price?: string }[];
 }
 
-/** True when a fromPrice is an amount ("1,000원") rather than text ("건별 견적"). */
+/** True when a fromPrice is an amount ("1,000원", "1타당 25원") rather than text ("건별 견적"). */
 export function isPriceAmount(fromPrice: string): boolean {
   return /^\d/.test(fromPrice);
 }
@@ -761,7 +761,7 @@ function groupPrice(g: ProductGroup): ServiceCardData["price"] {
     .map((p) => p.detail.fromPrice)
     .filter((f): f is string => !!f && isPriceAmount(f));
   if (amounts.length === 0) return undefined;
-  const value = (f: string) => Number(f.replace(/[^\d]/g, ""));
+  const value = (f: string) => Number(f.replace(/,/g, "").match(/(\d+)원/)?.[1] ?? Infinity);
   const min = amounts.reduce((a, b) => (value(b) < value(a) ? b : a));
   return { amount: min, from: true };
 }

@@ -22,7 +22,7 @@ describe("product answers and structured prices", () => {
       fixed.forEach((o, i) => {
         const terms = data.offers[i].priceSpecification;
         expect(terms.valueAddedTaxIncluded).toBe(false);
-        expect(terms[displayPrice(o).from ? "minPrice" : "price"]).toBe(o.amountKrw);
+        expect(terms[displayPrice(o).from ? "minPrice" : "price"]).toBe(displayPrice(o).amount);
       });
     }
   });

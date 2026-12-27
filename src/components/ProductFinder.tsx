@@ -115,7 +115,7 @@ export function ProductFinder({
     return (affordable.length ? affordable : ranked).slice(0, 3).map((p) => {
       const cost = startCost(p);
       const low = p.options.filter((o) => displayPrice(o).kind === "order").sort((x, y) => priceSortValue(x) - priceSortValue(y))[0];
-      const unitPrice = low && `${low.unit ? `${low.unit}당 ` : ""}${displayPrice(low).main}`;
+      const unitPrice = low && `${displayPrice(low).unit ? `${displayPrice(low).unit}당 ` : ""}${displayPrice(low).main}`;
       const reasons = [
         `‘${g.label}’에 쓰는 상품이에요`,
         ind.fits.includes(p.id) ? ind.why : null,

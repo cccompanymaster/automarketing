@@ -58,11 +58,20 @@ export interface PricingGroup {
  * sort to the end.
  */
 export function priceSortValue(item: PricingItem): number {
-  if (item.amountKrw != null) return item.amountKrw;
+  if (item.amountKrw != null) return item.amountKrw / packSize(item);
   const m = item.price.replace(/,/g, "").match(/\d+/);
   return m ? Number(m[0]) : Number.POSITIVE_INFINITY;
 }
 
+/**
+ * How many pieces one ordered unit holds: "1,000건" → 1000, "1타" → 1. Only
+ * counted units are bundles; "60일" is a package and keeps its own price.
+ */
+export function packSize(item: PricingItem): number {
+  const n = Number(item.unit?.match(/^([\d,]+)[건명회개타]$/)?.[1].replace(/,/g, "") ?? 1);
+  // A price that doesn't divide evenly is shown per bundle rather than rounded.
+  return item.amountKrw != null && item.amountKrw % n === 0 ? n : 1;
+}
 
 /** Normalized price for display — keeps every row's price rendered the same way. */
 export interface DisplayPrice {
@@ -70,8 +79,10 @@ export interface DisplayPrice {
   main: string;
   /** True when the amount is a starting price (shows a "부터" tag). */
   from: boolean;
-  /** Per-unit suffix ("1건", "50건" …), already trimmed. */
+  /** Per-unit suffix ("1건", "1타" …); bundles are shown per single piece. */
   unit?: string;
+  /** The amount in `main` as a number (order rows only). */
+  amount?: number;
   kind: "order" | "quote" | "soon";
 }
 
@@ -80,10 +91,13 @@ export function displayPrice(item: PricingItem): DisplayPrice {
   const from = item.price.includes("~");
   if (soon) return { main: "준비 중", from: false, unit: item.unit, kind: "soon" };
   if (item.amountKrw != null && !item.inquiry) {
+    const pack = packSize(item);
+    const amount = item.amountKrw / pack;
     return {
-      main: `${item.amountKrw.toLocaleString("ko-KR")}원`,
+      main: `${amount.toLocaleString("ko-KR")}원`,
+      amount,
       from,
-      unit: item.unit,
+      unit: pack > 1 ? item.unit?.replace(/^[\d,]+/, "1") : item.unit,
       kind: "order",
     };
   }
@@ -100,12 +114,15 @@ export function minOrderKrw(item: PricingItem): number | undefined {
 }
 
 /**
- * How much one order takes, as a quantity only: "하루 100타 · 7일 단위", "최소 50건".
+ * How much one order takes, as a quantity only: "하루 100타 · 7일 단위", "최소 50건",
+ * "1,000건 단위" for bundles.
  * Shown next to the unit price, which is the only amount listed before the
  * order window; the multiplied total appears there.
  */
 export function minOrderLabel(item: PricingItem): string | null {
-  if (item.amountKrw == null || item.inquiry || !item.minQty || item.minQty <= 1) return null;
+  if (item.amountKrw == null || item.inquiry) return null;
+  if (packSize(item) > 1) return `${item.unit} 단위`;
+  if (!item.minQty || item.minQty <= 1) return null;
   const least = quantityText(item.unit, item.minQty);
   return item.daily ? `하루 ${least} · ${item.daily.dayStep}일 단위` : `최소 ${least}`;
 }

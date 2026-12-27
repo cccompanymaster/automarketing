@@ -75,6 +75,8 @@ export interface AdminMember {
   /** Latest recorded consents (null = no record yet). */
   thirdParty: boolean | null;
   marketing: boolean | null;
+  /** How they first came (lib/attribution), or the source of their first inquiry. */
+  source?: string | null;
 }
 
 export interface AdminMetrics {
@@ -140,6 +142,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       phone: m.phone || null,
       thirdParty: m.thirdParty ?? null,
       marketing: m.marketing ?? null,
+      source: m.source || null,
     })),
   };
 }

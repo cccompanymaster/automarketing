@@ -359,7 +359,7 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
               <MembersRoles myEmail={user?.email ?? ""}>
                 {(adminSet, grant) => (
               <Panel title={`회원 (${data.members.length})`}>
-                <Table head={["회원", "이름 · 연락처", "가입수단", "보유 캐시", "동의", "가입일"]}>
+                <Table head={["회원", "이름 · 연락처", "가입수단 · 유입", "보유 캐시", "동의", "가입일"]}>
                   {data.members.map((m) => (
                     <tr key={m.id} className="border-t border-slate-50">
                       <td className="px-3 py-3 font-medium text-slate-800">
@@ -391,6 +391,7 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
                             제3자 제공 불가
                           </span>
                         )}
+                        {m.source && <p className="mt-0.5 min-w-44 break-keep text-xs text-slate-500">유입: {m.source}</p>}
                       </td>
                       <td className="px-3 py-3 font-semibold tabular-nums text-slate-700">
                         {formatCash(m.balance)}

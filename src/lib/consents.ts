@@ -9,6 +9,7 @@
 // Stub mode keeps the same shape in localStorage so the flow is testable
 // without a backend.
 
+import { currentSourceText } from "@/lib/attribution";
 import { getSupabase } from "@/lib/supabase";
 import type { ConsentRecord } from "@/components/AuthProvider";
 
@@ -115,6 +116,26 @@ export async function recordConsents(
   const record: ConsentRecord = { ...consents, agreedAt: new Date().toISOString() };
   try {
     localStorage.setItem(STUB_KEY, JSON.stringify(record));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Email signups send their traffic source with signUp(); social signups have no
+ * such call, so it is saved once the new member has agreed to the terms. Never
+ * overwrites, and skips accounts older than a day, whose current visit says
+ * nothing about how they first came. Best effort: never blocks a signup.
+ */
+export async function saveSignupSource(via: string): Promise<void> {
+  const supabase = getSupabase();
+  if (!supabase) return;
+  try {
+    const { data } = await supabase.auth.getUser();
+    const u = data.user;
+    if (!u || u.user_metadata?.source || Date.now() - Date.parse(u.created_at) > 864e5) return;
+    const source = currentSourceText(via);
+    if (source) await supabase.auth.updateUser({ data: { source } });
   } catch {
     /* ignore */
   }

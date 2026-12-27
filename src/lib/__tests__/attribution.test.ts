@@ -25,6 +25,12 @@ describe("touchFromVisit", () => {
     expect(touchFromVisit("https://selfmarketing.ai.kr/", "", T)).toBeNull();
     expect(touchFromVisit("https://selfmarketing.ai.kr/a", "https://selfmarketing.ai.kr/b", T)).toBeNull();
   });
+  it("does not count coming back from a social login as a source", () => {
+    for (const host of ["accounts.kakao.com", "nid.naver.com", "accounts.google.com", "abc.supabase.co"]) {
+      expect(touchFromVisit("https://selfmarketing.ai.kr/services/experience/", `https://${host}/login`, T)).toBeNull();
+    }
+    expect(touchFromVisit("https://selfmarketing.ai.kr/", "https://pf.kakao.com/x", T)).toMatchObject({ s: "pf.kakao.com", m: "social" });
+  });
   it("knows the common AI hosts", () => {
     expect(aiSourceOf("gemini.google.com")).toBe("Gemini");
     expect(aiSourceOf("www.google.com")).toBe("");

@@ -22,10 +22,12 @@ import {
 import {
   fetchConsents,
   recordConsents,
+  saveSignupSource,
   takePendingConsents,
   type ConsentChoice,
 } from "@/lib/consents";
 import { rememberSocialInvite, socialInvite } from "@/lib/referrals";
+import { PROVIDER_LABEL } from "@/lib/socialAuth";
 import { getSupabase } from "@/lib/supabase";
 
 function fromMetadata(raw: unknown): ConsentChoice | null {
@@ -68,6 +70,7 @@ export function ConsentGate() {
         try {
           await recordConsents(prior, "signup", user.id, socialInvite());
           rememberSocialInvite();
+          await saveSignupSource(`${PROVIDER_LABEL[user.provider]} 가입`);
           return;
         } catch {
           /* fall through to asking — better than an unrecorded member */
@@ -94,6 +97,7 @@ export function ConsentGate() {
     try {
       await recordConsents(value, "signup", user.id, socialInvite());
       rememberSocialInvite();
+      await saveSignupSource(`${PROVIDER_LABEL[user.provider]} 가입`);
       setNeededFor(null);
       toast.success("가입이 완료되었습니다. 환영합니다!");
     } catch (err) {

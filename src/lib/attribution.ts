@@ -35,6 +35,8 @@ const AI: Array<[RegExp, string]> = [
 ];
 const SEARCH = /(^|\.)(google\.[a-z.]+|naver\.com|daum\.net|bing\.com|search\.yahoo\.com|zum\.com|duckduckgo\.com|ecosia\.org)$/;
 const SOCIAL = /(^|\.)(instagram\.com|facebook\.com|threads\.net|t\.co|x\.com|youtube\.com|blog\.naver\.com|cafe\.naver\.com|kakao\.com|band\.us|tiktok\.com|daangn\.com)$/;
+// Coming back from a social login is not a new visit source.
+const LOGIN = /^(accounts\.kakao\.com|kauth\.kakao\.com|nid\.naver\.com|accounts\.google\.com)$|\.supabase\.co$/;
 
 export function aiSourceOf(host: string): string {
   const clean = host.toLowerCase().replace(/^www\./, "");
@@ -49,7 +51,7 @@ export function touchFromVisit(href: string, referrer: string, now = Date.now())
   let ref = "";
   try {
     const host = referrer ? new URL(referrer).hostname.replace(/^www\./, "") : "";
-    if (host && host !== url.hostname.replace(/^www\./, "")) ref = host;
+    if (host && host !== url.hostname.replace(/^www\./, "") && !LOGIN.test(host)) ref = host;
   } catch {
     ref = "";
   }
@@ -116,7 +118,8 @@ export function captureVisit(): string {
   return visit?.m === "ai" ? visit.s : "";
 }
 
-export function currentSourceText(): string {
+/** `from`: where the form was sent; defaults to this page. */
+export function currentSourceText(from?: string): string {
   if (typeof window === "undefined") return "";
-  return sourceText(readSource(), window.location.pathname);
+  return sourceText(readSource(), from ?? window.location.pathname);
 }

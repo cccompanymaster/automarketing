@@ -30,7 +30,6 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const PRODUCTS = storeProducts(PRICING);
 const find = (id: string) => PRODUCTS.find((p) => p.id === id);
 const serviceOf = (p: StoreProduct) => (p.detailHref ? getProduct(p.detailHref.split("/").filter(Boolean)[1] ?? "") : undefined);
-const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 const BADGE_STYLE: Record<string, string> = {
   인기: "bg-rose-500 text-white",
@@ -92,8 +91,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
   const service = serviceOf(p);
   const from = productFrom(p);
   const fromPrice = displayPrice(from);
-  const { minimum, answer } = storeAnswer(p);
-  const minFrom = minimum ?? Infinity;
+  const { answer } = storeAnswer(p);
   const guide = readingGuide[p.id];
   const orderable = p.options.some((o) => displayPrice(o).kind === "order");
   const related = PRODUCTS.filter((x) => x.group.key === p.group.key && x.id !== p.id).slice(0, 3);
@@ -218,7 +216,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                 <dl className="mt-4 space-y-2 border-t border-slate-200 pt-4 text-sm">
                   <div className="flex gap-3">
                     <dt className="shrink-0 font-semibold text-slate-500">대표 옵션 최소 주문</dt>
-                    <dd className="font-bold text-slate-900">{Number.isFinite(minFrom) ? `${won(minFrom)}부터` : "견적 문의"}</dd>
+                    <dd className="font-bold text-slate-900">{minOrderText(from) ?? "견적 문의"}</dd>
                   </div>
                   <div className="flex gap-3">
                     <dt className="w-16 shrink-0 font-semibold text-slate-500">결제</dt>
@@ -274,13 +272,13 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
         {/* Option comparison */}
         <Band labelledBy="compare-title">
           <div id="compare" className="scroll-mt-20 lg:scroll-mt-6">
-            <SectionTitle id="compare-title" eyebrow="옵션 비교" lines={[`옵션 ${p.options.length}개,`, "단가와 최소 주문을 한눈에"]} />
+            <SectionTitle id="compare-title" eyebrow="옵션 비교" lines={[`옵션 ${p.options.length}개,`, "단가와 최소 수량을 한눈에"]} />
           </div>
           <div className="mt-8 overflow-hidden rounded-2xl ring-1 ring-slate-200">
             <div className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)] gap-4 bg-[#17283f] px-5 py-3 text-sm font-bold text-slate-200 sm:grid">
               <span>옵션</span>
               <span className="text-right">단가</span>
-              <span className="text-right">최소 주문</span>
+              <span className="text-right">최소 수량</span>
             </div>
             <ul className="divide-y divide-slate-100">
               {p.options.map((o) => {
@@ -307,7 +305,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                       )}
                     </p>
                     <p className="text-sm tabular-nums text-slate-600 sm:text-right">
-                      <span className="text-slate-400 sm:hidden">최소 주문 </span>
+                      <span className="text-slate-400 sm:hidden">최소 수량 </span>
                       {min ?? "—"}
                     </p>
                   </li>
@@ -373,7 +371,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                 id: p.id,
                 title: p.title,
                 rowNames: p.options.map((option) => option.name),
-                fromLabel: Number.isFinite(minFrom) ? won(minFrom) : undefined,
+                fromLabel: fromPrice.kind === "order" ? `${fromPrice.unit ? `${fromPrice.unit}당 ` : ""}${fromPrice.main}` : undefined,
                 service,
               }}
             />

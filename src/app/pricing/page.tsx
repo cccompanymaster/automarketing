@@ -45,8 +45,8 @@ import { formatCash } from "@/lib/cash";
 
 const SORTS: { key: StoreSort; label: string }[] = [
   { key: "recommended", label: "추천순" },
-  { key: "price-asc", label: "시작 금액 낮은순" },
-  { key: "price-desc", label: "시작 금액 높은순" },
+  { key: "price-asc", label: "가격 낮은순" },
+  { key: "price-desc", label: "가격 높은순" },
 ];
 
 const SCROLL_KEY = "store.scroll";
@@ -241,7 +241,7 @@ export default function PricingPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-extrabold sm:text-2xl">
                 마케팅방주 스토어
-                <span className="ml-2 hidden text-sm font-semibold text-emerald-100 sm:inline">모든 단가 공개 · 최소 주문금액 표시</span>
+                <span className="ml-2 hidden text-sm font-semibold text-emerald-100 sm:inline">모든 단가 공개 · 최소 수량 표시</span>
               </h1>
               {authed ? (
               <div className="flex gap-1.5">

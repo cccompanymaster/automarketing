@@ -9,13 +9,13 @@ export interface StoreFaqItem {
   a: string;
 }
 
-const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
+/** Smallest order as a quantity ("하루 100타 × 7일", "50건", "1건"); amounts stay per unit. */
 export function minOrderText(o: PricingItem): string | null {
-  const min = minOrderKrw(o);
-  if (min == null) return null;
-  if (o.daily) return `일 ${quantityText(o.unit, o.minQty ?? 1)} × ${o.daily.dayStep}일 · ${won(min)}`;
-  return o.minQty && o.minQty > 1 ? `${o.minQty.toLocaleString("ko-KR")}${o.unit?.replace(/^1/, "") ?? ""} · ${won(min)}` : won(min);
+  if (minOrderKrw(o) == null) return null;
+  if (o.unit && !/^\d/.test(o.unit)) return o.unit;
+  const least = quantityText(o.unit ?? "1회", o.minQty ?? 1);
+  return o.daily ? `하루 ${least} × ${o.daily.dayStep}일` : least;
 }
 
 export function storeFaq({
@@ -44,7 +44,7 @@ export function storeFaq({
   } else {
     items.push({ q: "캐시가 부족하면 어떻게 주문하나요?", a: "주문 창에서 바로 충전한 뒤 이어서 주문할 수 있어요." });
     const mins = priced.map((o) => [o.name, minOrderText(o)] as const).filter(([, m]) => m);
-    if (mins.length) items.push({ q: "옵션별 최소 주문은 얼마인가요?", a: mins.map(([n, m]) => `${n} ${m}부터`).join(" / ") + "." });
+    if (mins.length) items.push({ q: "옵션별 최소 주문 수량은 얼마인가요?", a: mins.map(([n, m]) => `${n} ${m}`).join(" / ") + "." });
   }
 
   if (materials.length) {

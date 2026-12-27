@@ -91,7 +91,7 @@ export function PlaceRankingMock() {
       </div>
 
       <div className="mx-auto mt-4 max-w-sm rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-800 ring-1 ring-emerald-100">
-        자연 노출 상위 자리 공략 · 트래픽 1타 30원부터
+        자연 노출 상위 자리 공략 · 트래픽 1타 25원부터
       </div>
     </section>
   );

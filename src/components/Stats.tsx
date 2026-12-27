@@ -8,7 +8,7 @@ import { PRICING } from "@/lib/pricing";
 import { storeProducts } from "@/lib/store";
 
 const FACTS: { value: string; label: string; href: string }[] = [
-  { value: `${storeProducts(PRICING).length}종`, label: "상품 단가·최소 주문금액 공개", href: "/pricing/" },
+  { value: `${storeProducts(PRICING).length}종`, label: "상품 단가·최소 수량 공개", href: "/pricing/" },
   { value: "0원", label: "가입비·약정 없이 필요한 만큼 주문", href: "/faq/#order" },
   { value: "전액", label: "작업 시작 전 취소하면 캐시 재적립", href: "/terms/" },
   { value: `${CALCULATORS.length}종`, label: "가입 없이 쓰는 무료 계산기", href: "/tools/" },

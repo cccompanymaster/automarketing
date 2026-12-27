@@ -5,7 +5,7 @@
 
 import { COMPANY } from "@/lib/company";
 import { PRODUCT_LIST, isPriceAmount } from "@/lib/products";
-import { PRICING, displayPrice, minOrderKrw } from "@/lib/pricing";
+import { PRICING, displayPrice, minOrderLabel } from "@/lib/pricing";
 import { PRODUCT_STORIES } from "@/lib/productStories";
 import { ORDER_FAQS, SITE_FAQS } from "@/lib/faq";
 import { CURATED_FAQS } from "@/lib/chatFaq";
@@ -54,12 +54,8 @@ export function buildChatKnowledge(siteUrl: string): string {
             ? "준비 중"
             : `견적 문의${it.price && !it.price.includes("견적") && !it.price.includes("문의") ? ` (${it.price})` : ""}`;
       const extra = [
-        it.minQty && it.minQty > 1 && !it.note?.includes("최소")
-          ? `최소 ${it.minQty.toLocaleString("ko-KR")}${it.unit?.replace(/^1/, "") ?? ""}`
-          : "",
-        it.step && it.step > 1 && !it.note?.includes("단위") ? `${it.step.toLocaleString("ko-KR")} 단위` : "",
-        it.daily ? `최소 주문 ${won(minOrderKrw(it) ?? 0)}` : "",
-        it.note ?? "",
+        minOrderLabel(it),
+        it.note,
       ]
         .filter(Boolean)
         .join(" · ");

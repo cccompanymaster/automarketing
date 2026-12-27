@@ -3,7 +3,7 @@
 // products instead of 60 rows; rows no bundle claims stay single cards.
 // Pure data helpers so the app can reuse the same listing.
 
-import { displayPrice, minOrderKrw, priceSortValue, type PricingGroup, type PricingItem } from "@/lib/pricing";
+import { displayPrice, priceSortValue, type PricingGroup, type PricingItem } from "@/lib/pricing";
 import { searchProducts, type SearchableProduct } from "@/lib/search/search-engine.mjs";
 
 export interface StoreProduct {
@@ -416,9 +416,8 @@ export type StoreSort = "recommended" | "price-asc" | "price-desc";
 
 export function sortStore(list: StoreProduct[], sort: StoreSort): StoreProduct[] {
   const copy = [...list];
-  // Price sorts compare what a first order actually costs (unit × minimum),
-  // not the unit price: 500원 × 50건 sorts as 25,000원.
-  const v = (p: StoreProduct) => minOrderKrw(productFrom(p)) ?? priceSortValue(productFrom(p));
+  // Price sorts follow the unit price shown on the card.
+  const v = (p: StoreProduct) => priceSortValue(productFrom(p));
   if (sort === "price-asc") return copy.sort((a, b) => v(a) - v(b));
   if (sort === "price-desc")
     return copy.sort((a, b) => {

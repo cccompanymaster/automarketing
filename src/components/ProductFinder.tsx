@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useModal } from "@/components/useModal";
 import { GOALS, productFrom, type StoreProduct } from "@/lib/store";
-import { minOrderKrw } from "@/lib/pricing";
+import { displayPrice, minOrderKrw, priceSortValue } from "@/lib/pricing";
 
 const INDUSTRIES: { key: string; label: string; fits: string[]; why: string }[] = [
   {
@@ -50,7 +50,6 @@ const BUDGETS: { key: string; label: string; max: number }[] = [
   { key: "x", label: "아직 모르겠어요", max: Infinity },
 ];
 
-const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 function Step({
   title,
@@ -115,10 +114,12 @@ export function ProductFinder({
     const affordable = ranked.filter((p) => startCost(p) <= b.max);
     return (affordable.length ? affordable : ranked).slice(0, 3).map((p) => {
       const cost = startCost(p);
+      const low = p.options.filter((o) => displayPrice(o).kind === "order").sort((x, y) => priceSortValue(x) - priceSortValue(y))[0];
+      const unitPrice = low && `${low.unit ? `${low.unit}당 ` : ""}${displayPrice(low).main}`;
       const reasons = [
         `‘${g.label}’에 쓰는 상품이에요`,
         ind.fits.includes(p.id) ? ind.why : null,
-        Number.isFinite(cost) ? `${won(cost)}부터 시작할 수 있어요${b.max !== Infinity && cost <= b.max ? " (예산 안)" : ""}` : "견적으로 진행해요",
+        unitPrice ? `${unitPrice}부터${b.max !== Infinity && cost <= b.max ? " (예산 안)" : ""}` : "견적으로 진행해요",
       ].filter(Boolean) as string[];
       return { p, reasons };
     });

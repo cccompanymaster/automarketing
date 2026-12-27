@@ -189,7 +189,7 @@ function serviceOffers(product: Product): Json[] {
         priceCurrency: "KRW",
         ...(price.from ? { minPrice: row.amountKrw } : { price: row.amountKrw }),
         ...(price.unit ? { unitText: price.unit } : {}),
-        ...(row.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: row.minQty, unitText: price.unit } } : {}),
+        ...(row.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: row.minQty * (row.daily?.dayStep ?? 1), unitText: price.unit } } : {}),
         valueAddedTaxIncluded: false,
       },
     }];
@@ -210,7 +210,7 @@ export function storeServiceLd(product: StoreProduct): Json {
         priceCurrency: "KRW",
         ...(price.from ? { minPrice: option.amountKrw } : { price: option.amountKrw }),
         ...(price.unit ? { unitText: price.unit } : {}),
-        ...(option.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: option.minQty } } : {}),
+        ...(option.minQty ? { eligibleQuantity: { "@type": "QuantitativeValue", minValue: option.minQty * (option.daily?.dayStep ?? 1) } } : {}),
         valueAddedTaxIncluded: false,
       },
     }];

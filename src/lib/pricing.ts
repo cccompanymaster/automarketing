@@ -99,13 +99,15 @@ export function minOrderKrw(item: PricingItem): number | undefined {
   return item.amountKrw * (item.minQty ?? 1) * (item.daily?.dayStep ?? 1);
 }
 
-/** "최소 50건 · 25,000원부터" when a minimum makes the first order cost more than one unit. */
+/**
+ * How much one order takes, as a quantity only: "하루 100타 · 7일 단위", "최소 50건".
+ * Shown next to the unit price, which is the only amount listed before the
+ * order window; the multiplied total appears there.
+ */
 export function minOrderLabel(item: PricingItem): string | null {
-  const min = minOrderKrw(item);
-  if (min == null || !item.minQty || item.minQty <= 1) return null;
-  const unit = item.unit?.replace(/^1/, "") ?? "";
-  if (item.daily) return `일 ${item.minQty.toLocaleString("ko-KR")}${unit} × ${item.daily.dayStep}일부터 · ${min.toLocaleString("ko-KR")}원부터`;
-  return `최소 ${item.minQty.toLocaleString("ko-KR")}${unit} · ${min.toLocaleString("ko-KR")}원부터`;
+  if (item.amountKrw == null || item.inquiry || !item.minQty || item.minQty <= 1) return null;
+  const least = quantityText(item.unit, item.minQty);
+  return item.daily ? `하루 ${least} · ${item.daily.dayStep}일 단위` : `최소 ${least}`;
 }
 
 /** Items sorted by price ascending (non-priced items last, original order kept). */
@@ -224,7 +226,7 @@ export const PRICING: PricingGroup[] = [
         minQty: 100,
         step: 100,
         daily: { dayStep: 7 },
-        note: "일 100타 · 7일 단위 · 1페이지 목표 시 키워드 검색량의 3배 수량 권장",
+        note: "1페이지 목표 시 키워드 검색량의 3배 수량 권장",
       },
       {
         name: "압축형 미션 리워드",
@@ -235,7 +237,7 @@ export const PRICING: PricingGroup[] = [
         minQty: 100,
         step: 100,
         daily: { dayStep: 7 },
-        note: "길찾기 등 실제 방문 의도 미션 수행 · 마케팅방주 자체 개발 · 일 100타 · 7일 단위",
+        note: "길찾기 등 실제 방문 의도 미션 수행 · 마케팅방주 자체 개발",
       },
       {
         name: "고순도 체류형 트래픽",
@@ -245,7 +247,7 @@ export const PRICING: PricingGroup[] = [
         minQty: 100,
         step: 100,
         daily: { dayStep: 7 },
-        note: "인원별 참여 제한으로 순도를 높인 트래픽 · 일 100타 · 7일 단위",
+        note: "인원별 참여 제한으로 순도를 높인 트래픽",
       },
       { name: "플레이스 영수증 리뷰", price: "1,000원", unit: "1건", amountKrw: 1_000 },
       {

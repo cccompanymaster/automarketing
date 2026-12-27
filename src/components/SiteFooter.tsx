@@ -144,12 +144,6 @@ export function SiteFooter({
             >
               개인정보처리방침
             </Link>
-            <Link
-              href="/account-deletion/"
-              className="inline-flex min-h-11 items-center px-2 py-2 transition hover:text-slate-900"
-            >
-              회원 탈퇴
-            </Link>
             {/* 제3자 제공 link returns with THIRD_PARTY_CONSENT_ENABLED; the page
                 stays up for members who consented under the earlier version. */}
           </nav>

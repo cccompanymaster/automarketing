@@ -61,7 +61,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}${NOTICE_PATH}`, priority: 0.3, lastModified: NOTICES[0]?.date },
     ...NOTICES.map((n) => ({ url: `${SITE_URL}${NOTICE_PATH}${n.slug}/`, priority: 0.3, lastModified: n.date })),
     { url: `${SITE_URL}/privacy/`, priority: 0.2, lastModified: PRIVACY.updatedAt },
-    { url: `${SITE_URL}/account-deletion/`, priority: 0.2, lastModified: "2026-12-27" },
   ];
 }
 

@@ -2,8 +2,9 @@
 
 // 계정 설정 card on /mypage, under 내 정보: marketing-consent change (the
 // privacy policy promises it can be withdrawn at any time), login-email and
-// password change for email members, and how to leave (탈퇴 goes through 고객문의 per 약관 제10조,
-// because remaining paid cash has to be refunded first).
+// password change for email members, and 회원 탈퇴 at the very end. The link stays
+// small but must stay: 전자상거래법 bans making 탈퇴 hard to do, and Google Play
+// requires it. It opens a request form because paid cash is refunded first.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -278,10 +279,9 @@ export function AccountSettings() {
         </p>
       )}
 
-      <p className="mt-4 text-xs text-slate-400">
-        탈퇴할 때는 남은 유상 캐시 환불까지 함께 처리해 드려요.{" "}
-        <Link href="/account-deletion/" className="font-semibold text-slate-500 underline underline-offset-2">
-          회원 탈퇴 신청
+      <p className="mt-6 text-right text-xs">
+        <Link href="/account-deletion/" className="text-slate-500 underline-offset-2 hover:underline">
+          회원 탈퇴
         </Link>
       </p>
     </section>

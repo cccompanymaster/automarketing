@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "회원 탈퇴 신청",
   description: "마케팅방주 웹사이트와 안드로이드 앱의 회원 계정·개인정보 삭제를 신청하는 방법, 삭제되는 정보와 보관 기간을 안내합니다.",
   alternates: { canonical: "/account-deletion/" },
+  // Reached from 내 정보, the privacy policy, the app and its store listing; not a search landing page.
+  robots: { index: false, follow: true },
 };
 
 const REMOVED = [
@@ -22,7 +24,7 @@ const REMOVED = [
 const KEPT: [string, string][] = [
   ["주문·충전·결제·환불 기록 (상품, 금액, 날짜, 결제·입금자명)", "5년 · 전자상거래법"],
   ["현금영수증·세금계산서 발행 정보", "5년 · 국세기본법, 부가가치세법"],
-  ["소비자 불만·분쟁 처리 기록", "3년 · 전자상거래법"],
+  ["문의·소비자 불만·분쟁 처리 기록", "3년 · 전자상거래법"],
 ];
 
 export default function AccountDeletionPage() {
@@ -57,7 +59,7 @@ export default function AccountDeletionPage() {
                 ))}
               </dl>
               <p className="mt-3 break-keep text-xs leading-relaxed text-slate-500">
-                다른 용도로는 쓰지 않고, 기간이 지나면 지워요.
+                다른 용도로는 쓰지 않고, 기간이 지나면 지워요. 탈퇴 신청서에 적은 이름과 연락처는 결과를 알려 드리는 데만 쓰고, 탈퇴 처리 30일 뒤에 지워요.
               </p>
             </section>
           </div>

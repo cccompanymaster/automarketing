@@ -45,7 +45,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 | `/tools/rates/` | 2026년 자영업자 기준값 데이터 페이지 (rates 설정에서 생성, Dataset LD) |
 | `/blog/`, `/blog/<slug>/`, `/feed.xml` | 사장님 블로그 — `content/blog/*.md` (frontmatter 단일 소스 → 화면·JSON-LD·RSS·사이트맵·llms.txt). 발행 게이트 = `npm test`. 예약 원고는 저장소가 아닌 DB `content_posts`(관리자 전용)에 두고 배포 때 `scripts/sync-posts.ts`가 공개일 된 글만 받음. 운영 절차 `docs/CONTENT.md` |
 | `/llms.txt` | AI용 사이트 안내 (카탈로그·기준값·블로그에서 자동 생성) |
-| `/account-deletion/` | 회원 탈퇴 신청(비로그인 가능, Google Play 계정 삭제 주소). 관리자 → 문의로 접수. Supabase에서 회원을 바로 지우면 5년 보관 대상인 충전·주문 기록까지 함께 삭제되니 금지 |
+| `/account-deletion/` | 회원 탈퇴 신청(비로그인 가능, Google Play 계정 삭제 주소). 관리자 → 문의로 접수하고, 처리는 관리자 → 회원 → 가입일 아래 ⋯ → 탈퇴 처리(`src/lib/memberWithdrawal.ts`, 서버 규칙 `supabase/member_withdrawal.sql`). Supabase에서 회원을 바로 지우면 5년 보관 대상인 충전·주문 기록까지 함께 삭제되니 금지. 회원에게 보이는 링크는 마이페이지 계정 설정 맨 아래 한 곳(작게 두되 없애거나 단계를 늘리지 말 것 — 전자상거래법·Google Play) |
 | `/terms`, `/privacy` | 약관/방침 (단독 페이지 + `LegalModal` 모달 공용) |
 
 ## 주요 파일

@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { adminListInquiries, adminMarkInquiry, type AdminInquiry } from "@/lib/inquiry";
+import { DELETION_TOPIC, adminListInquiries, adminMarkInquiry, type AdminInquiry } from "@/lib/inquiry";
 
 function when(iso: string): string {
   return new Date(iso).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -81,6 +81,9 @@ export function AdminInquiries() {
                 </button>
               </div>
               <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{r.message}</p>
+              {r.topic === DELETION_TOPIC && (
+                <p className="mt-1.5 break-keep text-xs text-slate-500">회원 탭에서 이 회원의 가입일 아래 ⋯ → 탈퇴 처리를 누르면 돼요.</p>
+              )}
             </li>
           ))}
         </ul>

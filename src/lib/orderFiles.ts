@@ -6,7 +6,7 @@
 import { getSupabase } from "@/lib/supabase";
 import { FILE_MAX_BYTES, FILES_MAX, type OrderFile } from "@/lib/orderForms";
 
-const BUCKET = "order-files";
+export const ORDER_FILES_BUCKET = "order-files";
 
 /** What the file picker accepts. */
 export const ORDER_FILE_ACCEPT = "image/*,.pdf,.doc,.docx,.hwp,.hwpx,.txt,.rtf,.ppt,.pptx,.xls,.xlsx,.zip";
@@ -32,7 +32,7 @@ export async function uploadOrderFile(file: File): Promise<OrderFile> {
   const uid = auth.user?.id;
   if (!uid) throw new Error("로그인이 필요해요.");
   const path = `${uid}/${uuid()}.${ext}`;
-  const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
+  const { error } = await sb.storage.from(ORDER_FILES_BUCKET).upload(path, file, { contentType: file.type || undefined, upsert: false });
   if (error) throw new Error(`${file.name}: 올리지 못했어요. 다시 시도해 주세요.`);
   return { path, name: file.name, size: file.size };
 }
@@ -41,7 +41,7 @@ export async function uploadOrderFile(file: File): Promise<OrderFile> {
 export async function removeOrderFile(path: string): Promise<void> {
   const sb = getSupabase();
   if (!sb || path.startsWith("local/")) return;
-  await sb.storage.from(BUCKET).remove([path]);
+  await sb.storage.from(ORDER_FILES_BUCKET).remove([path]);
 }
 
 /**
@@ -53,7 +53,7 @@ export async function orderFileUrl(path: string, downloadName?: string): Promise
   const sb = getSupabase();
   if (!sb) throw new Error("데모 모드에서는 파일을 열 수 없어요.");
   const { data, error } = await sb.storage
-    .from(BUCKET)
+    .from(ORDER_FILES_BUCKET)
     .createSignedUrl(path, 600, downloadName ? { download: downloadName } : undefined);
   if (error || !data) throw new Error("파일 링크를 만들지 못했어요.");
   return data.signedUrl;

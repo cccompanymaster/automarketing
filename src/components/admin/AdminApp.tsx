@@ -35,6 +35,7 @@ import {
   type AdminOverview,
 } from "@/lib/admin";
 import { AdminChatMisses } from "@/components/admin/AdminChatMisses";
+import { MemberMore, WithdrawnMembers } from "@/components/admin/MemberWithdrawal";
 import { AdminRoles, grantAdmin, useAdminAccounts } from "@/components/admin/AdminRoles";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { toast } from "sonner";
@@ -400,13 +401,17 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
                         <ConsentBadge label="제3자" on={m.thirdParty} />
                         <ConsentBadge label="마케팅" on={m.marketing} />
                       </td>
-                      <td className="px-3 py-3 text-xs text-slate-400">{fmtDate(m.joinedAt)}</td>
+                      <td className="px-3 py-3 text-xs text-slate-400">
+                        {fmtDate(m.joinedAt)}
+                        {isAdminBackendConfigured && <MemberMore member={m} onDone={() => void load()} />}
+                      </td>
                     </tr>
                   ))}
                 </Table>
               </Panel>
                 )}
               </MembersRoles>
+              {isAdminBackendConfigured && <WithdrawnMembers />}
               </>
               )}
             </>

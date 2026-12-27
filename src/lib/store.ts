@@ -135,7 +135,7 @@ export const BUNDLES: BundleDef[] = [
     id: "place-reward",
     group: "place",
     title: "플레이스 상위노출 리워드",
-    summary: "일반형·압축형 미션·고순도 리워드를 일 100타 단위로",
+    summary: "일반형·압축형 미션·고순도 리워드를 일 100타 · 7일 단위로",
     items: ["일반형 리워드", "압축형 미션 리워드", "고순도 체류형 트래픽"],
     detailHref: "/services/place/",
     aliases: ["네이버 지도", "네이버지도", "네이버맵", "스마트플레이스", "플레이스", "지도 상위노출", "맛집 상위노출", "리워드", "트래픽", "슬롯"],

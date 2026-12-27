@@ -5,7 +5,7 @@
 
 import { COMPANY } from "@/lib/company";
 import { PRODUCT_LIST, isPriceAmount } from "@/lib/products";
-import { PRICING, displayPrice } from "@/lib/pricing";
+import { PRICING, displayPrice, minOrderKrw } from "@/lib/pricing";
 import { PRODUCT_STORIES } from "@/lib/productStories";
 import { ORDER_FAQS, SITE_FAQS } from "@/lib/faq";
 import { CURATED_FAQS } from "@/lib/chatFaq";
@@ -58,6 +58,7 @@ export function buildChatKnowledge(siteUrl: string): string {
           ? `최소 ${it.minQty.toLocaleString("ko-KR")}${it.unit?.replace(/^1/, "") ?? ""}`
           : "",
         it.step && it.step > 1 && !it.note?.includes("단위") ? `${it.step.toLocaleString("ko-KR")} 단위` : "",
+        it.daily ? `최소 주문 ${won(minOrderKrw(it) ?? 0)}` : "",
         it.note ?? "",
       ]
         .filter(Boolean)
@@ -104,6 +105,6 @@ export function buildChatKnowledge(siteUrl: string): string {
     `- 사장님 블로그: ${site}/blog/`,
   );
 
-  L.push("", `참고 금액 예: 일반형 리워드 3,000타 = ${won(25 * 3000)}(부가세 별도).`);
+  L.push("", `참고 금액 예: 일반형 리워드 하루 500타 × 7일 = 3,500타 = ${won(25 * 3500)}(부가세 별도).`);
   return L.join("\n") + "\n";
 }

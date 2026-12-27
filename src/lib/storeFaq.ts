@@ -2,7 +2,7 @@
 // the page already shows (prices, minimums, materials, conditions), so the FAQ
 // never says something the rest of the page doesn't.
 
-import { displayPrice, minOrderKrw, type PricingItem } from "@/lib/pricing";
+import { displayPrice, minOrderKrw, quantityText, type PricingItem } from "@/lib/pricing";
 
 export interface StoreFaqItem {
   q: string;
@@ -14,6 +14,7 @@ const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 export function minOrderText(o: PricingItem): string | null {
   const min = minOrderKrw(o);
   if (min == null) return null;
+  if (o.daily) return `일 ${quantityText(o.unit, o.minQty ?? 1)} × ${o.daily.dayStep}일 · ${won(min)}`;
   return o.minQty && o.minQty > 1 ? `${o.minQty.toLocaleString("ko-KR")}${o.unit?.replace(/^1/, "") ?? ""} · ${won(min)}` : won(min);
 }
 

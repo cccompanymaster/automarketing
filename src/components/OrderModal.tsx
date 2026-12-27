@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useWallet } from "@/components/WalletProvider";
 import { useOrders } from "@/components/OrdersProvider";
 import { formatCash, formatKrw, krwToCash, vatNotice } from "@/lib/cash";
-import { dailyPlan, displayPrice, type PricingItem } from "@/lib/pricing";
+import { displayPrice, quantityText, type PricingItem } from "@/lib/pricing";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import {
@@ -215,7 +215,7 @@ export function OrderModal({
   const { balance, loading, loadError, refresh: refreshWallet } = useWallet();
   const { placeOrder } = useOrders();
   const [qty, setQty] = useState(1);
-  // Per-day items: number of days (multiples of the plan's dayStep).
+  // Traffic items: number of days (multiples of the item's day step).
   const [days, setDays] = useState(7);
   const [request, setRequest] = useState("");
   const [form, setForm] = useState<FormValues>({});
@@ -233,7 +233,7 @@ export function OrderModal({
     // Reset per-item state whenever a different item is opened.
     // Per-day items open at N/day for the first period; a carried-over total
     // (e.g. from the store page) is spread over that period.
-    const plan = item ? dailyPlan(item) : null;
+    const plan = item?.daily;
     const perDayStep = item?.step ?? 1;
     const initialQty =
       plan && item
@@ -241,7 +241,7 @@ export function OrderModal({
         : (draft?.qty ?? item?.minQty ?? 1);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setQty(initialQty);
-    setDays(plan?.dayStep ?? 7);
+    setDays(plan?.dayStep ?? item?.spreadDays ?? 7);
     setRequest(draft?.request ?? "");
     setForm(draft?.form ?? {});
     setAckVariable(false);
@@ -260,11 +260,10 @@ export function OrderModal({
   // Clamp to the minimum and round up to the item's ordering step.
   const fitQty = (n: number) => Math.max(minQty, Math.ceil(n / step) * step);
   // Per-day items: qty is hits per day, total = per day × days.
-  const plan = dailyPlan(item);
-  const dayStep = plan?.dayStep ?? 1;
-  const fitDays = (n: number) => Math.max(dayStep, Math.ceil(n / dayStep) * dayStep);
-  const periodDays = plan ? fitDays(days) : 1;
-  const quantity = hasUnit ? fitQty(qty) * periodDays : 1;
+  const plan = item.daily;
+  const dayStep = plan?.dayStep ?? item.spreadDays ?? 1;
+  const periodDays = Math.max(dayStep, Math.ceil(days / dayStep) * dayStep);
+  const quantity = hasUnit ? fitQty(qty) * (plan ? periodDays : 1) : 1;
   const totalCash = krwToCash(variant.unitKrw * quantity);
   const enough = balance >= totalCash;
   const variable = displayPrice(item).from;
@@ -275,10 +274,13 @@ export function OrderModal({
     // place (and charge) a second order.
     if (submittingRef.current) return;
     const base = formatRequest(spec, form, request);
-    const unitWord = item.unit?.replace(/^1/, "") ?? "";
-    const requestText = plan
-      ? `[진행: 일 ${fitQty(qty).toLocaleString("ko-KR")}${unitWord} × ${periodDays}일 = 총 ${quantity.toLocaleString("ko-KR")}${unitWord}]${base ? `\n${base}` : ""}`
-      : base;
+    const total = quantityText(item.unit, quantity);
+    const period = plan
+      ? `[진행: 일 ${quantityText(item.unit, fitQty(qty))} × ${periodDays}일 = 총 ${total}]`
+      : item.spreadDays
+        ? `[진행: 총 ${total}을 ${periodDays}일 동안 나눠서]`
+        : "";
+    const requestText = [period, base].filter(Boolean).join("\n");
     const problem =
       (spec ? validateForm(spec, form, request) : null) ??
       (variable && !ackVariable ? "시작 금액 안내를 확인해 주세요." : null) ??
@@ -319,6 +321,20 @@ export function OrderModal({
       setSubmitting(false);
     }
   };
+
+  const periodSelect = (
+    <div>
+      <label htmlFor="order-days" className="block text-xs font-medium text-slate-500">
+        기간 <span className="text-slate-400">· {dayStep}일 단위</span>
+      </label>
+      <select id="order-days" value={periodDays} onChange={(e) => setDays(Number(e.target.value))}
+        className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-2 text-center text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+        {Array.from({ length: 8 }, (_, i) => (i + 1) * dayStep).map((d) => (
+          <option key={d} value={d}>{d}일 ({d / 7}주)</option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
     <div
@@ -367,17 +383,7 @@ export function OrderModal({
                   className="h-10 w-9 shrink-0 rounded-xl border border-slate-200 text-lg font-bold text-slate-500 hover:bg-slate-50">+</button>
               </div>
             </div>
-            <div>
-              <label htmlFor="order-days" className="block text-xs font-medium text-slate-500">
-                기간 <span className="text-slate-400">· {dayStep}일 단위</span>
-              </label>
-              <select id="order-days" value={periodDays} onChange={(e) => setDays(Number(e.target.value))}
-                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-2 text-center text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
-                {Array.from({ length: 8 }, (_, i) => (i + 1) * dayStep).map((d) => (
-                  <option key={d} value={d}>{d}일 ({d / 7}주)</option>
-                ))}
-              </select>
-            </div>
+            {periodSelect}
             <p className="col-span-2 text-xs text-slate-500">
               총 {quantity.toLocaleString("ko-KR")}{item.unit?.replace(/^1/, "")} (일 {fitQty(qty).toLocaleString("ko-KR")} × {periodDays}일)
             </p>
@@ -423,6 +429,15 @@ export function OrderModal({
                 +
               </button>
             </div>
+          </div>
+        )}
+
+        {!plan && item.spreadDays && (
+          <div className="mt-3 space-y-1.5">
+            {periodSelect}
+            <p className="text-xs text-slate-500">
+              총 {quantityText(item.unit, quantity)}을 {periodDays}일 동안 나눠 진행해요. 기간을 바꿔도 금액은 같아요.
+            </p>
           </div>
         )}
 
@@ -486,8 +501,10 @@ export function OrderModal({
             <div className="flex items-center justify-between text-xs text-slate-500">
               <span>단가 × 수량</span>
               <span className="num">
-                {formatKrw(variant.unitKrw)} × {quantity.toLocaleString("ko-KR")}
-                {item.unit?.replace(/^1/, "") ?? ""}
+                {/* Pack units ("200명", "1,000건") show the pack count and the real total. */}
+                {/^1[^\d,]/.test(item.unit ?? "")
+                  ? `${formatKrw(variant.unitKrw)} × ${quantityText(item.unit, quantity)}`
+                  : `${formatKrw(variant.unitKrw)} × ${quantity.toLocaleString("ko-KR")}${/^\d/.test(item.unit ?? "") ? ` (총 ${quantityText(item.unit, quantity)})` : ""}`}
               </span>
             </div>
           )}

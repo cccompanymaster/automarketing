@@ -99,6 +99,10 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
   const related = PRODUCTS.filter((x) => x.group.key === p.group.key && x.id !== p.id).slice(0, 3);
   const formFields = [...new Set(p.options.flatMap((o) => orderFormFor(o.name)?.fields.map((f) => f.label.replace(/ \(선택\)$/, "")) ?? []))];
   const materials = formFields.length ? formFields : service?.detail.materials ?? ["요청사항·전달 자료"];
+  const neighborHelp = p.id === "blog-neighbor" ? {
+    step: "주문서의 ‘네이버 아이디’와 ‘네이버 비밀번호’ 칸을 이용하세요. 비밀번호는 일반 요청사항에 적거나 카카오톡·이메일로 보내지 마세요.",
+    materials: "두 옵션 모두 주문서에 네이버 아이디와 비밀번호를 입력하는 칸이 따로 있어요. ‘블로그 이웃 추가’는 블로그 주소도 필요해요.",
+  } : null;
   const chips = platformChips(p.id, p.group.key, p.group.title);
   const badged = p.options.find((o) => o.badge);
   const badge = badged ? `${badged.badge} · ${badged.name}` : p.badge;
@@ -111,6 +115,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
     ? storeFaq({
         options: p.options,
         materials,
+        materialsAnswer: neighborHelp?.materials,
         claims: [p.summary ?? "", ...service.detail.benefits],
         conditions: service.detail.conditions,
         isBlogWrite: service.slug === "blogwrite",
@@ -336,7 +341,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                       <span className="text-xs font-bold tracking-widest text-emerald-300">STEP {i + 1}</span>
                     </div>
                     <p className="mt-4 text-lg font-bold text-white">{st.title.replace(/^\d+\.\s*/, "")}</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{st.desc}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{neighborHelp && st.title === "2. 계정 정보 입력" ? neighborHelp.step : st.desc}</p>
                   </li>
                 ))}
               </ol>
@@ -347,7 +352,7 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
               <div className="mt-8 grid gap-4 md:grid-cols-2">
                 <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
                   <h3 className="text-lg font-extrabold text-slate-900">주문할 때 받는 정보</h3>
-                  <p className="mt-1 text-sm text-slate-500">주문 창에서 입력해요. 준비가 안 된 건 주문 후 카카오톡으로 보내도 돼요.</p>
+                  <p className="mt-1 text-sm text-slate-500">{neighborHelp?.materials ?? "주문 창에서 입력해요. 준비가 안 된 건 주문 후 카카오톡으로 보내도 돼요."}</p>
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {materials.map((m) => (
                       <li key={m} className="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-100">

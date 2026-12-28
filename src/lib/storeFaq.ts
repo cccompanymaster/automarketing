@@ -21,12 +21,14 @@ export function minOrderText(o: PricingItem): string | null {
 export function storeFaq({
   options,
   materials,
+  materialsAnswer,
   claims,
   conditions,
   isBlogWrite,
 }: {
   options: PricingItem[];
   materials: string[];
+  materialsAnswer?: string;
   /** Summary + benefits: a "보장" line here is what the product promises. */
   claims: string[];
   conditions: string[];
@@ -51,7 +53,7 @@ export function storeFaq({
     const head = materials.slice(0, 3).join("·") + (materials.length > 3 ? " 등" : "");
     items.push({
       q: "주문할 때 어떤 자료가 필요한가요?",
-      a: `주문 창에서 입력해요(${head}). 준비가 안 된 건 주문 후 카카오톡으로 보내도 돼요.`,
+      a: materialsAnswer ?? `주문 창에서 입력해요(${head}). 준비가 안 된 건 주문 후 카카오톡으로 보내도 돼요.`,
     });
   }
 

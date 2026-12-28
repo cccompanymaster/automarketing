@@ -85,7 +85,7 @@ export const TOOL_ORIGINS: Record<string, { id: string; add: Directives }> = {
   },
   karrot: {
     id: KARROT_PIXEL_ID,
-    add: { "script-src": ["https://karrot-pixel.business.daangn.com"], "img-src": ["https://collect.daangn.com"], "connect-src": ["https://collect.daangn.com"] },
+    add: { "script-src": ["https://karrot-pixel.business.daangn.com"], "img-src": ["https://collect.daangn.com"], "connect-src": ["https://collect.daangn.com", "https://karrot-dsp-conversion-event.daangn.com"] },
   },
   clarity: {
     id: CLARITY_ID,

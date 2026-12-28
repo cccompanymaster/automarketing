@@ -409,6 +409,8 @@
 
 /* Chat launcher: low by default; above the sticky order bar when one shows (phones/tablets). */
 @media (max-width: 1023px) {
+  body.has-bottom-bar .ad-choice,
+  body.has-order-bar .ad-choice,
   body.has-bottom-bar .chat-fab,
   body.has-order-bar .chat-fab {
     bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
@@ -421,6 +423,7 @@
 
 /* The guest signup bar shows on every width: keep the chat launcher above it on PC too. */
 @media (min-width: 1024px) {
+  body.has-bottom-bar .ad-choice,
   body.has-bottom-bar .chat-fab {
     bottom: 6rem;
   }

@@ -12,7 +12,7 @@
 | 네이버 (프리미엄 로그분석 또는 애널리틱스) | ID 대기 | `NEXT_PUBLIC_NAVER_ANALYTICS_ID` — 검색광고를 하면 광고 관리 → 도구 → 프리미엄 로그분석 신청 → 설치 안내 메일의 AccountId. 애널리틱스와 **둘 중 하나만** |
 | Meta 픽셀 | ID 대기 | `NEXT_PUBLIC_META_PIXEL_ID` (이벤트 관리자 → 픽셀 ID) |
 | 카카오 픽셀 | ID 대기 | `NEXT_PUBLIC_KAKAO_PIXEL_ID` (카카오 비즈니스 → 픽셀 & SDK → Track ID) |
-| 당근 픽셀 | ID 대기 | `NEXT_PUBLIC_KARROT_PIXEL_ID` (당근 비즈니스 전문가모드 → 전환 추적 관리) |
+| 당근 픽셀 | 선택 쿠키 동의 시 활성화 (코드 기본값) | `NEXT_PUBLIC_KARROT_PIXEL_ID` (당근 비즈니스 전문가모드 → 전환 추적 관리) |
 | Core Web Vitals → GA4 | GA4와 함께 켜짐 | 필요 없음 |
 | Microsoft Clarity | ID 대기 | `NEXT_PUBLIC_CLARITY_ID` (clarity.microsoft.com → 새 프로젝트 → 설정 → 개요의 프로젝트 ID) |
 | 구글 서치콘솔 소유 확인 | 코드 대기 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (URL 접두어 → HTML 태그 → `content="…"` 안의 값만) |
@@ -35,12 +35,13 @@ GitHub 변수 대신 `trackingIds.ts`의 기본값 칸에 직접 넣어도 돼�
 ## 광고 픽셀로 가는 전환 (`src/lib/adPixels.ts` PIXEL_EVENTS)
 | 사이트 이벤트 | 네이버 | Meta | 카카오 | 당근 |
 |---|---|---|---|---|
-| `generate_lead` | lead | Lead | participation | Lead |
-| `signup_complete` | sign_up | CompleteRegistration | completeRegistration | CompleteRegistration |
+| `generate_lead` | lead | Lead | participation | — |
+| `signup_complete` | sign_up | CompleteRegistration | completeRegistration | — |
+| 첫 필수 가입 동의 저장 확인 | — | — | — | CompleteRegistration |
 | `begin_checkout` | — | InitiateCheckout | — | — |
-| `purchase` (캐시 차감 주문, 금액 포함) | purchase | Purchase | purchase | Purchase |
+| `purchase` (캐시 차감 주문, 금액 포함) | purchase | Purchase | purchase | — |
 
-페이지 이동(사이트 안 링크)마다 각 픽셀의 페이지뷰도 다시 보내요(`components/AdPixels.tsx`).
+당근은 공개 페이지 조회(`ViewPage`)와 가입 완료(`CompleteRegistration`)만 측정해요. `src/lib/karrotPixel.ts`와 `src/lib/consents.ts`에서 가입 동의 저장과 최초 기록 여부를 확인합니다. 이메일 인증 대기, 일반 로그인, 주문, 문의는 집계하지 않아요. 당근 이벤트 매핑 도구로 가입 버튼을 추가 연결하면 중복 집계될 수 있습니다. 개인정보처리방침 하단에서 선택을 바꿀 수 있어요.
 
 ## 유입 경로 (`src/lib/attribution.ts`)
 광고·검색·SNS·AI 답변으로 들어오면 이 브라우저에 90일 기억해 두었다가

@@ -4,6 +4,7 @@
 // that is on, under that pixel's own event name (the table below).
 // Never pass names, contacts or free-text input here.
 
+import { hasAdConsent } from "@/lib/karrotPixel";
 import { KAKAO_PIXEL_ID, KARROT_PIXEL_ID, META_PIXEL_ID, NAVER_ANALYTICS_ID } from "@/lib/trackingIds";
 
 type Params = Record<string, unknown>;
@@ -15,24 +16,20 @@ type PixelWindow = Window & {
   fbq?: ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; push?: unknown; loaded?: boolean; version?: string };
   _fbq?: unknown;
   kakaoPixel?: (id: string) => Pixel;
-  karrotPixel?: { init: (id: string) => void; track: (name: string, arg?: unknown) => void };
 };
 
 /** Shared funnel event → each pixel's event name. Unlisted events stay in GA4 only. */
-export const PIXEL_EVENTS: Record<string, { naver?: string; meta?: string; kakao?: string; karrot?: string }> = {
-  generate_lead: { naver: "lead", meta: "Lead", kakao: "participation", karrot: "Lead" },
-  signup_complete: { naver: "sign_up", meta: "CompleteRegistration", kakao: "completeRegistration", karrot: "CompleteRegistration" },
+export const PIXEL_EVENTS: Record<string, { naver?: string; meta?: string; kakao?: string }> = {
+  generate_lead: { naver: "lead", meta: "Lead", kakao: "participation" },
+  signup_complete: { naver: "sign_up", meta: "CompleteRegistration", kakao: "completeRegistration" },
   begin_checkout: { meta: "InitiateCheckout" },
-  purchase: { naver: "purchase", meta: "Purchase", kakao: "purchase", karrot: "Purchase" },
+  purchase: { naver: "purchase", meta: "Purchase", kakao: "purchase" },
 };
 
 const ids = { naver: NAVER_ANALYTICS_ID, meta: META_PIXEL_ID, kakao: KAKAO_PIXEL_ID, karrot: KARROT_PIXEL_ID };
 export const hasAdProvider = Object.values(ids).some(Boolean);
-export function hasAdConsent() {
-  try { return typeof window !== "undefined" && localStorage.getItem("cc_ad_measure_v1") === "yes"; } catch { return false; }
-}
-const queues = { naver: [] as Array<() => void>, kakao: [] as Array<() => void>, karrot: [] as Array<() => void> };
-const ready = { naver: false, kakao: false, karrot: false };
+const queues = { naver: [] as Array<() => void>, kakao: [] as Array<() => void> };
+const ready = { naver: false, kakao: false };
 let started = false;
 
 const win = () => window as PixelWindow;
@@ -96,14 +93,6 @@ export function startAdPixels() {
       flush("kakao");
     });
   }
-  if (ids.karrot) {
-    load("https://karrot-pixel.business.daangn.com/0.2/karrot-pixel.umd.js", () => {
-      if (!w.karrotPixel) return;
-      w.karrotPixel.init(ids.karrot);
-      w.karrotPixel.track("ViewPage");
-      flush("karrot");
-    });
-  }
 }
 
 /** Client-side navigation: each pixel counts a new page view. */
@@ -113,10 +102,9 @@ export function sendPageView() {
   if (ids.naver) whenReady("naver", () => w.wcs_do?.());
   if (ids.meta) safely(() => w.fbq?.("track", "PageView"));
   if (ids.kakao) whenReady("kakao", () => w.kakaoPixel!(ids.kakao).pageView());
-  if (ids.karrot) whenReady("karrot", () => w.karrotPixel!.track("ViewPage"));
 }
 
-/** Forward one funnel event to every pixel that is on. */
+/** Karrot requires a confirmed first membership, never a generic form or OAuth intent. */
 export function sendConversion(event: string, params: Params = {}) {
   const map = PIXEL_EVENTS[event];
   if (!map || !hasAdConsent()) return;
@@ -134,8 +122,5 @@ export function sendConversion(event: string, params: Params = {}) {
       if (map.kakao === "purchase") pixel.purchase({ total_price: String(value), currency: "KRW" });
       else pixel[map.kakao!]();
     });
-  }
-  if (ids.karrot && map.karrot) {
-    whenReady("karrot", () => w.karrotPixel!.track(map.karrot!, map.karrot === "Purchase" ? { total_price: String(value) } : undefined));
   }
 }

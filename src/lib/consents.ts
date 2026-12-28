@@ -10,6 +10,7 @@
 // without a backend.
 
 import { currentSourceText } from "@/lib/attribution";
+import { canMeasureSignup, confirmedKarrotSignup } from "@/lib/karrotPixel";
 import { getSupabase } from "@/lib/supabase";
 import type { ConsentRecord } from "@/components/AuthProvider";
 
@@ -99,7 +100,8 @@ export async function recordConsents(
 ): Promise<void> {
   const supabase = getSupabase();
   if (supabase && userId) {
-    const { error } = await supabase.from("consent_logs").insert({
+    const measure = source === "signup" && consents.terms && consents.privacy && canMeasureSignup();
+    const write = supabase.from("consent_logs").insert({
       user_id: userId,
       terms: consents.terms,
       privacy: consents.privacy,
@@ -109,8 +111,19 @@ export async function recordConsents(
       doc_version: CONSENT_DOC_VERSION,
       source,
     });
+    const { data, error } = await (measure ? write.select("id") : write);
     if (error) throw new Error(error.message);
     if (source === "signup" && typeof window !== "undefined") window.dispatchEvent(new Event("ark-signup-confirmed"));
+    const savedId = data?.[0]?.id;
+    if (measure && savedId) {
+      // The email handler and ConsentGate may race. Compare with the earliest
+      // stored row, even across tabs. Neither id leaves the membership backend.
+      void (async () => {
+        const first = await supabase.from("consent_logs").select("id")
+          .eq("user_id", userId).order("created_at").order("id").limit(1);
+        if (!first.error && first.data?.[0]?.id === savedId) confirmedKarrotSignup();
+      })().catch(() => { /* Analytics must never delay or invalidate signup. */ });
+    }
     return;
   }
   const record: ConsentRecord = { ...consents, agreedAt: new Date().toISOString() };

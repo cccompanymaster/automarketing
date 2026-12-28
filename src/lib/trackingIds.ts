@@ -28,7 +28,7 @@ export const META_PIXEL_ID = prodOnly(process.env.NEXT_PUBLIC_META_PIXEL_ID || "
 export const KAKAO_PIXEL_ID = prodOnly(process.env.NEXT_PUBLIC_KAKAO_PIXEL_ID || "");
 
 /** 당근 전환 추적 코드 ID. 당근 비즈니스 전문가모드 → 전환 추적 관리. */
-export const KARROT_PIXEL_ID = prodOnly(process.env.NEXT_PUBLIC_KARROT_PIXEL_ID || "");
+export const KARROT_PIXEL_ID = prodOnly(process.env.NEXT_PUBLIC_KARROT_PIXEL_ID || "1798429021381111001");
 
 /** Search-console ownership meta tags (content values only; harmless in any build). */
 export const SITE_VERIFICATION = {
@@ -62,6 +62,6 @@ export function trackersInUse(): Tracker[] {
     ...(NAVER_ANALYTICS_ID ? [{ name: "네이버 검색광고 프리미엄 로그분석·네이버 애널리틱스", company: "네이버 주식회사", collects: "방문 페이지, 네이버 검색·광고 유입 키워드, 기기 정보, 가입·주문 전환", ad: true }] : []),
     ...(META_PIXEL_ID ? [{ name: "Meta 픽셀", company: "Meta Platforms, Inc.", collects: "방문 페이지, 기기·브라우저 정보, 가입·주문 전환(페이스북·인스타그램 광고 성과 측정과 맞춤형 광고)", ad: true }] : []),
     ...(KAKAO_PIXEL_ID ? [{ name: "카카오 픽셀", company: "주식회사 카카오", collects: "방문 페이지, 기기 정보, 가입·주문 전환(카카오 광고 성과 측정과 맞춤형 광고)", ad: true }] : []),
-    ...(KARROT_PIXEL_ID ? [{ name: "당근 픽셀", company: "당근마켓 주식회사", collects: "방문 페이지, 가입·주문 전환(당근 광고 성과 측정과 맞춤형 광고)", ad: true }] : []),
+    ...(KARROT_PIXEL_ID ? [{ name: "당근 픽셀", company: "당근마켓 주식회사", collects: "방문 페이지, 광고 클릭·브라우저 식별자, 회원가입 완료 여부(당근 광고 성과 측정)", ad: true }] : []),
   ];
 }

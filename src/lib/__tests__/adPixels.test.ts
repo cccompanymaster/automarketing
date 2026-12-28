@@ -3,8 +3,8 @@ import { PIXEL_EVENTS } from "@/lib/adPixels";
 import { buildCsp, TOOL_ORIGINS } from "@/lib/csp";
 
 describe("ad pixel mapping", () => {
-  it("maps every funnel conversion for each pixel", () => {
-    expect(PIXEL_EVENTS.generate_lead).toEqual({ naver: "lead", meta: "Lead", kakao: "participation", karrot: "Lead" });
+  it("keeps the other providers independent of Karrot", () => {
+    expect(PIXEL_EVENTS.generate_lead).toEqual({ naver: "lead", meta: "Lead", kakao: "participation" });
     expect(PIXEL_EVENTS.signup_complete.meta).toBe("CompleteRegistration");
     expect(PIXEL_EVENTS.purchase.naver).toBe("purchase");
   });
@@ -17,6 +17,13 @@ describe("CSP follows the tracking ids", () => {
     const on = buildCsp([{ ...TOOL_ORIGINS.meta, id: "123" }]);
     expect(on).toMatch(/script-src [^;]*https:\/\/connect\.facebook\.net/);
     expect(on).toMatch(/img-src [^;]*https:\/\/www\.facebook\.com/);
+  });
+  it("permits the Karrot SDK and endpoints only for a configured pixel", () => {
+    expect(buildCsp([{ ...TOOL_ORIGINS.karrot, id: "" }])).not.toContain("daangn.com");
+    const on = buildCsp([{ ...TOOL_ORIGINS.karrot, id: "123" }]);
+    expect(on).toMatch(/script-src [^;]*https:\/\/karrot-pixel\.business\.daangn\.com/);
+    expect(on).toMatch(/connect-src [^;]*https:\/\/collect\.daangn\.com/);
+    expect(on).toMatch(/connect-src [^;]*https:\/\/karrot-dsp-conversion-event\.daangn\.com/);
   });
   it("always keeps GA4, Supabase and the Kakao share SDK", () => {
     const csp = buildCsp([]);

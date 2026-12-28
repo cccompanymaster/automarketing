@@ -78,6 +78,13 @@ export function Landing() {
                 </li>
               ))}
             </ul>
+            <div className="mt-3 flex flex-wrap gap-x-4 text-sm">
+              {getPublishedPosts(collection).slice(3)
+                .filter(p => ["homepage-prep-checklist", "content-writing-cost", "marketing-budget-plan", "marketing-agency-cost", "breakeven-point-calculation", "rent-to-sales-ratio"].includes(p.slug))
+                .slice(0, 3).map(p => (
+                  <Link key={p.slug} prefetch={false} className="py-2 font-semibold text-emerald-800 underline underline-offset-4" href={`${collection.path}${p.slug}/`}>{p.title}</Link>
+                ))}
+            </div>
           </div>
         ))}
       </section>

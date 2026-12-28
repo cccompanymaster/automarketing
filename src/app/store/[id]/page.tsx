@@ -14,7 +14,8 @@ import { HomepageMockups } from "@/components/HomepageMockups";
 import { ProductVisual } from "@/components/ProductVisual";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
-import { readingGuide, storeAnswer } from "@/lib/storeAnswer";
+import { COLUMN, getPublishedPosts } from "@/lib/blog";
+import { beforeOrder, readingGuide, storeAnswer } from "@/lib/storeAnswer";
 import { breadcrumbLd, faqLd, OG_BASE, storeServiceLd } from "@/lib/seo";
 import { PRICING, displayPrice } from "@/lib/pricing";
 import { getProduct } from "@/lib/products";
@@ -92,7 +93,8 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
   const from = productFrom(p);
   const fromPrice = displayPrice(from);
   const { answer } = storeAnswer(p);
-  const guide = readingGuide[p.id];
+  const candidate = readingGuide[p.id];
+  const guide = candidate && getPublishedPosts(COLUMN).some(post => post.slug === candidate[0]) ? candidate : null;
   const orderable = p.options.some((o) => displayPrice(o).kind === "order");
   const related = PRODUCTS.filter((x) => x.group.key === p.group.key && x.id !== p.id).slice(0, 3);
   const formFields = [...new Set(p.options.flatMap((o) => orderFormFor(o.name)?.fields.map((f) => f.label.replace(/ \(선택\)$/, "")) ?? []))];
@@ -208,6 +210,12 @@ export default async function StoreProductPage({ params }: { params: Promise<{ i
                   )}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-slate-700" id="order-cost">{answer}</p>
+                {beforeOrder[p.id] && (
+                  <aside className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-slate-800">
+                    <strong className="text-emerald-900">주문 전 확인할 점</strong>
+                    <p className="mt-1 break-keep">{beforeOrder[p.id]}</p>
+                  </aside>
+                )}
                 {guide && (
                   <Link href={`/column/${guide[0]}/`} className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline">
                     {guide[1]}

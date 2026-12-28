@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { readingGuide } from "@/lib/storeAnswer";
+import { PRICING } from "@/lib/pricing";
+import { storeProducts } from "@/lib/store";
 import { BLOG, COLUMN, getPublishedPosts } from "@/lib/blog";
 
 type Guide = readonly [string, string, ...[string, string][]];
@@ -75,6 +78,20 @@ const guides: Record<string, Guide> = {
     ["/blog/", "사장님 실무 글 모음"],
   ],
 };
+
+// Reverse the editorial mapping, only for the exact column referenced by a live product.
+export function RelatedStore({ slug }: { slug: string }) {
+  const item = storeProducts(PRICING).find(p => readingGuide[p.id]?.[0] === slug);
+  if (!item) return null;
+  return (
+    <aside className="mt-6 rounded-xl border border-emerald-100 bg-emerald-50 p-5 print:hidden">
+      <h2 className="text-base font-bold text-slate-900">작업을 맡기기 전에</h2>
+      <Link prefetch={false} href={`/store/${item.id}/`} className="mt-2 block break-keep py-2 text-sm font-semibold text-emerald-800 underline underline-offset-4">
+        {item.title} 비용과 준비 자료 확인하기 →
+      </Link>
+    </aside>
+  );
+}
 
 export function ReadingPath({ topic }: { topic: string }) {
   const guide = guides[topic];

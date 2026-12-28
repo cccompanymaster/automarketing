@@ -269,6 +269,12 @@ export default function PricingPage() {
               )}
             </div>
 
+            <nav aria-label="작업별 비용과 준비물" className="mt-3 flex flex-wrap gap-x-4 text-sm text-emerald-50">
+              <Link prefetch={false} className="py-2 underline underline-offset-4" href="/store/homepage/">홈페이지 제작비</Link>
+              <Link prefetch={false} className="py-2 underline underline-offset-4" href="/store/blog-write/">원고 작성 단가</Link>
+              <Link prefetch={false} className="py-2 underline underline-offset-4" href="/store/press/">보도자료 송출 조건</Link>
+              <Link prefetch={false} className="py-2 underline underline-offset-4" href="/column/">홍보 가이드</Link>
+            </nav>
             <div className="relative mt-4">
               <label htmlFor="store-search" className="sr-only">
                 상품 검색

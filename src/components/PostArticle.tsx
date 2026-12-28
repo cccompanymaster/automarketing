@@ -3,7 +3,7 @@
 // (BlogPosting + FAQPage + BreadcrumbList) comes from the same frontmatter.
 
 import Link from "next/link";
-import { ReadingPath } from "@/components/ReadingPath";
+import { ReadingPath, RelatedStore } from "@/components/ReadingPath";
 import Image from "next/image";
 import { blogPhoto, columnPhoto } from "@/lib/columnPhoto";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -117,6 +117,7 @@ export function PostArticle({ post, collection: c }: { post: Post; collection: C
           </section>
 
           <ReadingPath topic={post.slug} />
+          {c.path === "/column/" && <RelatedStore slug={post.slug} />}
           {related.length > 0 && (
             <section aria-labelledby="post-related" className="mt-8">
               <h2 id="post-related" className="text-base font-bold text-slate-900">

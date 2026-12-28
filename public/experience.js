@@ -64,17 +64,29 @@
     if (ark && (!next || location.pathname.startsWith('/tools/'))) document.querySelector('main')?.setAttribute('data-clarity-mask', 'true');
     if (active !== next) {
       active = next;
+      if (ark && next) consent(true);
       window.clarity(next ? 'start' : 'stop');
     }
   }
+  function revoke() {
+    active = false;
+    consent(false);
+    window.clarity('stop');
+  }
+  function syncArkChoice() {
+    // Read the current value, not a possibly stale cross-tab event.
+    try { if (localStorage.getItem(key) === 'yes') return onRoute(); } catch {}
+    revoke();
+  }
+  if (ark) window.addEventListener('cc-choice', syncArkChoice);
   window.addEventListener('cc-route', onRoute);
-  window.addEventListener('pageshow', e => { if (e.persisted) onRoute(); });
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) (ark ? syncArkChoice : onRoute)();
+  });
   window.addEventListener('storage', e => {
-    if ((e.key === key || e.key === null) && e.newValue !== 'yes') {
-      active = false;
-      consent(false);
-      window.clarity('stop');
-    }
+    if (e.key !== key && e.key !== null) return;
+    if (ark) syncArkChoice();
+    else if (e.newValue !== 'yes') revoke();
   });
 
   const formType = el => {

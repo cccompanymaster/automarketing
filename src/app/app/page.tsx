@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbLd } from "@/lib/seo";
 import { SiteLogo } from "@/components/SiteLogo";
 import { InstallShare } from "@/components/InstallShare";
 import { APK, INSTALL_URL, PLAY_LIVE, PLAY_URL } from "@/lib/arkInstall";
@@ -15,6 +17,10 @@ export const metadata: Metadata = {
 
 export default function AppInstallPage() {
   return <main className="min-h-screen bg-[#f1f7f4] px-4 pb-28 text-slate-900">
+    <JsonLd data={breadcrumbLd([
+      { name: "마케팅방주", path: "/" },
+      { name: "안드로이드 앱 설치", path: "/app/" },
+    ])} />
     <div className="mx-auto max-w-xl">
       <header className="flex items-center justify-between py-5">
         <Link href="/"><SiteLogo className="h-6 w-auto" /></Link>

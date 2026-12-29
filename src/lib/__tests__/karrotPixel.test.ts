@@ -47,6 +47,22 @@ describe("Karrot signup measurement", () => {
   beforeEach(() => { vi.resetModules(); mock.client.mockReset(); });
   afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
+  it("holds a signup until order parameters are gone, and never sends them", async () => {
+    const b = setupBrowser();
+    b.storage.set("choice", "yes");
+    const { syncKarrot, confirmedKarrotSignup } = await import("@/lib/karrotPixel");
+    b.location.href = site + "/start/?service=blog&buy=example";
+    confirmedKarrotSignup();
+    b.location.href = site + "/store/blog-write/?buy=example";
+    syncKarrot();
+    expect(b.scripts).toHaveLength(0);
+    b.location.href = site + "/store/blog-write/";
+    syncKarrot();
+    b.finish();
+    syncKarrot();
+    expect(b.pixel.track.mock.calls).toEqual([["ViewPage"], ["CompleteRegistration"]]);
+  });
+
   it("never loads or replays a registration without a prior advertising choice", async () => {
     const b = setupBrowser();
     const { first } = setupDatabase();

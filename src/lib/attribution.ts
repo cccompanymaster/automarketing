@@ -58,6 +58,9 @@ export function touchFromVisit(href: string, referrer: string, now = Date.now())
   let t: Omit<Touch, "lp" | "t"> | null = null;
   if (val("utm_source")) {
     t = { s: val("utm_source"), m: val("utm_medium") || "(none)", c: val("utm_campaign"), k: val("utm_term") || val("utm_content") };
+  } else if (val("kmckid")) {
+    // Store only the channel, never the click ID.
+    t = { s: "daangn", m: "cpc" };
   } else if (q.has("n_media") || q.has("n_query") || q.has("n_keyword")) {
     t = { s: "naver", m: "cpc", k: val("n_keyword") || val("n_query") };
   } else if (q.has("gclid") || q.has("gbraid") || q.has("wbraid")) {

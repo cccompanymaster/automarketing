@@ -20,6 +20,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { OrderFlow } from "@/components/OrderFlow";
 import { InquiryModal } from "@/components/InquiryModal";
 import { track } from "@/lib/analytics";
+import { syncKarrot } from "@/lib/karrotPixel";
 import { displayPrice, minOrderLabel, PRICING, productPricingItems, sortedItems, type PricingItem } from "@/lib/pricing";
 import { fetchLivePricing } from "@/lib/sheetPricing";
 import { isPriceAmount, type Product } from "@/lib/products";
@@ -82,6 +83,9 @@ export function QuickOrder({ product, store }: QuickOrderProps) {
     if (!name) return;
     url.searchParams.delete(BUY_PARAM);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    // Query cleanup does not trigger usePathname. Recheck any verified signup
+    // on the clean route only, keeping the existing consent and referrer checks.
+    if (!url.search && !url.hash) syncKarrot();
     const hit = items.find((it) => it.name === name && it.amountKrw != null && !it.inquiry);
     sectionRef.current?.scrollIntoView({ block: "start" });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time deep-link sync

@@ -166,6 +166,7 @@ export default async function ServiceDetailPage({
         />
         <SiteHeader />
         <PressLanding />
+        <div className="mx-auto max-w-5xl px-5 pb-10"><ReadingPath topic="press" /></div>
         <SiteFooter />
       </>
     );
@@ -249,6 +250,9 @@ export default async function ServiceDetailPage({
         </section>
 
         <ProductDetailBody product={product} />
+        {(product.slug === "place" || product.slug === "consulting") && (
+          <div className="mx-auto max-w-5xl px-5 pb-10"><ReadingPath topic={product.slug} /></div>
+        )}
       </main>
       <SiteFooter />
     </>

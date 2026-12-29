@@ -55,6 +55,7 @@ export function Landing() {
           <Link className="py-2 underline underline-offset-4" href="/store/homepage/">홈페이지 시안과 제작비</Link>
           <Link className="py-2 underline underline-offset-4" href="/store/blog-write/">블로그 원고 작성 비용</Link>
           <Link className="py-2 underline underline-offset-4" href="/store/press/">보도자료 배포 조건</Link>
+          <Link className="py-2 underline underline-offset-4" href="/services/consulting/">마케팅 상담 준비하기</Link>
           <Link className="py-2 underline underline-offset-4" href="/pricing/">전체 상품 가격표</Link>
         </nav>
         <ServicesGrid cards={LANDING_CARDS} />

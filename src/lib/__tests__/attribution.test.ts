@@ -4,6 +4,11 @@ import { aiSourceOf, remember, sourceText, touchFromVisit } from "@/lib/attribut
 const T = Date.UTC(2026, 10, 11);
 
 describe("touchFromVisit", () => {
+  it("labels Karrot visits without storing click IDs and preserves UTM attribution", () => {
+    const url = "https://selfmarketing.ai.kr/start/?kmckid=example";
+    expect(touchFromVisit(url, "", T)).toEqual({ s: "daangn", m: "cpc", lp: "/start/", t: T });
+    expect(touchFromVisit(url + "&utm_source=partner", "", T)?.s).toBe("partner");
+  });
   it("keeps utm labels and the landing path", () => {
     expect(touchFromVisit("https://selfmarketing.ai.kr/pricing/?utm_source=meta&utm_medium=paid_social&utm_campaign=11월", "", T)).toEqual({
       s: "meta", m: "paid_social", c: "11월", lp: "/pricing/", t: T,

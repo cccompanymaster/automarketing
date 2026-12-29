@@ -27,10 +27,10 @@ export const COMPANY = {
   channels: [
     { label: "네이버 블로그", url: "https://blog.naver.com/cccompanyad", sameAs: true },
     { label: "네이버 플레이스", url: "https://map.naver.com/p/entry/place/1845759313", sameAs: true },
-    { label: "카카오톡 채널", url: "https://pf.kakao.com/_RjRSxj", sameAs: true },
+    { label: "카카오톡 채널", url: "https://pf.kakao.com/_ENCKX", sameAs: true },
   ],
   /** 1:1 상담 (카카오톡 채널 채팅). */
-  kakaoChatUrl: "https://pf.kakao.com/_RjRSxj/chat",
+  kakaoChatUrl: "https://pf.kakao.com/_ENCKX/chat",
   // 무통장입금 충전 계좌 — 반드시 사업용(사업자 명의) 계좌만 사용.
   bankAccount: {
     bank: "케이뱅크",

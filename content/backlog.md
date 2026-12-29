@@ -205,6 +205,8 @@
 | 가게 간판 설치 허가 신고 | 추정 (옥외광고물법 질문) | question | scheduled 2026-12-29 | /blog/store-sign-permit/ |
 | 술 판매 가능 나이 신분증 확인 | 추정 (청소년 보호법·식품위생법 질문) | question | scheduled 2026-12-30 | /blog/alcohol-sale-age-check/ |
 | 간이지급명세서 제출 기한 | 추정 (소득세법 질문) | question | scheduled 2026-12-30 | /blog/simplified-payment-statement/ |
+| 최저임금 2027 | 추정 (최저임금 고시 질문) | question | scheduled 2026-12-31 | /blog/minimum-wage-2027/ |
+| 개인사업자 차량 비용처리 | 추정 (소득세법 질문) | question | scheduled 2026-12-31 | /blog/business-car-expense/ |
 | 졸업·입학 시즌 마케팅 | 칼럼 (시즌: 2027-01 말~02 초 발행) | question | backlog | |
 | 발렌타인데이·화이트데이 마케팅 | 칼럼 (시즌: 2027-01 말 발행) | question | backlog | |
 | 스마트플레이스 키워드 설정 방법 | 칼럼 (상품 연결: 플레이스 기본 세팅) | question | scheduled 2026-12-09 | /column/smartplace-keyword-setup/ |
@@ -252,8 +254,8 @@
 | 메뉴 이름 짓는 법 | 칼럼 (메뉴 운영 가이드 — 원산지·효능 과장 표현 주의) | question | scheduled 2026-12-29 | /column/menu-naming-guide/ |
 | 가게 간판 문구 정하는 법 | 칼럼 (브랜딩 가이드 — 옥외광고물 허가·신고는 관할 구청 확인) | question | scheduled 2026-12-30 | /column/store-sign-copy/ |
 | 객단가 올리는 방법 | 칼럼 (매출 가이드 — 세트 메뉴 글과 구분: 추가 주문·업그레이드·계산 예시) | question | scheduled 2026-12-30 | /column/average-order-value/ |
-| 재방문율 계산하는 법 | 칼럼 (매출 데이터 가이드 — 계산 예시) | question | backlog | |
-| 마케팅 효과 없을 때 점검할 것 | 칼럼 (성과 점검 가이드 — 노출·클릭·문의·방문 단계별) | question | backlog | |
+| 재방문율 계산하는 법 | 칼럼 (매출 데이터 가이드 — 계산 예시) | question | scheduled 2026-12-31 | /column/revisit-rate/ |
+| 마케팅 효과 없을 때 점검할 것 | 칼럼 (성과 점검 가이드 — 노출·클릭·문의·방문 단계별) | question | scheduled 2026-12-31 | /column/marketing-no-result-check/ |
 | 마케팅 효과 언제부터 나오나요 | 칼럼 (채널별 기간 안내 — 효과·순위 보장 표현 금지) | question | backlog | |
 | 블로그 글 얼마나 자주 올려야 하나요 | 칼럼 (상품 연결: 블로그 — 공식 기준 없음을 사실대로) | question | backlog | |
 | 블로그 글 하나로 여러 채널에 쓰는 법 | 칼럼 (콘텐츠 재활용 가이드) | question | backlog | |

@@ -171,6 +171,24 @@ function FieldInput({ f, value, onChange }: { f: FormField; value: string; onCha
         </select>
       ) : f.type === "files" ? (
         <FilesInput id={id} value={value} onChange={onChange} />
+      ) : f.boxes ? (
+        // Several one-line boxes kept in one value, one entry per line.
+        Array.from({ length: f.boxes }, (_, i) => {
+          const parts = Array.from({ length: f.boxes! }, (_, n) => value.split("\n")[n] ?? "");
+          return (
+            <input
+              key={i}
+              id={i === 0 ? id : `${id}-${i + 1}`}
+              type="text"
+              aria-label={`${f.label} ${i + 1}`}
+              maxLength={300}
+              value={parts[i]}
+              onChange={(e) => onChange(parts.map((x, n) => (n === i ? e.target.value : x)).join("\n"))}
+              placeholder={i === 0 ? f.placeholder : `${f.label} ${i + 1}`}
+              className={INPUT}
+            />
+          );
+        })
       ) : (
         <input
           id={id}

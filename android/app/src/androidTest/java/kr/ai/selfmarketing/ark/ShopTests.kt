@@ -120,7 +120,7 @@ class ShopTests {
         val sent=server.calls("place_order_v2").single().json
         assertEquals(12000,sent.getInt("p_amount"));assertEquals(10,sent.getInt("p_qty"))
         assertEquals(up.path,sent.getJSONArray("p_files").getJSONObject(0).getString("path"))
-        assertEquals("[희망 키워드] 송도 맛집\n[원고·사진 파일] 1개 첨부 (원고.txt)",sent.getString("p_request"))
+        assertEquals("[메인 키워드] 송도 맛집\n[원고·사진 파일] 1개 첨부 (원고.txt)",sent.getString("p_request"))
         assertTrue(s.draft.isEmpty())
     }
     @Test fun priceChangeIsExplained(){

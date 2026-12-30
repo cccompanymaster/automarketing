@@ -25,6 +25,10 @@ export interface FormField {
   options?: string[];
   /** Only shown (and validated) while another field has this value. */
   showIf?: { key: string; value: string };
+  /** text only: one entry per box ("송도 맛집, 송도 카페" is refused). */
+  single?: boolean;
+  /** text only: this many boxes, stored one per line. The app shows them as one box. */
+  boxes?: number;
   /** radio only: picking `when` adds `amountKrw` per unit and orders the "<name> + <suffix>" row. */
   addOn?: { when: string; amountKrw: number; suffix: string };
 }
@@ -96,6 +100,30 @@ const KEYWORDS: FormField = {
   hint: "여러 개면 쉼표로 나눠 주세요",
 };
 
+/** 블로그 상품: 메인 키워드 1개 + 서브 키워드 최대 3개. */
+const MAIN_KEYWORD: FormField = {
+  key: "keywords",
+  label: "메인 키워드",
+  type: "text",
+  required: true,
+  single: true,
+  placeholder: "예: 송도 맛집",
+  hint: "가장 중요한 키워드 1개만 넣어 주세요.",
+};
+const SUB_KEYWORDS: FormField = {
+  key: "subKeywords",
+  label: "서브 키워드",
+  type: "text",
+  single: true,
+  boxes: 3,
+  placeholder: "예: 송도 삼겹살",
+  hint: "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요.",
+};
+const BLOG_KEYWORDS: FormField[] = [
+  MAIN_KEYWORD,
+  { ...SUB_KEYWORDS, hint: `${SUB_KEYWORDS.hint} 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요.` },
+];
+
 const CONTACT: FormField = { key: "phone", label: "연락처", type: "text", required: true, placeholder: "010-0000-0000" };
 
 const COPY_FILES: FormField = {
@@ -112,12 +140,12 @@ const SNS_AUDIENCE: FormField = { key: "audience", label: "계정 타입", type:
 
 // --- Forms -----------------------------------------------------------------------
 
-const BLOG_DEPLOY: OrderForm = { fields: [KEYWORDS, COPY_FILES] };
+const BLOG_DEPLOY: OrderForm = { fields: [...BLOG_KEYWORDS, COPY_FILES] };
 
 const INFLUENCER_CATEGORY = "카테고리 지정 (1건 +20,000원)";
 const INFLUENCER: OrderForm = {
   fields: [
-    KEYWORDS,
+    ...BLOG_KEYWORDS,
     COPY_FILES,
     {
       key: "category",
@@ -140,7 +168,8 @@ const INFLUENCER: OrderForm = {
 
 const TOP_GUARANTEE: OrderForm = {
   fields: [
-    KEYWORDS,
+    MAIN_KEYWORD,
+    { ...SUB_KEYWORDS, hint: `${SUB_KEYWORDS.hint} 노출 보장은 메인 키워드 기준이에요.` },
     { key: "materials", label: "준비된 자료", type: "checkbox", options: ["원고 있어요", "사진 있어요"], hint: "없으면 체크하지 않아도 돼요. 담당자가 준비 방법을 안내해요." },
     CONTACT,
   ],
@@ -216,7 +245,7 @@ const FORMS: Record<string, OrderForm> = {
   "공식 인플루언서 블로그 배포 (최적)": INFLUENCER,
   "블로그 상위노출 24시간 보장": TOP_GUARANTEE,
   "블로그 상위노출 25일 보장": TOP_GUARANTEE,
-  "블로그용 원고 작성": { fields: CONTENT_GUIDE },
+  "블로그용 원고 작성": { fields: [{ ...MAIN_KEYWORD, required: false }, ...BLOG_KEYWORDS.slice(1), ...CONTENT_GUIDE] },
   "블로그 서로이웃 추가": {
     notices: ["작업은 10:00~22:00 사이에 진행돼요. 이 시간에 로그인 알림이 올 수 있어요.", PASSWORD_NOTICE],
     fields: NAVER_ACCOUNT,
@@ -352,6 +381,7 @@ export function validateForm(form: OrderForm, values: FormValues, note = ""): st
   for (const f of visibleFields(form, values)) {
     const v = f.type === "files" ? (parseFiles(values[f.key]).length ? "x" : "") : (values[f.key] ?? "").trim();
     if (f.required && !v) return f.type === "files" ? `'${f.label}'을(를) 올려 주세요.` : `'${f.label}'을(를) 입력해 주세요.`;
+    if (f.single && /[,，、/]/.test(v)) return `'${f.label}'은(는) 한 칸에 하나만 넣어 주세요.`;
     if (v && f.type === "url" && !/^https?:\/\/\S+\.\S+/.test(v)) return `'${f.label}'은(는) https://로 시작하는 주소로 넣어 주세요.`;
   }
   if (form.note?.required && !note.trim()) return `'${form.note.label ?? "요청사항"}'을(를) 입력해 주세요.`;
@@ -365,6 +395,7 @@ function display(f: FormField, raw: string): string {
     const files = parseFiles(raw);
     return files.length ? `${files.length}개 첨부 (${files.map((x) => x.name).join(", ")})` : "";
   }
+  if (f.boxes) return v.split("\n").map((x) => x.trim()).filter(Boolean).join(", ");
   if (f.type !== "select" || !v.includes("|")) return v;
   const [group, value] = v.split("|");
   return `${value} (${group})`;

@@ -52,8 +52,35 @@ describe("order forms", () => {
     const f = orderFormFor("블로그 최적 배포")!;
     const files = [{ path: "u/1.docx", name: "원고.docx", size: 1000 }];
     const values = { keywords: "송도 맛집", files: JSON.stringify(files) };
-    expect(formatRequest(f, values, "")).toBe("[희망 키워드] 송도 맛집\n[원고·사진 파일] 1개 첨부 (원고.docx)");
+    expect(formatRequest(f, values, "")).toBe("[메인 키워드] 송도 맛집\n[원고·사진 파일] 1개 첨부 (원고.docx)");
     expect(filesOf(f, values)).toEqual(files);
+  });
+
+  it("blog orders take one main keyword and up to three sub keywords", () => {
+    const blog = PRICING.find((g) => g.key === "blog")!.items.map((i) => i.name).filter((n) => !n.includes("이웃"));
+    expect(blog.length).toBeGreaterThan(9);
+    for (const n of blog) {
+      const fields = orderFormFor(n)!.fields;
+      expect(fields.slice(0, 2).map((f) => f.label), n).toEqual(["메인 키워드", "서브 키워드"]);
+      expect(fields[0].boxes, n).toBeUndefined();
+      expect(fields[1].boxes, n).toBe(3);
+      expect(fields[1].required, n).toBeFalsy();
+      // Writing alone can start without a keyword; publishing can't.
+      expect(Boolean(fields[0].required), n).toBe(n !== "블로그용 원고 작성");
+    }
+    // Other products keep their own keyword field.
+    expect(orderFormFor("일반형 리워드")!.fields[0].label).toBe("희망 키워드");
+  });
+
+  it("keeps one keyword per box and writes the sub keywords on one line", () => {
+    const f = orderFormFor("블로그 실명 배포")!;
+    expect(validateForm(f, { subKeywords: "송도 삼겹살" })).toMatch(/메인 키워드/);
+    expect(validateForm(f, { keywords: "송도 맛집, 송도 삼겹살" })).toMatch(/메인 키워드.*하나만/);
+    expect(validateForm(f, { keywords: "송도 맛집", subKeywords: "송도 삼겹살\n송도 회식/송도 고기집" })).toMatch(/서브 키워드.*하나만/);
+    const values = { keywords: "송도 맛집", subKeywords: "송도 삼겹살\n\n 송도 회식 " };
+    expect(validateForm(f, values)).toBeNull();
+    expect(formatRequest(f, values, "")).toBe("[메인 키워드] 송도 맛집\n[서브 키워드] 송도 삼겹살, 송도 회식");
+    expect(formatRequest(f, { keywords: "송도 맛집", subKeywords: "\n\n" }, "")).toBe("[메인 키워드] 송도 맛집");
   });
 
   it("daangn viral posts require the message box", () => {

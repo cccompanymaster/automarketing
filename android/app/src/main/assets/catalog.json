@@ -122,6 +122,24 @@
   "notices": [],
   "fields": [
    {
+    "key": "keywords",
+    "label": "메인 키워드",
+    "type": "text",
+    "required": false,
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
+   },
+   {
     "key": "bizName",
     "label": "업체(서비스)명",
     "type": "text",
@@ -600,11 +618,21 @@
   "fields": [
    {
     "key": "keywords",
-    "label": "희망 키워드",
+    "label": "메인 키워드",
     "type": "text",
     "required": true,
-    "placeholder": "예: 송도 맛집, 송도 삼겹살",
-    "hint": "여러 개면 쉼표로 나눠 주세요"
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
    },
    {
     "key": "files",
@@ -635,11 +663,21 @@
   "fields": [
    {
     "key": "keywords",
-    "label": "희망 키워드",
+    "label": "메인 키워드",
     "type": "text",
     "required": true,
-    "placeholder": "예: 송도 맛집, 송도 삼겹살",
-    "hint": "여러 개면 쉼표로 나눠 주세요"
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
    },
    {
     "key": "files",
@@ -670,11 +708,21 @@
   "fields": [
    {
     "key": "keywords",
-    "label": "희망 키워드",
+    "label": "메인 키워드",
     "type": "text",
     "required": true,
-    "placeholder": "예: 송도 맛집, 송도 삼겹살",
-    "hint": "여러 개면 쉼표로 나눠 주세요"
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
    },
    {
     "key": "files",
@@ -705,11 +753,21 @@
   "fields": [
    {
     "key": "keywords",
-    "label": "희망 키워드",
+    "label": "메인 키워드",
     "type": "text",
     "required": true,
-    "placeholder": "예: 송도 맛집, 송도 삼겹살",
-    "hint": "여러 개면 쉼표로 나눠 주세요"
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
    },
    {
     "key": "files",
@@ -766,11 +824,21 @@
   "fields": [
    {
     "key": "keywords",
-    "label": "희망 키워드",
+    "label": "메인 키워드",
     "type": "text",
     "required": true,
-    "placeholder": "예: 송도 맛집, 송도 삼겹살",
-    "hint": "여러 개면 쉼표로 나눠 주세요"
+    "single": true,
+    "placeholder": "예: 송도 맛집",
+    "hint": "가장 중요한 키워드 1개만 넣어 주세요."
+   },
+   {
+    "key": "subKeywords",
+    "label": "서브 키워드",
+    "type": "text",
+    "single": true,
+    "boxes": 3,
+    "placeholder": "예: 송도 삼겹살",
+    "hint": "최대 3개까지 넣을 수 있어요. 없으면 비워 두세요. 글마다 키워드를 다르게 하려면 추가 요청사항에 적어 주세요."
    },
    {
     "key": "files",

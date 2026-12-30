@@ -80,6 +80,25 @@ describe("renderMarkdown", () => {
   });
 });
 
+describe("bold text", () => {
+  it("is bold even when Korean follows a closing mark right away", async () => {
+    const { renderMarkdown } = await import("@/lib/blog");
+    expect(renderMarkdown("매입 금액의 **0.5%**를 빼 줘요")).toContain("<strong>0.5%</strong>를");
+    expect(renderMarkdown("손님은 **\"어디서 + 무엇을\"**로 검색해요")).toContain("<strong>&quot;어디서 + 무엇을&quot;</strong>로");
+    expect(renderMarkdown("**[가격표](/pricing/)**를 보세요")).toContain('<strong><a href="/pricing/">가격표</a></strong>를');
+    // Unsafe HTML stays text inside bold, and code keeps its asterisks.
+    expect(renderMarkdown("**<b>x</b>!**가")).not.toContain("<b>");
+    expect(renderMarkdown("`a ** b ** c`")).toContain("a ** b ** c");
+    expect(renderMarkdown("2 ** 3 ** 4")).toContain("2 ** 3 ** 4");
+  });
+
+  it("no post shows raw asterisks", async () => {
+    const { renderMarkdown } = await import("@/lib/blog");
+    const raw = [...posts, ...columns].filter((p) => renderMarkdown(p.body).includes("**")).map((p) => p.slug);
+    expect(raw).toEqual([]);
+  });
+});
+
 describe("markdown tables", () => {
   it("right-aligns number cells only", async () => {
     const { renderMarkdown } = await import("@/lib/blog");

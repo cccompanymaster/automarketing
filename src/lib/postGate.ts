@@ -108,6 +108,19 @@ export function safeHref(href: string): string | null {
 // dangerouslySetInnerHTML, so raw HTML is shown as text and unsafe link
 // schemes are dropped: a hijacked admin account can't plant a script.
 const md_ = new Marked({
+  extensions: [
+    {
+      // Standard Markdown leaves "**20%**를" as is: a closing mark after %, ) or a quote
+      // can't be followed by a letter. Korean particles always follow directly, so accept it.
+      name: "koreanStrong",
+      level: "inline",
+      start: (src) => src.indexOf("**"),
+      tokenizer(src) {
+        const m = /^\*\*(?![\s*])((?:[^*\n]|\*(?!\*))+?)(?<!\s)\*\*(?!\*)/.exec(src);
+        return m ? { type: "strong", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : undefined;
+      },
+    },
+  ],
   renderer: {
     html({ text }: Tokens.HTML | Tokens.Tag) {
       return escapeHtml(text);

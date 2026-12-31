@@ -36,6 +36,8 @@ import {
 } from "@/lib/admin";
 import { AdminChatMisses } from "@/components/admin/AdminChatMisses";
 import { MemberMore, WithdrawnMembers } from "@/components/admin/MemberWithdrawal";
+import { PointDialog, PointSearch } from "@/components/admin/MemberPoints";
+import type { PointMember } from "@/lib/memberPoints";
 import { AdminRoles, grantAdmin, useAdminAccounts } from "@/components/admin/AdminRoles";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus } from "@/lib/orders";
 import { toast } from "sonner";
@@ -72,6 +74,7 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
   const { user, isAuthenticated, hydrated } = useAuth();
   const { isAdmin, checked: adminChecked } = useIsAdmin();
   const [data, setData] = useState<AdminOverview | null>(null);
+  const [pointMember, setPointMember] = useState<PointMember | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloading, setReloading] = useState(false);
   // Tab in the URL hash (#orders…) so reload / back keep the same screen.
@@ -357,6 +360,13 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
 
               {tab === "members" && (
               <>
+              {isAdminBackendConfigured && (
+                <PointSearch adminId={user?.id} onSelect={setPointMember} />
+              )}
+              {isAdminBackendConfigured && pointMember && (
+                <PointDialog key={pointMember.id} member={pointMember}
+                  onClose={() => setPointMember(null)} onGranted={() => void load()} />
+              )}
               <MembersRoles myEmail={user?.email ?? ""}>
                 {(adminSet, grant) => (
               <Panel title={`회원 (${data.members.length})`}>
@@ -396,6 +406,12 @@ function AdminDashboard({ content }: { content: ContentSummary }) {
                       </td>
                       <td className="px-3 py-3 font-semibold tabular-nums text-slate-700">
                         {formatCash(m.balance)}
+                        {isAdminBackendConfigured && user?.id !== m.id && (
+                          <button type="button" onClick={() => setPointMember(m)}
+                            className="mt-1 block whitespace-nowrap rounded-lg bg-indigo-50 px-2.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+                            포인트 지급
+                          </button>
+                        )}
                       </td>
                       <td className="px-3 py-3">
                         <ConsentBadge label="제3자" on={m.thirdParty} />
